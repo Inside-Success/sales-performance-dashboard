@@ -105,14 +105,33 @@ def guest_channel(row, sessions, es):
             {p["name"] for p in guests})
 
 
-def verified_input(row, history, zoom, outcome, require_history=False):
+def spoken_sequence(es, rep):
+    # The previous first appointment and a proposed third must both refer to this
+    # conversation. Video narration or the word "follow-up" conveys neither.
+    live = [re.sub(r",\s*(?:like|you know|um|uh)\s*,", "", e["text"], flags=re.I)
+            for e in es if e["speaker"] == rep]
+    first_reference = re.compile(
+        r"\b(?:you (?:said|mentioned)|we (?:discussed|covered|talked about)) on "
+        r"(?:our |the )?first (?:call|interview|audition)\b", re.I)
+    third_proposal = re.compile(
+        r"\b(?:schedule|scheduling|book|booking|get on) (?:a |another )?third "
+        r"(?:call|interview|audition)\b", re.I)
+    previous_second = re.compile(
+        r"\b(?:on|during|since|after) (?:our |the )?second (?:call|interview|audition) "
+        r"(?:we had|we did|yesterday|last week)\b", re.I)
+    return (any(first_reference.search(t) for t in live)
+            and any(third_proposal.search(t) for t in live)
+            and not any(previous_second.search(t) for t in live))
+
+
+def verified_input(row, history, zoom, outcome, require_history=False, *, sequence_verified=False):
     name = (row.get("Client Name") or "").strip()
     prior = {f.get("Zoom Meeting UUID"): f for record in history.get("records", [])
              if (f := record["fields"]).get("Meeting Start Date", "") < row["Meeting Start Date"]
              and f.get("Zoom Meeting UUID") != row["Zoom Meeting UUID"]
              and "attendance_status=normal" in f.get("AI Decision Reason", "")
              and (f.get("Client Name") or "").strip().casefold() == name.casefold()}
-    if history.get("offset") or any(f.get("Call #") == "Call 2+" for f in prior.values()):
+    if not sequence_verified and (history.get("offset") or any(f.get("Call #") == "Call 2+" for f in prior.values())):
         raise Ineligible("Prior second or ambiguous history")
     es = entries(zoom.get("transcript") or "")
     if zoom["uuid"] != row["Zoom Meeting UUID"]:
@@ -121,7 +140,9 @@ def verified_input(row, history, zoom, outcome, require_history=False):
         raise ValueError("Missing transcript or attendance")
     second = next((e["text"] for e in es[:110] if e["speaker"] == row["Rep Name"] and
                    re.search(r"\b(?:welcome (?:back )?to|this is|we(?: are|.re) here for) (?:the |your |our )?second (?:call|interview|audition)\b", e["text"], re.I)), None)
-    if not confirmed_history(row, history) and (require_history or not second):
+    if not sequence_verified and not require_history and len(prior) <= 1:
+        sequence_verified = spoken_sequence(es, row["Rep Name"])
+    if not sequence_verified and not confirmed_history(row, history) and (require_history or not second):
         raise Ineligible("Second call unconfirmed")
     speakers = {e["speaker"] for e in es if e["speaker"].strip().casefold() == name.casefold()}
     cast_sessions = [p for p in zoom["sessions"] if p["name"].strip().casefold() == name.casefold()]
@@ -134,7 +155,7 @@ def verified_input(row, history, zoom, outcome, require_history=False):
         speakers, participants = guest_channel(row, zoom["sessions"], es)
     if not name or not speakers or (not channel_only and len(speakers) != 1) or not participants or name.casefold() == row["Rep Name"].strip().casefold():
         raise IdentityHold("Cast identity unavailable")
-    c = normalize(row, zoom, second, sorted(speakers), sorted(participants), name, history, tail_check=verify_silence)
+    c = normalize(row, zoom, second, sorted(speakers), sorted(participants), name, history, tail_check=verify_silence, sequence_verified=sequence_verified)
     if channel_only:
         c["guestChannel"] = True
     c["officialOutcome"] = outcome
@@ -227,7 +248,12 @@ def process(db, source, start, *, backfill=False):
     history = source_read("source", {"name": row["Client Name"], "email": row.get("Client Email")})
     tag = "legacy" if "ELrPkucySZ2nxcs4fpyAaA" in row["Automation Key"] else "main"
     zoom = source_read(tag, {"uuid": uuid, "file": row["Recording File ID"]})
-    return publish(db, *verified_input(row, history, zoom, match[0], require_history=backfill))
+    receipt = db.execute("SELECT occurrence,file_id FROM call2_tracker_sequence_proofs WHERE source=%s",
+                         (source,)).fetchall()
+    if receipt and receipt != [(uuid, row["Recording File ID"])]:
+        raise Reconcile("Appointment evidence belongs to a different recording")
+    return publish(db, *verified_input(row, history, zoom, match[0], require_history=backfill,
+                                       sequence_verified=bool(receipt)))
 
 
 def run():
@@ -240,6 +266,10 @@ def run():
           (i.source IS NULL OR (NOT i.backfill AND
             ((i.status <> 'tail_review' AND i.retry_at <= now()) OR
              (i.status = 'tail_review' AND r.created_at > i.retry_at))))
+          UNION (SELECT i.source, i.backfill FROM call2_tracker_intake i
+          WHERE i.status='unconfirmed' AND (NOT i.sequence_checked OR EXISTS (
+            SELECT 1 FROM call2_tracker_sequence_proofs p WHERE p.source=i.source))
+          ORDER BY i.source LIMIT 24)
           UNION SELECT source, true FROM call2_tracker_intake
           WHERE backfill AND ((status <> 'tail_review' AND retry_at <= now()) OR
             (status = 'tail_review' AND EXISTS (SELECT 1 FROM call2_tracker_reports r
@@ -259,9 +289,9 @@ def run():
             except Exception as error:
                 status = "retry"
                 print("Source deferred:", type(error).__name__, flush=True)
-            db.execute("""INSERT INTO call2_tracker_intake(source,status,retry_at) VALUES(%s,%s,
+            db.execute("""INSERT INTO call2_tracker_intake(source,status,sequence_checked,retry_at) VALUES(%s,%s,true,
                 CASE WHEN %s THEN now()+interval '2 hours' WHEN %s THEN now() END)
-                ON CONFLICT(source) DO UPDATE SET attempts=call2_tracker_intake.attempts+1,status=excluded.status,
+                ON CONFLICT(source) DO UPDATE SET attempts=call2_tracker_intake.attempts+1,status=excluded.status,sequence_checked=true,
                 retry_at=CASE WHEN excluded.status='tail_review' OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
                 (source, status, status == "retry", status == "tail_review"))
             counts[status] += 1

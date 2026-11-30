@@ -1,10 +1,18 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from live import TailReview, guest_channel, IdentityHold, Reconcile, run, Ineligible, process, shared_intervals, verified_input
+from live import spoken_sequence, TailReview, guest_channel, IdentityHold, Reconcile, run, Ineligible, process, shared_intervals, verified_input
 
 
 class LiveTrackerTest(unittest.TestCase):
+    def test_spoken_order_needs_live_first_and_prospective_third(self):
+        es = [dict(speaker="Rep", text="You mentioned on our first interview that timing mattered."),
+              dict(speaker="Rep", text="We cannot book, you know, a third call.")]
+        self.assertTrue(spoken_sequence(es, "Rep"))
+        self.assertFalse(spoken_sequence(es[:1], "Rep"))
+        self.assertFalse(spoken_sequence([es[0], dict(es[1], speaker="Audio shared by Rep")], "Rep"))
+        self.assertFalse(spoken_sequence(es + [dict(speaker="Rep", text="On the second call we had you agreed.")], "Rep"))
+
     def test_first_calls_and_prelaunch_calls_never_reach_zoom_or_luna(self):
         db = Mock()
         source = "record"

@@ -57,7 +57,7 @@ def confirmed_history(row, history):
 
 
 def normalize(
-    row, zoom, proof, speakers, participant_names, display_name, history=None, *, tail_check=None
+    row, zoom, proof, speakers, participant_names, display_name, history=None, *, tail_check=None, sequence_verified=False
 ):
     if (
         row["Call #"] != "Call 2+"
@@ -66,7 +66,7 @@ def normalize(
     ):
         raise ValueError("Wrong occurrence or source stage")
     es = entries(zoom["transcript"])
-    if not confirmed_history(row, history) and not any(
+    if not sequence_verified and not confirmed_history(row, history) and not any(
         proof and proof in e["text"] for e in es
     ):
         raise ValueError("Missing second-call evidence")

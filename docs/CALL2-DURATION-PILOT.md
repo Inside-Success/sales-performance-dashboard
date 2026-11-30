@@ -142,3 +142,26 @@ These cards attribute the objection to the guest side. The booking identifies th
 When the last transcript cue ends over two minutes before the recording ends, the production worker verifies the unique M4A from the same Zoom occurrence and recording interval. It checks the playback file ID, decodes all audio channels, requires audible sound before the cutoff, and verifies near-zero audio through the end. It permits a quiet one-second fade and one second of recording-clock rounding. The published summary stores the audio file ID, cutoff, verified duration and measured peak. The model receives the original transcript. The rep clock uses the union of overlapping rep and guest attendance intervals, including confirmed quiet waiting. An objection outside those intervals cannot start a verified-tail clock.
 
 A completed check with possible speech, an incomplete audio interval or insufficient evidence records `tail_review` before publication. The intake timestamp for this status marks when the source was checked. An unchanged report does not requeue it. A later official report for the same source permits another check. For a recording corrected in place without a new report, an operator can set that intake row to `retry` with a due time after confirming the correction. Reader, playback service, decoder, database and model failures follow the existing operational alert path.
+
+## Second-appointment evidence and historical review (December 1)
+
+Apply `migrations/20261201_call2_sequence.sql` before deploying the worker.
+The tracker can reuse the introduction tracker's verified second-appointment
+publication for the exact Zoom occurrence and official source recording claim.
+The read-only view exposes source, occurrence and transcript file identifiers.
+It reads no sheet rows and confers no write access to the introduction tracker.
+An occurrence with multiple transcript segments still requires reconciliation.
+The duration tracker independently checks the recording, transcript, speakers,
+shared attendance and official outcome, and owns its own Luna result.
+
+Without a publication receipt, complete non-conflicting history can be
+supplemented by a live rep referring to what the guest said on their first
+appointment and discussing a prospective third appointment. Shared presentation
+audio cannot supply these cues. A source rejected for appointment order receives
+one historical recheck. Later verified publication evidence reopens it on a
+scheduled sweep. Each sweep selects up to 24 such sources alongside ordinary
+intake. Existing cards and paid requests are still keyed by recording occurrence.
+
+A reviewed timing correction stores the selected original cast cue and its
+corresponding rep reply. The original model result is preserved. The dashboard
+computes shared time and the filtered rep median from the effective cue.
