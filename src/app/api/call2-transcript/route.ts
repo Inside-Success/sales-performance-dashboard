@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     const [row] = await sql`SELECT transcript_doc_id, COALESCE(review, summary)->'signal' AS cue
-      FROM call2_duration_pilot WHERE occurrence=${occurrence}`;
+      FROM call2_duration_pilot WHERE occurrence=${occurrence} AND exclusion_reason IS NULL`;
     if (!row?.transcript_doc_id || !/^[\w-]+$/.test(row.transcript_doc_id)) return reply({ error: "Transcript unavailable." }, 404);
     const response = await fetch(`https://docs.google.com/document/d/${row.transcript_doc_id}/export?format=txt`, { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!response.ok || !response.headers.get("content-type")?.startsWith("text/plain")) throw Error();

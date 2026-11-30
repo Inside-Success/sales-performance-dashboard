@@ -1,10 +1,56 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from live import TailReview, guest_channel, IdentityHold, Reconcile, run, Ineligible, process, shared_intervals, verified_input
+from live import previously_verified_appointment, booked_return, spoken_sequence, TailReview, guest_channel, IdentityHold, Reconcile, run, Ineligible, process, shared_intervals, verified_input
 
 
 class LiveTrackerTest(unittest.TestCase):
+    def test_spoken_order_needs_live_first_and_prospective_third(self):
+        es = [dict(speaker="Rep", text="You mentioned on our first interview that timing mattered."),
+              dict(speaker="Guest", text="Yes, that was important."),
+              dict(speaker="Rep", text="We cannot book, you know, a third call.")]
+        self.assertTrue(spoken_sequence(es, "Rep", "guest"))
+        self.assertFalse(spoken_sequence(es[:1], "Rep", "guest"))
+        self.assertFalse(spoken_sequence([es[0], es[1], dict(es[2], speaker="Audio shared by Rep")], "Rep", "guest"))
+        self.assertFalse(spoken_sequence(es + [dict(speaker="Rep", text="On the second call we had you agreed.")], "Rep", "guest"))
+
+    def test_paired_audition_requires_the_promised_day_and_both_actual_speakers(self):
+        row = {"Client Name": "Test Guest", "Rep Name": "Actual Rep", "Zoom Meeting UUID": "today",
+               "Meeting Start Date": "2026-11-30T15:30:00Z"}
+        prior = dict(row, **{"Zoom Meeting UUID": "yesterday", "Rep Name": "Scheduling Team",
+                             "Meeting Start Date": "2026-11-29T22:30:00Z", "Call #": "Call 1",
+                             "AI Decision Reason": "attendance_status=normal", "Automation Key": "k",
+                             "Recording File ID": "file"})
+        history = {"records": [{"fields": prior}]}
+        es = [dict(speaker="Actual Rep", text="You were approved!"), dict(speaker="Test Guest", text="Great.")]
+        recording = {"uuid": "yesterday", "files": [dict(id="file", type="TRANSCRIPT")],
+                     "transcript": "00:00:01.000 --> 00:00:02.000\nActual Rep: Your second call is tomorrow.\n\n"
+                                   "00:00:03.000 --> 00:00:04.000\nTest Guest: Yes, see you then."}
+        with patch("live.recording_for", return_value=recording):
+            self.assertTrue(booked_return(row, history, es))
+            self.assertFalse(booked_return(dict(row, **{"Meeting Start Date": "2026-12-01T15:30:00Z"}), history, es))
+            self.assertFalse(booked_return(row, dict(history, offset="more"), es))
+            self.assertFalse(booked_return(row, history, es[:1]))
+            self.assertFalse(booked_return(row, {"records": history["records"] + [{"fields": dict(
+                prior, **{"Zoom Meeting UUID": "other", "Call #": "Call 2+"})}]}, es))
+
+    def test_first_name_booking_needs_prior_receipt_and_matching_full_speakers(self):
+        row = {"Client Name": "Alex Smith", "Rep Name": "Rep", "Meeting Title": "Alex - Followup",
+               "Meeting Start Date": "2026-11-30", "Zoom Meeting UUID": "later"}
+        prior = dict(row, **{"Meeting Start Date": "2026-11-26", "Zoom Meeting UUID": "original",
+                             "Call #": "Call 2+", "Recording File ID": "file"})
+        es = [{"speaker": "Alex Smith"}, {"speaker": "Rep"}]
+        zoom = {"uuid": "original", "transcript": "00:00:01.000 --> 00:00:02.000\nAlex Smith: Hi.\n\n"
+                                                   "00:00:03.000 --> 00:00:04.000\nRep: Welcome back."}
+        db = Mock()
+        with patch("live.source_read", return_value={"records": [{"id": "prior", "fields": prior}]}), patch(
+                "live.recording_for", return_value=zoom):
+            db.execute.return_value.fetchone.return_value = None
+            self.assertFalse(previously_verified_appointment(db, row, {"entries": es}))
+            db.execute.return_value.fetchone.return_value = (1,)
+            self.assertTrue(previously_verified_appointment(db, row, {"entries": es}))
+            self.assertFalse(previously_verified_appointment(db, row, {"entries": [{"speaker": "Alex"}, es[1]]}))
+
     def test_first_calls_and_prelaunch_calls_never_reach_zoom_or_luna(self):
         db = Mock()
         source = "record"

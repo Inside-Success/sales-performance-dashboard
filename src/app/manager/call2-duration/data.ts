@@ -33,7 +33,7 @@ export async function calls(rep = "", page = 1) {
   const [view] = await sql`WITH selected AS (
     SELECT occurrence, started_at, COALESCE(review, summary)->'signal'->>'at' AS at,
       shared_intervals FROM call2_duration_pilot
-    WHERE ${rep} = '' OR summary->>'rep' = ${rep}
+    WHERE exclusion_reason IS NULL AND (${rep} = '' OR summary->>'rep' = ${rep})
   ), durations AS (
     SELECT CASE WHEN at IS NOT NULL AND jsonb_array_length(shared_intervals) > 0 THEN
       (SELECT sum(greatest(0, (span->>1)::int - greatest((span->>0)::int, at::int)))
@@ -48,7 +48,7 @@ export async function calls(rep = "", page = 1) {
   )
   SELECT count(*)::int AS total, count(seconds)::int AS measured,
     round((percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds))::numeric)::int AS median,
-    ARRAY(SELECT DISTINCT summary->>'rep' FROM call2_duration_pilot ORDER BY 1) AS reps,
+    ARRAY(SELECT DISTINCT summary->>'rep' FROM call2_duration_pilot WHERE exclusion_reason IS NULL ORDER BY 1) AS reps,
     COALESCE((SELECT jsonb_agg(cards ORDER BY started_at DESC, occurrence) FROM cards),'[]'::jsonb) AS rows
   FROM durations`;
   return view as { total: number; measured: number; median: number | null; reps: string[]; rows: PilotCall[] };
