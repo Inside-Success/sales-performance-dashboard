@@ -838,9 +838,9 @@
   {
     "id": "reality-onboarding-process",
     "decisionKey": "reality-onboarding-process",
-    "title": "Reality shows do not use the regular onboarding call",
+    "title": "Reality post-sale thank-you page and buyer onboarding",
     "questions": [],
-    "text": "Rudy clarified on September 11 that reality shows do not use the regular onboarding call. Follow the reality-specific team process; do not apply main-show onboarding-call instructions automatically. The accompanying statement that the team would reach out next week was a dated launch update, not an evergreen service deadline. Rudy confirmed reality cast members do not receive the regular Cast Member HQ portal. Reality uses a recorded onboarding Loom. If a buyer gets a documentary onboarding appointment or documentary emails, check which product payment link was used and have Tech investigate.",
+    "text": "After closing a reality sale, screen-share https://www.insidesuccess.com/reality-ty and walk the buyer through it on the call. Encourage a same-day announcement, ideally while still together. A separate manual welcome email is no longer required. Use the approved show-specific resources, complete the initial onboarding form for the bio, press and graphics, and direct production questions to support@insidesuccesstv.com. Production arranges reality onboarding after casting; do not book the regular documentary onboarding call. The initial form is https://form.typeform.com/to/yO8sUq2m . Approved Island welcome video https://rudymawer.wistia.com/s/dudc865ybljp1kj and Mansion https://rudymawer.wistia.com/s/9b1vw3vt6l6c3lz . Approved graphics https://www.insidesuccess.com/cast-socials-assets-1 . A detailed second form follows nearer filming. Timing estimates are approximate. Reality does not use the regular Cast Member HQ portal. If documentary emails or meetings arrive, check the product payment link and ask Tech to investigate.",
     "scopes": [
       "reality"
     ],
@@ -848,9 +848,11 @@
       "slack:1789135906.689629",
       "slack:1789135914.406809",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794503771230289",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794501267985049"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794501267985049",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795796817707109",
+      "https://www.insidesuccess.com/reality-ty"
     ],
-    "reviewedAt": "2026-11-18T12:30:37.957306+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -893,7 +895,7 @@
       "Where is the reality Call 2 script?",
       "How do I run my first Mansion or Island Call 2?"
     ],
-    "text": "Rudy’s September 14 instruction requires showing the reality license video on Call 2. The video can be played at 1.2x or 1.5x speed as instructed. Use its reality-specific explanation and current package presentation. General main-show scripts with copied $10,000 or Miami language do not override the reality FAQ’s $20,000/$30,000 packages or provisional filming locations. Rich's October 13 response to reps unable to find a separate reality Call 2 script gives the process: go over Green Light, help the prospect connect emotionally and explain how the opportunity would help them, play Rudy's video, then close. Use this as the practical Call 2 flow alongside the mandatory reality-specific license video and current terms; it does not mean copy documentary prices, benefits or cohort deadlines into reality. November 23 updated sequence: For the November 23 reality-only trial, end ordinary Call 1 by telling the applicant to expect the Green Light email with a link to review the cast agreement. After approval the Green Light team sends it the next morning; ask them to review it and sign before Call 2 if possible. This agreement covers casting terms without package prices. At the start of Call 2 check whether they reviewed and signed. If needed play the new four-minute cast-agreement walkthrough, answer questions and review the Green Light in the first 15 minutes. Then proceed to the mandatory license presentation, fees and payment. The separate one-page package summary at checkout describes the selected fees and deliverables. Signing the cast agreement does not confirm payment. Rudy described signature notifications as planned; check actual signature status. This trial applies to reality only. All three files are available in the Reality > CALL 2 > License 2 Videos folder: https://drive.google.com/drive/folders/1WZXVFyb-8disG9q4Qy_EAmx5MfOfNra9 . Select Greenlight License 2_20k Standard Package for two $10,000 or four $5,000 payments, Greenlight License 2_20k Standard (10x2k Payments) for $2,000 today plus nine $2,000 monthly payments, or Greenlight License 2_20k + 30k VIP Package when the higher tier is appropriate. Play the selected license video on Call 2.",
+    "text": "Rudy’s September 14 instruction requires showing the reality license video on Call 2. The video can be played at 1.2x or 1.5x speed as instructed. Use its reality-specific explanation and current package presentation. General main-show scripts with copied $10,000 or Miami language do not override the reality FAQ’s $20,000/$30,000 packages or provisional filming locations. Rich's October 13 response to reps unable to find a separate reality Call 2 script gives the process: go over Green Light, help the prospect connect emotionally and explain how the opportunity would help them, play Rudy's video, then close. Use this as the practical Call 2 flow alongside the mandatory reality-specific license video and current terms; it does not mean copy documentary prices, benefits or cohort deadlines into reality. November 23 updated sequence: For the November 23 reality-only trial, end ordinary Call 1 by telling the applicant to expect the Green Light email with a link to review the cast agreement. After approval the Green Light team sends it the next morning; ask them to review it and sign before Call 2 if possible. This agreement covers casting terms without package prices. At the start of Call 2 check whether they reviewed and signed. If needed play the new four-minute cast-agreement walkthrough, answer questions and review the Green Light in the first 15 minutes. Then proceed to the mandatory license presentation, fees and payment. The separate one-page package summary at checkout describes the selected fees and deliverables. Signing the cast agreement does not confirm payment. Rudy described signature notifications as planned; check actual signature status. This trial applies to reality only. All three files are available in the Reality > CALL 2 > License 2 Videos folder: https://drive.google.com/drive/folders/1WZXVFyb-8disG9q4Qy_EAmx5MfOfNra9 . Select Greenlight License 2_20k Standard Package for two $10,000 or four $5,000 payments, Greenlight License 2_20k Standard (10x2k Payments) for $2,000 today plus nine $2,000 monthly payments, or Greenlight License 2_20k + 30k VIP Package when the higher tier is appropriate. Play the selected license video on Call 2. Download and test the latest copies; Rudy corrected graphics in the newer files. Suggested local labels are VIP, Standard full and 10x.",
     "scopes": [
       "reality"
     ],
@@ -906,9 +908,10 @@
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795457793576559",
       "https://www.loom.com/share/64c05a35637c4aaf8e362dfc391b7921",
       "https://www.loom.com/share/8fa61cab9caa4eea95dbf51ab4dff2b1",
-      "https://drive.google.com/drive/folders/1WZXVFyb-8disG9q4Qy_EAmx5MfOfNra9"
+      "https://drive.google.com/drive/folders/1WZXVFyb-8disG9q4Qy_EAmx5MfOfNra9",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795813107133809"
     ],
-    "reviewedAt": "2026-11-27T13:42:40Z",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -1597,7 +1600,7 @@
     "decisionKey": "reality-current-open-questions",
     "title": "Unconfirmed reality welcome-email and payment-deadline details",
     "questions": [],
-    "text": "Reality participants must not be put on regular onboarding calls. September 15 questions asking whether to skip the welcome email and whether the ordinary same-week/cohort payment deadline applies were directed to Rudy’s master reality FAQ thread and remain unanswered there. Do not turn “no regular onboarding” into “no welcome email” or invent a reality cohort deadline. Give confirmed reality guidance and use the master FAQ thread for these unresolved decisions. The revised Entrepreneurs Island and Mansion of Money Green Light letters state that conditional approval expires Sunday at 11:59 PM. After that casting may need to review the application again for a future season. This is an approval deadline for those letters, not a universal payment deadline or permanent rejection.",
+    "text": "After closing a reality sale, screen-share https://www.insidesuccess.com/reality-ty and walk the buyer through it on the call. Encourage a same-day announcement, ideally while still together. A separate manual welcome email is no longer required. Use the approved show-specific resources, complete the initial onboarding form for the bio, press and graphics, and direct production questions to support@insidesuccesstv.com. Production arranges reality onboarding after casting; do not book the regular documentary onboarding call. The revised Entrepreneurs Island and Mansion of Money Green Light letters state that conditional approval expires Sunday at 11:59 PM. After that casting may need to review the application again for a future season. This is an approval deadline for those letters, not a universal payment deadline or permanent rejection.",
     "scopes": [
       "reality"
     ],
@@ -1605,9 +1608,11 @@
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1788746537690009",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1789491409981669",
       "https://docs.google.com/document/d/12TgstBKhHdjPEPZ3i2dhwaoTMfI_AERYTZhiXGVpTGA/edit",
-      "https://docs.google.com/document/d/1w7HSMsVKYPPI2sTtHFsF0ikeONnAWrx6dIbHvZ8JNeg/edit"
+      "https://docs.google.com/document/d/1w7HSMsVKYPPI2sTtHFsF0ikeONnAWrx6dIbHvZ8JNeg/edit",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795796817707109",
+      "https://www.insidesuccess.com/reality-ty"
     ],
-    "reviewedAt": "2026-11-18T12:25:16.958651+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "medium",
@@ -2205,7 +2210,7 @@
     "decisionKey": "active-show-list-resource",
     "title": "Current active ISTV show list: ISTV Offers spreadsheet",
     "questions": [],
-    "text": "The maintained source for the approved show catalog is the ISTV Offers spreadsheet: https://docs.google.com/spreadsheets/d/1xIqHh5uAkoKMgYNk1fHox1YfDuBUzGzbn--R7t0_syM/edit . Share this actual source link for questions about where to find the list, and use the accepted current catalog for membership. Listing is sales/casting availability, not evidence that an episode aired or is watchable. Do not send reps to internal repository keys as though those were accessible documents. October 8 Rich replies to a question about Project Beauty and Love Experts that shows are sometimes turned back on; if a rep receives a scheduled call, go ahead with it. Do not automatically reject that scheduled call based only on an old retired label. This is guidance for an actually scheduled call, not a blanket reopening of every paused show, permission to promise a filming slot or proof a program has aired. Confirm the current specific offer when needed. The October 24 read of the maintained sheet marks these Docs rows On: Legacy Makers, Women in Power, Americas Best Doctors and Mompreneurs. Blue Collar America and Clean and Thriving are now marked Off. Its Reality tab marks Mansion of Money and Entrepreneurs Island On, and Entrepreneurs Jungle Off; its Daymond tab marks Next Level CEO On and Built for More Off. This is the sheet status, not a complete list of every separately announced offering or proof of a particular season vacancy. A missing row or Off label must not by itself overturn a newer show-specific announcement or the existing scheduled-call exception. Clean and Thriving has the listed site https://www.cleanandthrivingtv.com but no niche description in the sheet; do not invent its format, prices or package terms. October 22 Rudy explicitly confirms the reality shows currently being cast are Business Race, Entrepreneurs Island and Mansion of Money. Timothy gave the same three-show direction. This newer explicit casting instruction includes Business Race even though the maintained sheet does not list it as On. For documentary Off labels, Timothy is still checking which mean ads off versus fully closed; do not invent that unresolved distinction or remove the existing scheduled-call exception. October 29 review: the offers sheet now marks Built for More On. Mike clarifies the Best Doctors Off label means ads are not running and existing sales conversations are fine; do not treat every Off as cancellation, nor assume every Off show is open without scoped confirmation. Mike also endorses redirecting a Flipping for Fortune prospect BEFORE closing to an active best-fit reality offer (Island, Mansion or Race), because that pilot is parked; do not sell the parked pilot and plan to move them later. October 29 Timothy announced Dropout to CEO as a newly launching DOCUMENTARY/docuseries, not a reality competition. It spotlights entrepreneurs who dropped out of school or left the expected path and built successful businesses. Official page: https://www.dropouttoceotv.com/dtc-main . Ads/leads were announced for that night or following day; this announcement does not establish an aired episode, a specific filming slot, or new license/package terms. The November 2 reread of the maintained offers sheet has not yet added this title; that omission does not negate the explicit launch announcement. Sales clarified on November 18 that Beyond Success and Made It in America can still cast documentary clients while their ads are off. Check the current offer and schedule before booking.",
+    "text": "The maintained source for the approved show catalog is the ISTV Offers spreadsheet: https://docs.google.com/spreadsheets/d/1xIqHh5uAkoKMgYNk1fHox1YfDuBUzGzbn--R7t0_syM/edit . Share this actual source link for questions about where to find the list, and use the accepted current catalog for membership. Listing is sales/casting availability, not evidence that an episode aired or is watchable. Do not send reps to internal repository keys as though those were accessible documents. October 8 Rich replies to a question about Project Beauty and Love Experts that shows are sometimes turned back on; if a rep receives a scheduled call, go ahead with it. Do not automatically reject that scheduled call based only on an old retired label. This is guidance for an actually scheduled call, not a blanket reopening of every paused show, permission to promise a filming slot or proof a program has aired. Confirm the current specific offer when needed. The October 24 read of the maintained sheet marks these Docs rows On: Legacy Makers, Women in Power, Americas Best Doctors and Mompreneurs. Blue Collar America and Clean and Thriving are now marked Off. Its Reality tab marks Mansion of Money and Entrepreneurs Island On, and Entrepreneurs Jungle Off; its Daymond tab marks Next Level CEO On and Built for More Off. This is the sheet status, not a complete list of every separately announced offering or proof of a particular season vacancy. A missing row or Off label must not by itself overturn a newer show-specific announcement or the existing scheduled-call exception. Clean and Thriving has the listed site https://www.cleanandthrivingtv.com but no niche description in the sheet; do not invent its format, prices or package terms. October 22 Rudy explicitly confirms the reality shows currently being cast are Business Race, Entrepreneurs Island and Mansion of Money. Timothy gave the same three-show direction. This newer explicit casting instruction includes Business Race even though the maintained sheet does not list it as On. For documentary Off labels, Timothy is still checking which mean ads off versus fully closed; do not invent that unresolved distinction or remove the existing scheduled-call exception. October 29 review: the offers sheet now marks Built for More On. Mike clarifies the Best Doctors Off label means ads are not running and existing sales conversations are fine; do not treat every Off as cancellation, nor assume every Off show is open without scoped confirmation. Mike also endorses redirecting a Flipping for Fortune prospect BEFORE closing to an active best-fit reality offer (Island, Mansion or Race), because that pilot is parked; do not sell the parked pilot and plan to move them later. October 29 Timothy announced Dropout to CEO as a newly launching DOCUMENTARY/docuseries, not a reality competition. It spotlights entrepreneurs who dropped out of school or left the expected path and built successful businesses. Official page: https://www.dropouttoceotv.com/dtc-main . Ads/leads were announced for that night or following day; this announcement does not establish an aired episode, a specific filming slot, or new license/package terms. The November 2 reread of the maintained offers sheet has not yet added this title; that omission does not negate the explicit launch announcement. Sales clarified on November 18 that Beyond Success and Made It in America can still cast documentary clients while their ads are off. Check the current offer and schedule before booking. November 28: CEOs Island is being rolled into Entrepreneurs Island. Do not pitch it as a separate production. The newer Fittest CEO announcement concerns a different show.",
     "scopes": [
       "shared"
     ],
@@ -2218,9 +2223,10 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1793133206579769",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1793105893201009",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1793303735114059",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795024958101549"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795024958101549",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795897430483089"
     ],
-    "reviewedAt": "2026-11-02T09:24:01.741524+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "medium",
@@ -2466,21 +2472,23 @@
   {
     "id": "reality-buyer-welcome-2026-09-21",
     "decisionKey": "reality-buyer-welcome-2026-09-21",
-    "title": "Reality buyers: dedicated welcome email and production handoff",
+    "title": "Reality post-sale thank-you page and buyer onboarding",
     "questions": [
       "What email do I send after a reality sale?",
       "Does reality have an onboarding call or welcome email?"
     ],
-    "text": "There is now an official REALITY SHOW SALES ONBOARDING EMAIL FOR BUYERS, announced by Rudy September 18. Send that reality-specific welcome template after the purchase process; do not skip the welcome email and do not send the regular documentary onboarding template. CC support@insidesuccesstv.com and ask the buyer to reply Received and save the contacts. Production will contact buyers about onboarding after the casting phase closes. Production and support questions go to support@insidesuccesstv.com. Do not book buyers onto regular weekly documentary onboarding calls or automatically arrange a Miami documentary studio visit. Use the linked welcome document for the current full template and approved social announcement assets. One embedded mailto link in the document points to a different address despite displaying the support address; use the explicit support@insidesuccesstv.com address.",
+    "text": "After closing a reality sale, screen-share https://www.insidesuccess.com/reality-ty and walk the buyer through it on the call. Encourage a same-day announcement, ideally while still together. A separate manual welcome email is no longer required. Use the approved show-specific resources, complete the initial onboarding form for the bio, press and graphics, and direct production questions to support@insidesuccesstv.com. Production arranges reality onboarding after casting; do not book the regular documentary onboarding call. The initial form is https://form.typeform.com/to/yO8sUq2m . Approved Island welcome video https://rudymawer.wistia.com/s/dudc865ybljp1kj and Mansion https://rudymawer.wistia.com/s/9b1vw3vt6l6c3lz . Approved graphics https://www.insidesuccess.com/cast-socials-assets-1 . A detailed second form follows nearer filming. Timing estimates are approximate. Reality does not use the regular Cast Member HQ portal. If documentary emails or meetings arrive, check the product payment link and ask Tech to investigate.",
     "scopes": [
       "reality"
     ],
     "sourceIds": [
       "https://docs.google.com/document/d/1YgIbq6Sk1vTBn9d8fDeBMUG_WU5yyJg0lhi1247XgXs/edit",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1789672190970179",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1789677744306379"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1789677744306379",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795796817707109",
+      "https://www.insidesuccess.com/reality-ty"
     ],
-    "reviewedAt": "2026-09-21",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -3425,13 +3433,13 @@
   {
     "id": "reality-call1-video-2026-09-29",
     "decisionKey": "reality-call1-video-2026-09-29",
-    "title": "New reality Call 1 master video and show-specific follow-up",
+    "title": "Reality Call 1 uses one combined video for the applicant’s show",
     "questions": [
       "Which reality video do I show on call one now?",
       "Do I show the Island video first?",
       "Does the cofunded video mean I can quote 20k on call 1?"
     ],
-    "text": "The October 29 reviewed Reality FAQ and current Reality Call 1 script specify: introduction and two or three quick questions; Video 2, the short show-specific pitch/concept overview (about four to five minutes); the main five qualification questions; Green Light/congratulations and reasons the applicant fits; Video 1, the longer roughly twelve-minute introduction; then calendar and next steps if qualified. Both videos are required during the call. This replaces the older master-video-first and show-specific-video-at-the-end sequence. Use the maintained Call 1 video folder https://drive.google.com/drive/folders/1ecDubaYysQPUA1HvmYAn2qKN_8K16YER and current show resources. The longer introduction is https://www.loom.com/share/ffec603b64514bf1878504d68b9d1c50 . These are not the mandatory Call 2 license presentation. Do not routinely quote prices on Call 1. Rudy’s November 18 directive: do not mention cost or money on ordinary Call 1, even when pressed or when the lead appears financially unqualified. Qualify through business and fit questions; defer fees to Call 2 after acceptance. The current script removed the numerical minimum. The only exception Rudy named was a true one-call close. That is rare and requires the applicable approval, Green Light and complete presentation steps; it is not permission to shortcut a normal call. Compliance is audited weekly. This newer direction governs over older affordability wording; package prices and payment plans themselves did not change under that Call 1 direction. Use the updated November 22 show-specific overviews in the show-specific download folder https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I : Entrepreneurs Island https://drive.google.com/file/d/1qFzpJk4wmWdUCSY3xIT2Wuuj6KR6qSYZ/view and Mansion of Money https://drive.google.com/file/d/1cbzqyBKPP5eNDmotkdllCjiBoNcQAUVM/view . Download the current versions. Before ending Call 1, explain that the Green Light email will include a cast-agreement review link.",
+    "text": "Play one combined Call 1 video matching the show the applicant applied for, before the main audition questions. Download the current Entrepreneurs Island video https://drive.google.com/file/d/1eVtcfi4YX0Jl-LWJCh33QQaQht0V48_y/view or Mansion of Money video https://drive.google.com/file/d/1HmFGr_u_DaJZgd0XG6GpaWlxf9D-I1Yl/view from the maintained Call 1 folder https://drive.google.com/drive/folders/1ecDubaYysQPUA1HvmYAn2qKN_8K16YER . Each combines the introduction and show overview. The November 29 walkthrough supersedes the two-video instructions in older scripts. Keep ordinary Call 1 casting-focused. Defer pricing to Call 2 even when pressed, except for the separately approved true one-call close. Tell qualified applicants to look for the cast agreement in the Green Light email. The Call 2 license presentation remains mandatory.",
     "scopes": [
       "reality"
     ],
@@ -3446,9 +3454,11 @@
       "https://docs.google.com/document/d/1GGVlvdJFTqZH12bCA0zevDBjXDbBbZvusJHsRFIsAeQ/edit",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795012120888289",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795440697257089",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795456471124479"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795456471124479",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795965329239309",
+      "https://www.loom.com/share/24a643e1bc8b444dbcc8bb406c72502c"
     ],
-    "reviewedAt": "2026-11-23T21:50:00Z",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -4108,7 +4118,7 @@
     "id": "congratulations-video-email-exception-2026-10-01",
     "decisionKey": "congratulations-video-email-exception-2026-10-01",
     "title": "Congratulations video may be emailed as a worst-case fallback",
-    "text": "Rich answered September 29 that the congratulations video may be emailed as a worst-case fallback when there is not time to play it on the call. This specific permission concerns the congratulations video, not the mandatory Call 2 license/package video or permission to omit required license terms, a Green Light review or the product-specific call sequence.",
+    "text": "Rudy’s current documentary and Island/Mansion Call 1 sequences use one main video. Do not add a separate congratulations clip to the live sequence. Rich previously allowed the congratulations clip by email as a worst-case fallback. Mike asked Rudy about that clip in the new process; routine emailing has not been confirmed. This older narrow exception gives no permission to email the licensing presentation or omit required terms.",
     "questions": [
       "Can I email the congratulations video if we run out of time?"
     ],
@@ -4116,9 +4126,11 @@
       "shared"
     ],
     "sourceIds": [
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1790696854631809"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1790696854631809",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795965329239309",
+      "https://www.loom.com/share/24a643e1bc8b444dbcc8bb406c72502c"
     ],
-    "reviewedAt": "2026-10-01",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -4130,8 +4142,8 @@
   {
     "id": "reality-buyer-welcome-2026-10-01",
     "decisionKey": "reality-buyer-welcome-2026-10-01",
-    "title": "Reality buyer welcome and production communications expectations",
-    "text": "Use the dedicated reality buyer welcome template after the sale, CC support@insidesuccesstv.com, and ask the buyer to reply Received and save that address. All future production/support questions go to that shared inbox. Use the template's acceptance-letter and show-specific announcement-graphics links. Production will arrange onboarding after casting closes; do not put reality buyers on ordinary weekly documentary onboarding or promise a Miami studio visit. The September 30 template explains approximate reality production phases: casting 1–3 months, pre-production 3–5 months, location/schedule around 60 days before shooting, filming 2–3 weeks, post-production around six months, pre-promotion about two weeks before launch. It describes overall production as around twelve months; these are illustrative averages, not additive guarantees or a participant's fixed schedule. It says cast may hear little during casting/early pre-production, with many updates near the final 30–60 days and sometimes 7–14 days before shooting. Production prioritizes main episodes before subsequent social cuts. Do not turn the template's time-relative 'we are here' or '1–2 more months' into a permanent current-stage claim for every season. Confirm individual dates with Production through support. Direct template link: https://docs.google.com/document/d/1YgIbq6Sk1vTBn9d8fDeBMUG_WU5yyJg0lhi1247XgXs/edit . Provide this link when asked for the welcome email; acceptance and graphics links are inside that document. October 7 template update: the initial onboarding form https://form.typeform.com/to/yO8sUq2m is required to create the cast bio, press release and social graphics. Complete it carefully with accurate information; the template warns changes cannot be made after the assets are created. A separate detailed onboarding form follows closer to filming. This initial form is not an ordinary weekly documentary onboarding call. The Entrepreneurs Island-specific welcome also tells the buyer to watch the full CEO/executive-producer onboarding video https://www.loom.com/share/e404e280dba14b8481e156f3a4776564. The October 20 template edit removes the instruction to reply WATCHED; watching the Island onboarding video remains required. Preserve the separate Received acknowledgement and shared support inbox. Do not apply the Island video instruction to every reality title. Use the document for the full current template. The October 29 template now includes Mansion as well as Island. Send the correct show’s welcome video and initial onboarding form before the bio/press/graphics work: Island https://rudymawer.wistia.com/s/dudc865ybljp1kj ; Mansion https://rudymawer.wistia.com/s/9b1vw3vt6l6c3lz ; initial form https://form.typeform.com/to/yO8sUq2m . A second form comes nearer filming. Production contacts the cast after casting closes; there is no immediate regular onboarding call. Use approved assets https://www.insidesuccess.com/cast-socials-assets-1 . Approximate twelve-month production remains an average, not a promised release date.",
+    "title": "Reality post-sale thank-you page and buyer onboarding",
+    "text": "After closing a reality sale, screen-share https://www.insidesuccess.com/reality-ty and walk the buyer through it on the call. Encourage a same-day announcement, ideally while still together. A separate manual welcome email is no longer required. Use the approved show-specific resources, complete the initial onboarding form for the bio, press and graphics, and direct production questions to support@insidesuccesstv.com. Production arranges reality onboarding after casting; do not book the regular documentary onboarding call. The initial form is https://form.typeform.com/to/yO8sUq2m . Approved Island welcome video https://rudymawer.wistia.com/s/dudc865ybljp1kj and Mansion https://rudymawer.wistia.com/s/9b1vw3vt6l6c3lz . Approved graphics https://www.insidesuccess.com/cast-socials-assets-1 . A detailed second form follows nearer filming. Timing estimates are approximate. Reality does not use the regular Cast Member HQ portal. If documentary emails or meetings arrive, check the product payment link and ask Tech to investigate.",
     "questions": [
       "What email do I send after a reality sale?",
       "Does reality have an onboarding call or welcome email?"
@@ -4142,9 +4154,11 @@
     "sourceIds": [
       "https://docs.google.com/document/d/1YgIbq6Sk1vTBn9d8fDeBMUG_WU5yyJg0lhi1247XgXs/edit",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1789672190970179",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1789677744306379"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1789677744306379",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795796817707109",
+      "https://www.insidesuccess.com/reality-ty"
     ],
-    "reviewedAt": "2026-10-29T13:25:57.332101+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -4196,8 +4210,8 @@
   {
     "id": "reality-catalog-status-2026-10-03",
     "decisionKey": "reality-catalog-status-2026-10-03",
-    "title": "Current reality casting: CEOs Island, Entrepreneurs Island, Mansion and US Business Race",
-    "text": "Timothy announced CEOs Island is live and leads are being accepted. CEOs use business skills to earn money, navigate island conditions, form alliances and face eliminations. It is a differently targeted concept similar to Entrepreneurs Island. Do not infer identical seasons, contracts or capacity. Official casting page: https://www.ceosislandtv.com/tvci-main . The three previously confirmed active shows are Entrepreneurs Island, Mansion of Money and Business Race (US). Business Race UK is not being filled. The other reality shows lacked sufficient sales/interest; their existing participants have been or are being moved to another show. This supersedes the older October open-casting list including Operation Profit and Entrepreneurs Jungle. Do not sell Operation Profit, Jungle, Mountain, Business Race UK or other historical reality titles as currently open just because an old FAQ, website or video still exists. A transfer announcement is not permission for a rep to promise a particular replacement show, refund, season or slot; confirm the individual allocation with the responsible team. Kids CEO remains cancelled; do not infer all other paused titles are permanently cancelled. The current ISTV Offers Reality tab lists Island and Mansion On, Business Race US with no status filled in, Business Race UK Off, Entrepreneurs Jungle Off and Entrepreneurs Mountain Off; Timothy’s explicit message supplies US Race current casting status. For documentaries, Timothy says MOST older shows can still be sold even when their ads are off because episodes can be added; do not apply that documentary rule to reality seasons. Exact live capacity and filming dates still need their own evidence. Historical concepts: Operation Profit is a special-forces-style physical/mental leadership competition, and Jungle is a remote-jungle business/strategy/leadership competition; these descriptions do not reopen casting. November 10 Timothy explicitly says Millionaire Match House is no longer offered: transition interested prospects toward Mansion of Money, which is not a dating show. Timothy and Mike clarify Jungle is not running/has no ads; still take already-booked calls and discuss an appropriate currently offered alternative such as Island. This does not reopen Jungle or guarantee a transfer, acceptance, season or space. Rudy approved using the Entrepreneurs Island overview video for CEOs Island. Explain the focus on CEOs when presenting it; do not promise identical logistics, eligibility, dates or entitlements. Timothy announced The Fittest CEO is live November 25. CEOs live together and compete in physical challenges for the title. Casting page: https://www.fittesttoceotv.com/tvfc-main . Ad spend was scaled down over Thanksgiving. This announcement establishes the new offering, not confirmed filming dates, prize or remaining slots.",
+    "title": "CEOs Island merger and current reality casting guidance",
+    "text": "CEOs Island is being rolled into Entrepreneurs Island. It is no longer a standalone offer. Refer existing applicants to the team for individual placement. The Fittest CEO is a different show. Earlier separately confirmed shows were Entrepreneurs Island, Mansion of Money and Business Race (US). Business Race UK is not being filled. The other reality shows lacked sufficient sales/interest; their existing participants have been or are being moved to another show. This supersedes the older October open-casting list including Operation Profit and Entrepreneurs Jungle. Do not sell Operation Profit, Jungle, Mountain, Business Race UK or other historical reality titles as currently open just because an old FAQ, website or video still exists. A transfer announcement is not permission for a rep to promise a particular replacement show, refund, season or slot; confirm the individual allocation with the responsible team. Kids CEO remains cancelled; do not infer all other paused titles are permanently cancelled. The current ISTV Offers Reality tab lists Island and Mansion On, Business Race US with no status filled in, Business Race UK Off, Entrepreneurs Jungle Off and Entrepreneurs Mountain Off; Timothy’s explicit message supplies US Race current casting status. For documentaries, Timothy says MOST older shows can still be sold even when their ads are off because episodes can be added; do not apply that documentary rule to reality seasons. Exact live capacity and filming dates still need their own evidence. Historical concepts: Operation Profit is a special-forces-style physical/mental leadership competition, and Jungle is a remote-jungle business/strategy/leadership competition; these descriptions do not reopen casting. November 10 Timothy explicitly says Millionaire Match House is no longer offered: transition interested prospects toward Mansion of Money, which is not a dating show. Timothy and Mike clarify Jungle is not running/has no ads; still take already-booked calls and discuss an appropriate currently offered alternative such as Island. This does not reopen Jungle or guarantee a transfer, acceptance, season or space. Timothy announced The Fittest CEO is live November 25. CEOs live together and compete in physical challenges for the title. Casting page: https://www.fittesttoceotv.com/tvfc-main . Ad spend was scaled down over Thanksgiving. This announcement establishes the new offering, not confirmed filming dates, prize or remaining slots.",
     "questions": [
       "Which reality shows are currently open?",
       "What is Entrepreneurs Jungle?",
@@ -4229,12 +4243,13 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794330680166269",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795033460268799",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795197657198029",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795616018289119"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795616018289119",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795897430483089"
     ],
     "scopes": [
       "reality"
     ],
-    "reviewedAt": "2026-11-25T21:58:00Z",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -4430,8 +4445,8 @@
   {
     "id": "reality-call1-video-2026-10-03",
     "decisionKey": "reality-call1-video-2026-10-03",
-    "title": "Reality master Call 1 video plus current five-minute Island overview",
-    "text": "The October 29 reviewed Reality FAQ and current Reality Call 1 script specify: introduction and two or three quick questions; Video 2, the short show-specific pitch/concept overview (about four to five minutes); the main five qualification questions; Green Light/congratulations and reasons the applicant fits; Video 1, the longer roughly twelve-minute introduction; then calendar and next steps if qualified. Both videos are required during the call. This replaces the older master-video-first and show-specific-video-at-the-end sequence. Use the maintained Call 1 video folder https://drive.google.com/drive/folders/1ecDubaYysQPUA1HvmYAn2qKN_8K16YER and current show resources. The longer introduction is https://www.loom.com/share/ffec603b64514bf1878504d68b9d1c50 . These are not the mandatory Call 2 license presentation. Do not routinely quote prices on Call 1. The longer cast logistics overview https://www.loom.com/share/e404e280dba14b8481e156f3a4776564 is separate. Folder listings and announcements establish these resources, not a reviewed full transcript or new package promises. Rudy’s November 18 directive: do not mention cost or money on ordinary Call 1, even when pressed or when the lead appears financially unqualified. Qualify through business and fit questions; defer fees to Call 2 after acceptance. The current script removed the numerical minimum. The only exception Rudy named was a true one-call close. That is rare and requires the applicable approval, Green Light and complete presentation steps; it is not permission to shortcut a normal call. Compliance is audited weekly. This newer direction governs over older affordability wording; package prices and payment plans themselves did not change under that Call 1 direction. Use the updated November 22 show-specific overviews in the show-specific download folder https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I : Entrepreneurs Island https://drive.google.com/file/d/1qFzpJk4wmWdUCSY3xIT2Wuuj6KR6qSYZ/view and Mansion of Money https://drive.google.com/file/d/1cbzqyBKPP5eNDmotkdllCjiBoNcQAUVM/view . Download the current versions. Before ending Call 1, explain that the Green Light email will include a cast-agreement review link.",
+    "title": "Reality Call 1 uses one combined video for the applicant’s show",
+    "text": "Play one combined Call 1 video matching the show the applicant applied for, before the main audition questions. Download the current Entrepreneurs Island video https://drive.google.com/file/d/1eVtcfi4YX0Jl-LWJCh33QQaQht0V48_y/view or Mansion of Money video https://drive.google.com/file/d/1HmFGr_u_DaJZgd0XG6GpaWlxf9D-I1Yl/view from the maintained Call 1 folder https://drive.google.com/drive/folders/1ecDubaYysQPUA1HvmYAn2qKN_8K16YER . Each combines the introduction and show overview. The November 29 walkthrough supersedes the two-video instructions in older scripts. Keep ordinary Call 1 casting-focused. Defer pricing to Call 2 even when pressed, except for the separately approved true one-call close. Tell qualified applicants to look for the cast agreement in the Green Light email. The Call 2 license presentation remains mandatory.",
     "questions": [
       "Which video do I play at end of Island Call 1?",
       "Where is the short Island video?",
@@ -4455,12 +4470,14 @@
       "https://docs.google.com/document/d/1GGVlvdJFTqZH12bCA0zevDBjXDbBbZvusJHsRFIsAeQ/edit",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795012120888289",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795440697257089",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795456471124479"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795456471124479",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795965329239309",
+      "https://www.loom.com/share/24a643e1bc8b444dbcc8bb406c72502c"
     ],
     "scopes": [
       "reality"
     ],
-    "reviewedAt": "2026-11-23T21:50:00Z",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -6299,15 +6316,17 @@
       "PayMe requires an onboarding call date for reality but we do not have one. What do I enter?",
       "Is there a separate reality PayMe form now?"
     ],
-    "text": "In the October 20 fulfillment thread Angelina confirms reality buyers do not have the ordinary onboarding call. Saad says the existing PayMe form cannot make the onboarding-date field conditional by show; he proposes a separate PayMe form - Reality in the same channel, and Angelina agrees to that approach. The reviewed thread does not explicitly confirm that the new form has been deployed. Check whether that option is actually present; if not, ask Finance/Angelina/Saad to confirm the supported submission route. Do not invent an onboarding booking/date or treat the alternative suggestion to enter the current date as an approved standing procedure. Keep the reality welcome email/initial onboarding form and normal commission verification requirements.",
+    "text": "In the October 20 fulfillment thread Angelina confirms reality buyers do not have the ordinary onboarding call. Saad says the existing PayMe form cannot make the onboarding-date field conditional by show; he proposes a separate PayMe form - Reality in the same channel, and Angelina agrees to that approach. The reviewed thread does not explicitly confirm that the new form has been deployed. Check whether that option is actually present; if not, ask Finance/Angelina/Saad to confirm the supported submission route. Do not invent an onboarding booking/date or treat the alternative suggestion to enter the current date as an approved standing procedure. Rudy requested tracking the announcement on Pay Me. The request alone does not establish deployment. Use the reality thank-you page and initial onboarding form.",
     "scopes": [
       "reality"
     ],
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C09MZH52J7L/p1791903342334299",
-      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1792516924123269"
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1792516924123269",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795796817707109",
+      "https://www.insidesuccess.com/reality-ty"
     ],
-    "reviewedAt": "2026-10-21T14:16:51.479446+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -6324,7 +6343,7 @@
       "What training must I finish to stay on reality calendars?",
       "Where is Rudy’s full reality training recording and how do I confirm watching?"
     ],
-    "text": "Raul’s October 22 instruction requires all reps taking reality casting calls or approved to take them to watch Rudy’s full roughly one-hour Reality Show training webinar and reply WATCHED & CONFIRMED in the announcement thread. Completion must be verified to stay on or return to reality calendars. The original EOD deadline belonged to that announcement; do not invent a fresh daily deadline. The initial WATCH HERE link was incorrect; use Raul’s corrected recording post https://istvoffical.slack.com/archives/C09AF0NQJE7/p1792685492620829 . Part 1 onboarding now also requires confirmation of watching the complete reality webinar. This is a REP training acknowledgment, distinct from the reality BUYER welcome template where the WATCHED reply was removed. Buyer watching and the separate Received acknowledgment remain governed by that welcome template.",
+    "text": "Raul’s October 22 instruction requires all reps taking reality casting calls or approved to take them to watch Rudy’s full roughly one-hour Reality Show training webinar and reply WATCHED & CONFIRMED in the announcement thread. Completion must be verified to stay on or return to reality calendars. The original EOD deadline belonged to that announcement; do not invent a fresh daily deadline. The initial WATCH HERE link was incorrect; use Raul’s corrected recording post https://istvoffical.slack.com/archives/C09AF0NQJE7/p1792685492620829 . Part 1 onboarding now also requires confirmation of watching the complete reality webinar. This is a REP training acknowledgment, distinct from the reality BUYER welcome template where the WATCHED reply was removed. The post-sale buyer walkthrough now uses the reality thank-you page.",
     "scopes": [
       "shared",
       "reality"
@@ -6332,9 +6351,11 @@
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1792685013797799",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1792685492620829",
-      "https://docs.google.com/document/d/1WOiA8L3_kIt1xEDnDun7TPnlyPG11kFBIb5OMnrLwOc/edit"
+      "https://docs.google.com/document/d/1WOiA8L3_kIt1xEDnDun7TPnlyPG11kFBIb5OMnrLwOc/edit",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795796817707109",
+      "https://www.insidesuccess.com/reality-ty"
     ],
-    "reviewedAt": "2026-10-23T19:36:02.147467+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -7639,7 +7660,7 @@
       "Are third calls banned and do they now pay five percent commission?",
       "What does Rudy mean by no Call 3?"
     ],
-    "text": "Rudy’s November 6 announcement says NO CALL 3s and instructs reps to seek initial payment and confirmation on Call 2. It then says the company WILL SOON ban Call 3 totally OR only pay 5% commission: this does not establish a currently effective 5% commission rate. The linked 10 Commandments and objection-handling training use stronger no-third-call language, ask for substantive objection handling after the license video and emphasize genuine commitment before that video. Explain the operational expectation to work through concerns on Call 2, without inventing a finalized commission penalty or treating every follow-up as an approved standard path. These broad closing directions conflict with the current reality script’s specific no-pressure, bank/card and meaningful agreement-review safeguards. Preserve that conflict and those safeguards; do not direct reps to prevent someone leaving, force a bank call, dismiss an actual legal concern, invent scarcity or collect money before informed agreement. A later balance/wire coordination after an agreed initial payment is distinct from postponing the initial decision. Use the approved package/payment terms, not illustrative amounts from training. The updated Rudy tips add firm objection handling when someone says they will think about it, using genuine limited availability. Do not invent live inventory or present an illustrative daily casting-volume claim as audited fact. Preserve the current script’s agreement-review and no-pressure safeguards and approved exceptions. November 12 the 10 Commandments adds staying with a willing buyer while resolving a bank/card/accountant payment step instead of leaving a vague promise to pay later. This remains subject to meaningful contract/legal review, informed consent and financial fit; do not charge first and check legality later. In the full November 11 meeting Rudy also distinguishes an already-paid committed buyer’s follow-up for a second wire from an open-ended undecided Call 3. November 12 Mike explicitly approved a follow-up that day for a particular prospect who consulted his lawyer after Call 2 and returned ready to proceed. Therefore the no-routine-Call-3 guidance does not require rejecting every returning prospect; obtain case-specific leadership approval where needed. Mike’s instruction does not endorse the rep’s earlier pay-first/check-later demand, nor the rep’s proposed claim that places had filled. Never invent scarcity or generalize one approval into unlimited follow-ups.",
+    "text": "Rudy’s November 6 announcement says NO CALL 3s and instructs reps to seek initial payment and confirmation on Call 2. It then says the company WILL SOON ban Call 3 totally OR only pay 5% commission: this does not establish a currently effective 5% commission rate. The linked 10 Commandments and objection-handling training use stronger no-third-call language, ask for substantive objection handling after the license video and emphasize genuine commitment before that video. Explain the operational expectation to work through concerns on Call 2, without inventing a finalized commission penalty or treating every follow-up as an approved standard path. These broad closing directions conflict with the current reality script’s specific no-pressure, bank/card and meaningful agreement-review safeguards. Preserve that conflict and those safeguards; do not direct reps to prevent someone leaving, force a bank call, dismiss an actual legal concern, invent scarcity or collect money before informed agreement. A later balance/wire coordination after an agreed initial payment is distinct from postponing the initial decision. Use the approved package/payment terms, not illustrative amounts from training. The updated Rudy tips add firm objection handling when someone says they will think about it, using genuine limited availability. Do not invent live inventory or present an illustrative daily casting-volume claim as audited fact. Preserve the current script’s agreement-review and no-pressure safeguards and approved exceptions. November 12 the 10 Commandments adds staying with a willing buyer while resolving a bank/card/accountant payment step instead of leaving a vague promise to pay later. This remains subject to meaningful contract/legal review, informed consent and financial fit; do not charge first and check legality later. In the full November 11 meeting Rudy also distinguishes an already-paid committed buyer’s follow-up for a second wire from an open-ended undecided Call 3. November 12 Mike explicitly approved a follow-up that day for a particular prospect who consulted his lawyer after Call 2 and returned ready to proceed. Therefore the no-routine-Call-3 guidance does not require rejecting every returning prospect; obtain case-specific leadership approval where needed. Mike’s instruction does not endorse the rep’s earlier pay-first/check-later demand, nor the rep’s proposed claim that places had filled. Never invent scarcity or generalize one approval into unlimited follow-ups. Mike also confirmed that a prospect who initially declines but comes back ready to sign before the cohort closes may sign up. This does not authorize routinely booking a third decision call, extending an expired approval or promising space.",
     "scopes": [
       "shared"
     ],
@@ -7650,9 +7671,10 @@
       "https://docs.google.com/document/d/114byDd_3imo1jGBrtobmOmPl1ZO_qBJ_dlI5SQLYQFI/edit",
       "https://insidesuccess.zoom.us/rec/share/UMgresvWoGwy1_LLvlmKl4SntGkwPODyU-cE9Bu4GPtqGmj3M6dfESdlcI8pNH_I.p0H_iKwwgZItM6Ul",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794485148240889",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794485776908709"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794485776908709",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795804464794879"
     ],
-    "reviewedAt": "2026-11-12T12:24:47.089011+00:00",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8304,7 +8326,7 @@
       "What exactly do I say after playing the second license video?",
       "How do I transition from the license presentation to asking for payment on Call 2?"
     ],
-    "text": "Rudy posted the required wording for all calls using license video 2. Immediately after that video say: “So that’s everything we cover and do for you, the next steps are simple - now we just need to sort your onboarding and production meetings and take the initial payment SO WE CAN START on your announcements, PR, promo material and licenses. Do you want to do that via visa or Mastercard ?” Then pause for the answer. Use the generated payment link for the actual product and selected plan. The line does not change show-specific onboarding, the actual fee, disclosure of terms or the need to confirm payment. Rudy reiterated this exact sentence on November 26 and said calls are audited daily.",
+    "text": "Rudy posted the required wording for all calls using license video 2. Immediately after that video say: “So that’s everything we cover and do for you, the next steps are simple - now we just need to sort your onboarding and production meetings and take the initial payment SO WE CAN START on your announcements, PR, promo material and licenses. Do you want to do that via visa or Mastercard ?” Then pause for the answer. Use the generated payment link for the actual product and selected plan. The line does not change show-specific onboarding, the actual fee, disclosure of terms or the need to confirm payment. Rudy reiterated this exact sentence on November 26 and said calls are audited daily. Mike explicitly applies this to both reality and documentary Call 2 immediately after the licensing video.",
     "scopes": [
       "main_istv",
       "reality"
@@ -8312,9 +8334,10 @@
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795618759137009",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795618803287329",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795726141722569"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795726141722569",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796035740821039"
     ],
-    "reviewedAt": "2026-11-27T13:42:40Z",
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8490,6 +8513,128 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795786001682039"
     ],
     "reviewedAt": "2026-11-27T13:42:40Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "documentary-call1-video-2026-11-30",
+    "decisionKey": "documentary-call1-video-2026-11-30",
+    "title": "Documentary Call 1 uses one main presentation",
+    "questions": [
+      "What do I play on a documentary audition?"
+    ],
+    "text": "Play one documentary overview on Call 1 before the main audition questions. Current documentary file: https://drive.google.com/file/d/198iqTE5r0MngnMFJlSWT3Vy3rUQkGYOu/view . Rudy removed the second video from the live sequence; the revised presentation introduces promotion and briefly previews the casting agreement. The video change does not authorize emailing Call 1 presentations, quoting prices or skipping the separate Call 2 license video. Follow the applicable documentary agreement for promotional entitlements.",
+    "scopes": [
+      "main_istv"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795965329239309",
+      "https://www.loom.com/share/24a643e1bc8b444dbcc8bb406c72502c"
+    ],
+    "reviewedAt": "2026-11-30T12:57:27Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "high-value-lead-follow-up-2026-11-30",
+    "decisionKey": "high-value-lead-follow-up-2026-11-30",
+    "title": "20-day follow-up for qualified high-value leads",
+    "questions": [
+      "How should I follow up with an old high-value lead or a no-show?"
+    ],
+    "text": "Use Rudy’s 20-day high-value follow-up playbook for eligible past applicants, no-shows and dormant leads. Identify $1M+ revenue leads and prioritize $5M+ and strong fit. Check ownership, contact permission and opt-outs first. Personalize a relevant update, alternate eligible call attempts with useful messages and pauses, and log the outcome and next step. The example cadence is not a daily quota. Stop on opt-out or decline; honor a requested later date. If they engage, leave the sequence and respond. A busy founder may have time for a 10–15 minute mini-audition; required approvals and disclosures still apply. Never chase the payment link or promise inventory, revenue or marketing results. Templates and suggested day-by-day actions: https://docs.google.com/document/d/11g2OQYgcj6Lihwwy_N21AEBLWw81476selW3We5jKeU/edit .",
+    "scopes": [
+      "main_istv",
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795797363219079",
+      "https://docs.google.com/document/d/11g2OQYgcj6Lihwwy_N21AEBLWw81476selW3We5jKeU/edit"
+    ],
+    "reviewedAt": "2026-11-30T12:57:27Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "reality-refund-terms-location-2026-11-30",
+    "decisionKey": "reality-refund-terms-location-2026-11-30",
+    "title": "Where reality buyers see payment and refund terms",
+    "questions": [
+      "Why is there no refund clause in the cast enrollment confirmation?"
+    ],
+    "text": "The first reality cast enrollment agreement addresses casting before package selection. It is separate from the payment authorization agreement, where the buyer reviews the selected deliverables, payment and refund terms before paying. Use that actual agreement for the specific terms. Absence of a refund clause from the first agreement does not establish refund eligibility.",
+    "scopes": [
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795894078919409",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795905279187009"
+    ],
+    "reviewedAt": "2026-11-30T12:57:27Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "documentary-bundle-request-2026-11-30",
+    "decisionKey": "documentary-bundle-request-2026-11-30",
+    "title": "Documentary VIP upgrades and requests for a two-show deal",
+    "questions": [
+      "Can I offer a deal if they buy Legacy Makers VIP and Dropout to CEO together?"
+    ],
+    "text": "Rudy declined a custom bundled deal for a buyer combining Legacy Makers VIP with Dropout to CEO. Use current approved prices and terms. Rudy described the documentary promotion update as one million views plus social content. Confirm the specific deliverables in the applicable package and agreement; an individual rep’s pitch is not authority for extra benefits.",
+    "scopes": [
+      "main_istv"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795970071516269",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795979863039029"
+    ],
+    "reviewedAt": "2026-11-30T12:57:27Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "rep-social-prospecting-2026-11-30",
+    "decisionKey": "rep-social-prospecting-2026-11-30",
+    "title": "Approval for a rep’s own social prospecting posts",
+    "questions": [
+      "Can I write my own LinkedIn post recruiting people to apply?"
+    ],
+    "text": "Draft the proposed post and submit it for company review before publishing. Leadership controls the wording, timing and frequency. Rudy declined the suggested 30% reality commission; do not offer or assume it. This review instruction is separate from the personal documentary referral intake process.",
+    "scopes": [
+      "main_istv",
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795878384887439",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795905245832549"
+    ],
+    "reviewedAt": "2026-11-30T12:57:27Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",

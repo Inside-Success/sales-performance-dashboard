@@ -7,7 +7,7 @@ const evidence = (question: string, scope: Plan['scopes'][number] = 'main_istv')
 describe('October 24 source refresh', () => {
   it('does not retrieve the superseded send-afterwards Call 1 permission', () => {
     const text = evidence('We are running late on our reality first call. Can I send the show video later?', 'reality');
-    expect(text).toContain('Both videos are required during the call');
+    expect(text).toContain('Play one combined Call 1 video');
     expect(text).toContain('Show required videos in the approved live call sequence');
     expect(text).not.toContain('otherwise send that show-specific video afterwards');
   });
