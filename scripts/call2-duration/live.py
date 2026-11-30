@@ -107,11 +107,11 @@ def guest_channel(row, sessions, es):
             {p["name"] for p in guests})
 
 
-def spoken_sequence(es, rep):
+def spoken_sequence(es, rep, guest):
     # The previous first appointment and a proposed third must both refer to this
     # conversation. Video narration or the word "follow-up" conveys neither.
-    live = [re.sub(r",\s*(?:like|you know|um|uh)\s*,", "", e["text"], flags=re.I)
-            for e in es if e["speaker"] == rep]
+    live = [(i, re.sub(r",\s*(?:like|you know|um|uh)\s*,", "", e["text"], flags=re.I))
+            for i, e in enumerate(es) if e["speaker"] == rep]
     first_reference = re.compile(
         r"\b(?:you (?:said|mentioned)|we (?:discussed|covered|talked about)) on "
         r"(?:our |the )?first (?:call|interview|audition)\b", re.I)
@@ -121,9 +121,11 @@ def spoken_sequence(es, rep):
     previous_second = re.compile(
         r"\b(?:on|during|since|after) (?:our |the )?second (?:call|interview|audition) "
         r"(?:we had|we did|yesterday|last week)\b", re.I)
-    return (any(first_reference.search(t) for t in live)
-            and any(third_proposal.search(t) for t in live)
-            and not any(previous_second.search(t) for t in live))
+    first = next((i for i, t in live if first_reference.search(t)), None)
+    last = next((i for i, t in reversed(live) if third_proposal.search(t)), None)
+    return (first is not None and last is not None and first < last
+            and any(e["speaker"].strip().casefold() == guest for e in es[first + 1:last])
+            and not any(previous_second.search(t) for _, t in live))
 
 
 def recording_for(row):
@@ -222,7 +224,7 @@ def verified_input(row, history, zoom, outcome, require_history=False, *, sequen
     second = next((e["text"] for e in es[:110] if e["speaker"] == row["Rep Name"] and
                    re.search(r"\b(?:welcome (?:back )?to|this is|we(?: are|.re) here for) (?:the |your |our )?second (?:call|interview|audition)\b", e["text"], re.I)), None)
     if not sequence_verified and not require_history and len(prior) <= 1:
-        sequence_verified = spoken_sequence(es, row["Rep Name"])
+        sequence_verified = spoken_sequence(es, row["Rep Name"], name)
     if not sequence_verified and not confirmed_history(row, history) and (require_history or not second):
         sequence_verified = booked_return(row, history, es)
         if not sequence_verified:

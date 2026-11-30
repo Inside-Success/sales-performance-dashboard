@@ -7,11 +7,12 @@ from live import previously_verified_appointment, booked_return, spoken_sequence
 class LiveTrackerTest(unittest.TestCase):
     def test_spoken_order_needs_live_first_and_prospective_third(self):
         es = [dict(speaker="Rep", text="You mentioned on our first interview that timing mattered."),
+              dict(speaker="Guest", text="Yes, that was important."),
               dict(speaker="Rep", text="We cannot book, you know, a third call.")]
-        self.assertTrue(spoken_sequence(es, "Rep"))
-        self.assertFalse(spoken_sequence(es[:1], "Rep"))
-        self.assertFalse(spoken_sequence([es[0], dict(es[1], speaker="Audio shared by Rep")], "Rep"))
-        self.assertFalse(spoken_sequence(es + [dict(speaker="Rep", text="On the second call we had you agreed.")], "Rep"))
+        self.assertTrue(spoken_sequence(es, "Rep", "guest"))
+        self.assertFalse(spoken_sequence(es[:1], "Rep", "guest"))
+        self.assertFalse(spoken_sequence([es[0], es[1], dict(es[2], speaker="Audio shared by Rep")], "Rep", "guest"))
+        self.assertFalse(spoken_sequence(es + [dict(speaker="Rep", text="On the second call we had you agreed.")], "Rep", "guest"))
 
     def test_paired_audition_requires_the_promised_day_and_both_actual_speakers(self):
         row = {"Client Name": "Test Guest", "Rep Name": "Actual Rep", "Zoom Meeting UUID": "today",
