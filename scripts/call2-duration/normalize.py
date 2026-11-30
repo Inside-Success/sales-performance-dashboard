@@ -121,7 +121,7 @@ def normalize(
         complete=True,
         rep=row["Rep Name"],
         cast=display_name,
-        show=row["Show Name"],
+        show=row.get("Show Name") or "Show unconfirmed",
         date=row["Meeting Start Date"],
         recording=videos[0]["url"],
         recordingStart=rs,

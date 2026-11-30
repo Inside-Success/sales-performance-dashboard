@@ -4,6 +4,8 @@ import json
 import os
 import re
 import urllib.request
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from collections import Counter
 from urllib.parse import urlparse
 
@@ -124,6 +126,85 @@ def spoken_sequence(es, rep):
             and not any(previous_second.search(t) for t in live))
 
 
+def recording_for(row):
+    tag = "legacy" if "ELrPkucySZ2nxcs4fpyAaA" in row["Automation Key"] else "main"
+    return source_read(tag, {"uuid": row["Zoom Meeting UUID"], "file": row["Recording File ID"]})
+
+
+def previously_verified_appointment(db, row, current):
+    """A callback may use a full client name after an earlier first-name booking."""
+    full = row["Client Name"].strip().casefold()
+    booked = row.get("Meeting Title", "").split(" - ", 1)[0].strip().casefold()
+    rep = row["Rep Name"].strip().casefold()
+    if len(full.split()) < 2 or booked != full.split()[0]:
+        return False
+    def has_pair(es):
+        speakers = {e["speaker"].strip().casefold() for e in es}
+        return full in speakers and rep in speakers
+    if not has_pair(current["entries"]):
+        return False
+    aliases = source_read("source", {"name": booked})
+    for record in aliases.get("records", []):
+        f = record["fields"]
+        if (f.get("Call #") != "Call 2+" or f.get("Rep Name", "").strip().casefold() != rep
+                or f.get("Meeting Start Date", "") >= row["Meeting Start Date"]
+                or f.get("Zoom Meeting UUID") == row["Zoom Meeting UUID"]):
+            continue
+        proof = db.execute("""SELECT 1 FROM call2_tracker_sequence_proofs
+            WHERE source=%s AND occurrence=%s AND file_id=%s""",
+            (record["id"], f.get("Zoom Meeting UUID"), f.get("Recording File ID"))).fetchone()
+        if proof:
+            zoom = recording_for(f)
+            if zoom["uuid"] == f["Zoom Meeting UUID"] and has_pair(entries(zoom.get("transcript") or "")):
+                return True
+    return False
+
+
+def booked_return(row, history, es):
+    """Check the previous recording when its assigned rep differs from the live rep."""
+    name = row["Client Name"].strip().casefold()
+    rep = row["Rep Name"].strip().casefold()
+    if len(name.split()) < 2 or not re.fullmatch(r"[^\W\d_]+(?:[ ’'-][^\W\d_]+)+", name):
+        return False
+    prior = {}
+    for record in history.get("records", []):
+        f = record["fields"]
+        if f.get("Meeting Start Date", "") >= row["Meeting Start Date"] or f.get("Zoom Meeting UUID") == row["Zoom Meeting UUID"]:
+            continue
+        reason = f.get("AI Decision Reason", "").lower()
+        if reason.startswith(("sales_no_show:", "sales_rep_no_show:")) and "attendance_status=normal" not in reason:
+            continue
+        if (f.get("Call #") != "Call 1" or "attendance_status=normal" not in reason
+                or (f.get("Client Name") or "").strip().casefold() != name
+                or not all(f.get(k) for k in ("Zoom Meeting UUID", "Automation Key", "Recording File ID"))):
+            return False
+        prior[(f["Zoom Meeting UUID"], f["Recording File ID"])] = f
+    if history.get("offset") or len(prior) != 1:
+        return False
+    previous = next(iter(prior.values()))
+    zone = ZoneInfo("America/New_York")
+    def local_date(f):
+        return datetime.fromtimestamp(seconds(f["Meeting Start Date"]), zone).date()
+    if local_date(previous) + timedelta(days=1) != local_date(row):
+        return False
+    def speech(cues, speaker):
+        return " ".join(e["text"] for e in cues if e["speaker"].strip().casefold() == speaker)
+    if not speech(es, name) or not re.search(
+            r"\b(?:green[ -]?lit|green light (?:letter|team|approval)|(?:were|been|got) (?:selected|approved|accepted))\b",
+            speech(es, rep), re.I):
+        return False
+    earlier = recording_for(previous)
+    if earlier.get("uuid") != previous["Zoom Meeting UUID"] or not any(
+            f["id"] == previous["Recording File ID"] and f["type"] == "TRANSCRIPT" for f in earlier["files"]):
+        raise Reconcile("Prior audition recording mismatch")
+    cues = entries(earlier.get("transcript") or "")
+    # The same two speakers must actually arrange the return, on the promised day.
+    rep_turns = speech(cues, rep)
+    booking = re.search(r"\b(?:second|next|follow[ -]?up) (?:call|interview|audition)\b", rep_turns, re.I)
+    tomorrow = re.search(r"\b(?:see you|talk to you|speak to you|call (?:is|will be)|call) tomorrow\b", rep_turns, re.I)
+    return bool(booking and tomorrow and speech(cues, name))
+
+
 def verified_input(row, history, zoom, outcome, require_history=False, *, sequence_verified=False):
     name = (row.get("Client Name") or "").strip()
     prior = {f.get("Zoom Meeting UUID"): f for record in history.get("records", [])
@@ -143,7 +224,9 @@ def verified_input(row, history, zoom, outcome, require_history=False, *, sequen
     if not sequence_verified and not require_history and len(prior) <= 1:
         sequence_verified = spoken_sequence(es, row["Rep Name"])
     if not sequence_verified and not confirmed_history(row, history) and (require_history or not second):
-        raise Ineligible("Second call unconfirmed")
+        sequence_verified = booked_return(row, history, es)
+        if not sequence_verified:
+            raise Ineligible("Second call unconfirmed")
     speakers = {e["speaker"] for e in es if e["speaker"].strip().casefold() == name.casefold()}
     cast_sessions = [p for p in zoom["sessions"] if p["name"].strip().casefold() == name.casefold()]
     participants = {p["name"] for p in cast_sessions}
@@ -246,14 +329,16 @@ def process(db, source, start, *, backfill=False):
     if not (row.get("Client Name") or "").strip() or not (row.get("Rep Name") or "").strip():
         raise IdentityHold("Missing cast or rep identity")
     history = source_read("source", {"name": row["Client Name"], "email": row.get("Client Email")})
-    tag = "legacy" if "ELrPkucySZ2nxcs4fpyAaA" in row["Automation Key"] else "main"
-    zoom = source_read(tag, {"uuid": uuid, "file": row["Recording File ID"]})
+    zoom = recording_for(row)
     receipt = db.execute("SELECT occurrence,file_id FROM call2_tracker_sequence_proofs WHERE source=%s",
                          (source,)).fetchall()
     if receipt and receipt != [(uuid, row["Recording File ID"])]:
         raise Reconcile("Appointment evidence belongs to a different recording")
-    return publish(db, *verified_input(row, history, zoom, match[0], require_history=backfill,
-                                       sequence_verified=bool(receipt)))
+    args = verified_input(row, history, zoom, match[0], require_history=backfill,
+                          sequence_verified=bool(receipt))
+    if previously_verified_appointment(db, row, args[0]):
+        return "later_call"
+    return publish(db, *args)
 
 
 def run():

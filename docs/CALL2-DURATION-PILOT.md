@@ -145,7 +145,7 @@ A completed check with possible speech, an incomplete audio interval or insuffic
 
 ## Second-appointment evidence and historical review (December 1)
 
-Apply `migrations/20261201_call2_sequence.sql` before deploying the worker.
+Apply `migrations/20261201_call2_sequence.sql` and `migrations/20261201_call2_exclusions.sql` before deploying the worker and dashboard.
 The tracker can reuse the introduction tracker's verified second-appointment
 publication for the exact Zoom occurrence and official source recording claim.
 The read-only view exposes source, occurrence and transcript file identifiers.
@@ -165,3 +165,11 @@ intake. Existing cards and paid requests are still keyed by recording occurrence
 A reviewed timing correction stores the selected original cast cue and its
 corresponding rep reply. The original model result is preserved. The dashboard
 computes shared time and the filtered rep median from the effective cue.
+When the assigned rep on the prior audition differs, an additional route checks the prior recording directly. It requires one earlier attended first call, the same full guest name and live rep in both transcripts, a next-day return booked by that rep, and a current selection or approval exchange on the promised Eastern calendar date.
+
+A first-name booking can hide a prior appointment from a full-name history
+lookup. For this case the worker checks the earlier verified occurrence and
+requires both recordings to contain the same full guest and live rep speaker
+labels before classifying the return as a later call. A previously displayed
+callback can be reversibly excluded with its source evidence. It is omitted
+from cards, transcript lookup, counts and medians. Keep its original receipt.

@@ -35,6 +35,7 @@ beforeAll(async () => {
     readFileSync("migrations/20261124_call2_duration_replies.sql", "utf8"),
   );
   await db.exec(readFileSync("migrations/20261125_call2_shared_presence.sql", "utf8"));
+  await db.exec(readFileSync("migrations/20261201_call2_exclusions.sql", "utf8"));
   await db.query(
     "insert into call2_duration_pilot values ($1,$2,now(),$3,$4,null,null)",
     ["sample", "digest", JSON.stringify(sample), JSON.stringify([cue])],
@@ -150,6 +151,9 @@ it("shows a rep median only at ten measured calls, including zero-second measure
   expect((await calls(rep)).median).toBe(0);
   expect((await calls(rep, 2)).total).toBe(12);
   expect((await calls(rep, 2)).rows).toHaveLength(0);
+  await db.query("update call2_duration_pilot set exclusion_reason='Verified later call' where occurrence=$1", [rep + 9]);
+  expect((await calls(rep)).measured).toBe(9);
+  expect(await render()).toContain("Building sample");
 });
 
 it("attributes a shared-device objection to the guest side", async () => {
