@@ -37,6 +37,8 @@ export default function ClipTable({ picks, rep, initialClip }: {
     <tbody className="block md:table-row-group">
       {picks.map(p => {
         const open = selected === p.id;
+        // Show the decision and its outcome while scanning. Opening restores the full sequence.
+        const moments = open || p.moment.length < 3 ? p.moment : [p.moment[0], p.moment[p.moment.length - 1]];
         const query = new URLSearchParams();
         if (rep) query.set("rep", rep);
         query.set("clip", p.id);
@@ -55,17 +57,18 @@ export default function ClipTable({ picks, rep, initialClip }: {
                 if (open) { url.searchParams.delete("clip"); url.hash = ""; }
                 window.history.replaceState(window.history.state, "", url);
               }}>{p.topic}</a></td>
-            <td className="col-span-2 leading-relaxed">{p.moment[0]}</td>
+            <td className="col-span-2 leading-relaxed"><ul className="list-disc space-y-1 pl-4">
+              {moments.map((line, index) => <li key={index}>{line}</li>)}
+            </ul></td>
             <td className="col-span-2 mt-1 text-xs leading-relaxed text-muted-foreground tabular-nums md:mt-0">
               <time dateTime={p.date}>{p.date}</time>
               <div><strong className="text-sm text-foreground">{p.duration}</strong> · {p.range}</div>
             </td>
           </tr>
           {open && <tr className="block bg-accent md:table-row"><td colSpan={5} className="block px-3 pb-4 md:table-cell">
-            <div className="grid gap-4 border-t border-border pt-3 lg:grid-cols-[3fr_2fr]">
-              <video key={p.id} controls playsInline preload="metadata" className="aspect-video w-full rounded bg-black"
+            <div className="border-t pt-3">
+              <video key={p.id} controls playsInline preload="metadata" className="mx-auto aspect-video w-full max-w-3xl rounded bg-black"
                 aria-label={p.topic} src={'/api/training-clips/' + p.id} />
-              {p.moment.length > 1 && <ul className="list-disc space-y-2 pl-5 leading-relaxed">{p.moment.slice(1).map((s,i) => <li key={i}>{s}</li>)}</ul>}
             </div>
           </td></tr>}
         </Fragment>;
