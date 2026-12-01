@@ -89,3 +89,15 @@ it('can adjudicate a coverage explanation while protecting its source identity a
   expect(()=>a.validateFindings(s.candidate,[{...finding,path:'coverage.0.'+key,before:row[key as keyof typeof row]}])).toThrow();
  }
 });
+
+it('requires evidence and an independent audit when the prose repair disputes every finding',()=>{
+ const s={...state(),system:'# Coaching report instructions'};
+ const f={path:'next_steps.0.text',before:'Send the benefits sheet.',reason:'No promise.'};
+ const repair=t.advance(s,response(s,{pass:false,findings:[f],l1_decisions:[]}));
+ const unchanged={patches:[{path:f.path,before:f.before,after:f.before}]};
+ const dispute=t.advance(repair,response(repair,unchanged));
+ expect(dispute.request.stage).toBe('safety-adjudication');
+ expect(dispute.candidate.digest).toBe(s.candidate.digest);
+ expect(()=>t.advance({...repair,adjudicationUsed:true},response(repair,unchanged))).toThrow();
+ expect(()=>t.advance(repair,response(repair,{patches:[{...unchanged.patches[0],before:'stale'}]}))).toThrow();
+});

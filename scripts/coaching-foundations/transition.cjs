@@ -233,6 +233,15 @@ function advanceInternal(s,response){
  }
  if(s.request.stage==='safety-repair'&&response.ok&&response.parsed_json&&!['length','max_tokens','refusal'].includes(response.stop_reason)){
   try{require('./safety.cjs').apply(s.candidate,s.findings,response,s.request.request_id);}catch(error){
+   const adjudicator=require('./audit-reliability.cjs'),patches=response.parsed_json.patches;
+   // An unchanged response is disagreement, never evidence of approval.
+   // apply already checked the count, each path and its exact before value.
+   if(error.message==='Invalid atomic prose repair'&&s.channel==='official'&&terminal(s,response)&&
+      adjudicator.enabled(s)&&!s.adjudicationUsed&&patches.length>0&&
+      new Set(patches.map(p=>p.path)).size===patches.length&&patches.every(p=>p.after===p.before)){
+    const next={...s,adjudicationUsed:true,adjudicationFindings:s.findings};
+    return t.request(next,'safety-adjudication',s.models.reviewer,adjudicator.adjudicationRequest(s,s.findings));
+   }
    return safetyLengthRequest(s,response,error);
   }
  }
