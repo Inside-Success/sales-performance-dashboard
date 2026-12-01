@@ -6,7 +6,7 @@ const VERSION='request-bound-audit-v1';
 const stable=v=>JSON.stringify(require('../../src/lib/coaching-canonical.cjs').canonical(v));
 function enabled(s){return s.reasoning?.auditProtocol===VERSION;}
 function value(report,path){return path.split('.').reduce((v,k)=>v?.[k],report);}
-function allowed(candidate,path){return value(candidate.report,path)!==undefined&&(safety.fields(candidate.report).some(f=>f.path===path)||/^(focus_id|outcome\.payment|offer_family|show|next_steps\.\d+\.kind|(?:objections|lessons|next_steps)\.\d+\.(?:counterevidence_ids|evidence_ids)|outcome\.evidence_ids)$/.test(path));}
+function allowed(candidate,path){return value(candidate.report,path)!==undefined&&(safety.fields(candidate.report).some(f=>f.path===path)||/^(focus_id|outcome\.payment|offer_family|show|coverage\.\d+\.reason|next_steps\.\d+\.kind|(?:objections|lessons|next_steps)\.\d+\.(?:counterevidence_ids|evidence_ids)|outcome\.evidence_ids)$/.test(path));}
 function sameBefore(actual,before){return stable(actual)===stable(before)||(Array.isArray(actual)&&typeof before==='string'&&stable(actual)===before);}
 function boundShowRestore(s,d){
  const {prepared,analysis,candidate}=s,identity=analysis?.offer_identity;
