@@ -8496,14 +8496,16 @@
     "questions": [
       "Can my documentary prospect get their lawyer to look at the agreement?"
     ],
-    "text": "Acknowledge their concern. Explain the standard casting agreement and that individual redlines are not accepted. Offer to screen-share the agreement or play Rudy’s contract explainer. If comfortable, they can sign and make the initial payment on the call. They are entitled to independent legal advice before signing. The reality Green Light advance agreement process has not rolled out to documentaries.",
+    "text": "Acknowledge their concern. Explain the standard casting agreement and that individual redlines are not accepted. Offer to screen-share the agreement or play Rudy’s contract explainer. If comfortable, they can sign and make the initial payment on the call. They are entitled to independent legal advice before signing. For approved documentary applicants, the team sends the documentary cast agreement and Green Light PDF the next morning. Check review and signature at the beginning of Call 2. Keep the documentary form separate from the reality form and verify payment independently.",
     "scopes": [
       "main_istv"
     ],
     "sourceIds": [
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795726917143139"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795726917143139",
+      "https://docs.google.com/document/d/1GGVlvdJFTqZH12bCA0zevDBjXDbBbZvusJHsRFIsAeQ/edit",
+      "https://docs.google.com/document/d/1kKDjGpCWrVAaLh6cKTSZKJ_YZEqtczHUcpuYFTAt3jo/edit"
     ],
-    "reviewedAt": "2026-11-27T13:42:40Z",
+    "reviewedAt": "2026-12-01T10:50:57Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
