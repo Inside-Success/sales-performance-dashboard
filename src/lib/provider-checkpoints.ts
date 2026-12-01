@@ -74,7 +74,8 @@ export async function providerCheckpoint(input: CheckpointInput) {
         where provider=${input.provider} and failures>=3 and open_until<=now() and probe_until<=now() returning provider`;
       if (!probe.length) return { status: "deferred", retry_at: health[0].open_until, reason: "provider_cooldown" };
     }
-    await reserveRecoveryRequest(input.source_id,key,input.max_cost);
+    const funding=await reserveRecoveryRequest(input.source_id,key,input.max_cost);
+    if(funding)return funding;
     const token = randomUUID();
     const claimed = await sql`insert into coaching_provider_checkpoints
       (checkpoint_key,source_id,stage,provider,request_hash,status,owner_token,lease_until)

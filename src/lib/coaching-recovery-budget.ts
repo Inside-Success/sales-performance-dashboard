@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { databaseUrl } from './database-connection';
 const db=()=>neon(databaseUrl()!);
+export class RecoveryBudgetExhausted extends Error {}
 // Recovery sources are explicitly enrolled by the operator. Normal traffic is unaffected.
 export async function reserveRecoveryRequest(source:string,key:string,bound?:number) {
  const sql=db();
@@ -15,7 +16,13 @@ export async function reserveRecoveryRequest(source:string,key:string,bound?:num
  and not exists(select 1 from coaching_recovery_budget_requests where request_key=${key}) returning id)
  insert into coaching_recovery_budget_requests(request_key,budget_id,source_id,reserved)
  select ${key},id,${source},${bound!} from funded returning request_key`;
- if(!rows.length)throw Error('Recovery budget ceiling reached');
+ if(rows.length)return;
+ // Another claim may have won a reservation while this one waited on the budget row.
+ const diagnosis=await sql`select exists(select 1 from coaching_recovery_budget_requests where request_key=${key}) as funded,
+   spent+${bound!}<=ceiling as fits_after_settlement from coaching_recovery_budgets where id=${enrolled[0].id} and active`;
+ if(diagnosis[0]?.funded)return;
+ if(diagnosis[0]?.fits_after_settlement)return {status:'deferred',reason:'recovery_funds_reserved',retry_at:new Date(Date.now()+60000).toISOString()};
+ throw new RecoveryBudgetExhausted('Recovery budget ceiling reached');
 }
 export async function settleRecoveryRequest(key:string,result:Record<string,unknown>) {
  const sql=db();const cost=Number((result.costs as {total_cost_usd?:number})?.total_cost_usd);

@@ -8,9 +8,11 @@ beforeAll(async()=>{holder.db=new PGlite();await holder.db.exec(readFileSync('sc
 afterAll(async()=>{await holder.db.close();});
 it('reserves once, rejects overspend and settles actual charges once',async()=>{
  await reserveRecoveryRequest('recA','a',0.7);await reserveRecoveryRequest('recA','a',0.7);
- await expect(reserveRecoveryRequest('recA','b',0.4)).rejects.toThrow('ceiling');
+ await expect(reserveRecoveryRequest('recA','b',0.4)).resolves.toMatchObject({status:'deferred',reason:'recovery_funds_reserved'});
+ expect((await holder.db.query("select request_key from coaching_recovery_budget_requests where request_key='b'")).rows).toHaveLength(0);
  await settleRecoveryRequest('a',{costs:{total_cost_usd:0.2}});await settleRecoveryRequest('a',{costs:{total_cost_usd:0.2}});
  await expect(settleRecoveryRequest('a',{costs:{total_cost_usd:0.3}})).rejects.toThrow('Conflicting');
+ await expect(reserveRecoveryRequest('recA','b',0.9)).rejects.toThrow('ceiling');
  await reserveRecoveryRequest('recA','b',0.7);
  const row=(await holder.db.query('select spent,reserved from coaching_recovery_budgets')).rows[0] as {spent:string,reserved:string};expect(Number(row.spent)).toBe(0.2);expect(Number(row.reserved)).toBe(0.7);
  await expect(settleRecoveryRequest('b',{costs:{total_cost_usd:0.8}})).rejects.toThrow('reconciliation');
