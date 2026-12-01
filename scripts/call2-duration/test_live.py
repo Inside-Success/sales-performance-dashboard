@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from live import previously_verified_appointment, booked_return, spoken_sequence, TailReview, guest_channel, IdentityHold, Reconcile, run, Ineligible, process, shared_intervals, verified_input
+from live import RecordingMissing, recording_for, previously_verified_appointment, booked_return, spoken_sequence, TailReview, guest_channel, IdentityHold, Reconcile, run, Ineligible, process, shared_intervals, verified_input
 
 
 class LiveTrackerTest(unittest.TestCase):
@@ -97,6 +97,20 @@ class LiveTrackerTest(unittest.TestCase):
         return {"uuid": "m", "sessions": [{"name": "Test Guest"}],
                 "transcript": "00:00:01.000 --> 00:00:02.000\nTest Guest: Hello"}
 
+    def test_recording_lookup_confirms_not_found_and_preserves_service_failures(self):
+        row = {"Automation Key":"main", "Zoom Meeting UUID":"occ", "Recording File ID":"file"}
+        for results, expected in [([RecordingMissing(), {"uuid":"occ"}], None),
+                                  ([RecordingMissing(), RecordingMissing()], RecordingMissing),
+                                  ([RecordingMissing(), TimeoutError()], TimeoutError),
+                                  ([PermissionError()], PermissionError)]:
+            with self.subTest(results=results), patch("live.source_read", side_effect=results) as read:
+                if expected:
+                    with self.assertRaises(expected):
+                        recording_for(row)
+                else:
+                    self.assertEqual(recording_for(row), {"uuid":"occ"})
+                self.assertEqual([c.args[0] for c in read.call_args_list], ["main","legacy"][:len(results)])
+
     def test_source_vs_identity_failures(self):
         row = {"Client Name": "Test Guest", "Rep Name": "Rep", "Meeting Start Date": "today",
                "Zoom Meeting UUID": "m"}
@@ -121,7 +135,7 @@ class LiveTrackerTest(unittest.TestCase):
 
     def test_identity_hold_continues_sweep_and_real_failures_alert(self):
         from datetime import datetime, timezone
-        for failure, status in [(None, "published"), (TailReview(), "tail_review"), (ValueError("source"), "retry"),
+        for failure, status in [(None, "published"), (RecordingMissing(), "recording_missing"), (TailReview(), "tail_review"), (ValueError("source"), "retry"),
                                 (TimeoutError(), "retry"), (Reconcile(), "reconcile")]:
             connect = Mock()
             connect.return_value = unittest.mock.MagicMock()
@@ -138,7 +152,7 @@ class LiveTrackerTest(unittest.TestCase):
                 else:
                     run()
                 writes = [args.args[1] for args in db.execute.call_args_list if "INSERT" in args.args[0]]
-                self.assertEqual(writes, [("held", "identity_hold", False, False), ("other", status, status == "retry", status == "tail_review")])
+                self.assertEqual(writes, [("held", "identity_hold", False, False, False), ("other", status, status == "recording_missing", status == "retry", status == "tail_review")])
 
     def test_device_greeting_requires_a_live_reciprocal_exchange(self):
         row = {"Rep Name": "Rep", "Client Name": "Alex Smith", "Meeting Title": "Alex Smith - appointment"}

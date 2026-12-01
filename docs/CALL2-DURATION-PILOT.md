@@ -190,3 +190,15 @@ missing shared coverage requires the aligned audio silence check. That check
 decodes through the shared exit and verifies the decoded duration. The full call
 length is retained. A selected objection outside shared attendance stays held.
 The model and first-clear-blocker prompt are unchanged.
+
+The live worker supplies Luna only transcript rows whose original start lies
+inside a verified rep/guest overlap. Original cue IDs and playback times are
+preserved across joins and rejoins. A closing cue up to a second beyond the
+meeting boundary is ineligible; larger timing discrepancies remain errors.
+The model and first-clear-blocker prompt remain frozen.
+
+A recording-level Zoom 404 is checked against the other configured workspace.
+If both report that the occurrence is missing, intake stores recording_missing
+and checks again after a day without sending repeated failure notifications.
+Authentication, network, other HTTP errors and inconsistent receipts retain
+their operational failure path. An available recording resumes normal validation.
