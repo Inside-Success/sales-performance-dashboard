@@ -21,3 +21,5 @@ The last-resort shortening request names each objection or lesson by its permane
 A repair can also return every flagged passage unchanged when the reviewer disputes speaker attribution, for example when a rep plays a video during the call. An exact unchanged set now enters the existing evidence-based dispute review once. Each finding needs its own source evidence. The candidate still requires a fresh independent safety pass before delivery.
 
 The recovery queue also recognizes n8n's standard “Service unavailable” transport message when a parent execution strips the HTTP status from a child failure. The observed 503 occurred while claiming the compliance checkpoint, before its provider call or any delivery. Recovery uses the saved approved coaching and the existing queue backoff.
+
+If a disputed decision misquotes its named transcript block, one targeted lookup can select the passage by span ID within that same block. The application supplies the original words. The finding, decision, other citations and policy sources remain bound. A missing passage or unresolved decision still prevents publication.

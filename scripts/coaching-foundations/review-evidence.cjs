@@ -111,4 +111,4 @@ function corroborate(s,raw,issues,singles,answers,legacy){
  return {result,supports};
 }
 
-module.exports={VERSION,transcript,decode,repairBody,patchEvidence,missingSelections,corroborationBody,corroborate};
+module.exports={VERSION,transcript,evidenceQuote,decode,repairBody,patchEvidence,missingSelections,corroborationBody,corroborate};
