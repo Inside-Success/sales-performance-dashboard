@@ -3312,7 +3312,7 @@
       "Can I take another rep’s client for a different show?",
       "Another rep contacted this outbound lead but never claimed ownership. Can I claim it?"
     ],
-    "text": "Current October 8 clarification from Rich for the new outbound lead process: if a previous rep contacted the applicant but did not claim ownership, the next rep may claim the unowned lead. This supersedes the earlier blanket first-contact instruction for that specific unclaimed-owner case. Check HubSpot contact history and actual ownership before dialing; do not overwrite an existing claimed owner or bypass DNC. An empty field does not prove no contact occurred, but under this newer instruction prior contact alone does not reserve an otherwise unclaimed lead. For already-owned leads, coordinate rather than duplicate outreach. Rich’s separate cross-show example keeps an existing Legacy Makers client with the original rep while coordinating an interested DJ sale with a DJ rep; a requested show change is not permission to take an existing client. Authorized pass-offs and opt-outs still apply. Igor’s November 3 technical clarification for system-recycled outreach leads: unanswered leads can recycle after a 72-hour cooldown only when the previous rep did not connect and the prospect did not reply, book, opt out or become disqualified. The current assigned-rep field then changes, while the original assignment should remain in outreach-history fields. Existing notes or a previous rep’s attempt do not by themselves prove improper reassignment. Check the actual assignment/history; give Tech the specific contact records to verify suspected premature recycling. This is system-controlled recycling, not permission to manually take a connected, booked, opted-out, disqualified or protected owned lead. November 4 Igor confirmed a checked batch retained old notes/outcomes after eligible no-answer/voicemail recycling. Reps should work eligible no-answer/voicemail leads but must NOT contact anyone NOW marked not interested or not qualified. An earlier eligible assignment does not override a later disqualifying status.",
+    "text": "Current October 8 clarification from Rich for the new outbound lead process: if a previous rep contacted the applicant but did not claim ownership, the next rep may claim the unowned lead. This supersedes the earlier blanket first-contact instruction for that specific unclaimed-owner case. Check HubSpot contact history and actual ownership before dialing; do not overwrite an existing claimed owner or bypass DNC. An empty field does not prove no contact occurred, but under this newer instruction prior contact alone does not reserve an otherwise unclaimed lead. For already-owned leads, coordinate rather than duplicate outreach. Rich’s separate cross-show example keeps an existing Legacy Makers client with the original rep while coordinating an interested DJ sale with a DJ rep; a requested show change is not permission to take an existing client. Authorized pass-offs and opt-outs still apply. Igor’s November 3 technical clarification for system-recycled outreach leads: unanswered leads can recycle after a 72-hour cooldown only when the previous rep did not connect and the prospect did not reply, book, opt out or become disqualified. The current assigned-rep field then changes, while the original assignment should remain in outreach-history fields. Existing notes or a previous rep’s attempt do not by themselves prove improper reassignment. Check the actual assignment/history; give Tech the specific contact records to verify suspected premature recycling. This is system-controlled recycling, not permission to manually take a connected, booked, opted-out, disqualified or protected owned lead. November 4 Igor confirmed a checked batch retained old notes/outcomes after eligible no-answer/voicemail recycling. Reps should work eligible no-answer/voicemail leads but must NOT contact anyone NOW marked not interested or not qualified. An earlier eligible assignment does not override a later disqualifying status. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. The separate Hot Prospect tag gives the original rep 14 days to book Call 1 or Call 2. Honor opt-outs and the current assignment.",
     "scopes": [
       "shared"
     ],
@@ -3322,9 +3322,10 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1790119917781709",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1791492877913309",
       "https://istvoffical.slack.com/archives/C08QGKL39J6/p1793703873149639",
-      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1793822980644629"
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1793822980644629",
+      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA"
     ],
-    "reviewedAt": "2026-11-05T16:57:56.940324+00:00",
+    "reviewedAt": "2026-12-01T10:50:57Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8666,7 +8667,7 @@
     "questions": [
       "How do I keep a lead I am actively working from going back to outbound?"
     ],
-    "text": "Set Lead Status to In Progress, use Hot Prospect as the Outreach Call Outcome, and keep meeting status and follow-up notes current. There is one Hot Prospect label. The original rep has 14 days to book Call 1 or Call 2. After that, eligible leads return to the recycled pool. Do Not Contact is an opt-out and must not be used to reserve a lead. The separate 20-day high-value messaging playbook does not extend the ownership window.",
+    "text": "Set Lead Status to In Progress, use Hot Prospect as the Outreach Call Outcome, and keep meeting status and follow-up notes current. There is one Hot Prospect label. The original rep has 14 days to book Call 1 or Call 2. After that, eligible leads return to the recycled pool. Do Not Contact is an opt-out and must not be used to reserve a lead. The separate 20-day high-value messaging playbook does not extend the ownership window. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. The separate Hot Prospect tag gives the original rep 14 days to book Call 1 or Call 2. Honor opt-outs and the current assignment.",
     "scopes": [
       "main_istv",
       "reality"
@@ -8674,7 +8675,8 @@
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796061337386139",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796051089108939",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796066747538749"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796066747538749",
+      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA"
     ],
     "reviewedAt": "2026-12-01T10:50:57Z",
     "authority": 12,
@@ -8741,14 +8743,15 @@
     "questions": [
       "Do I restart the audition after a Call 2 no-show?"
     ],
-    "text": "Mike confirmed a rep can rebook Call 2 within 30 days when the prospect completed Call 1 and missed Call 2. In the approved November 6 Green Light example he confirmed preparing the returning prospect and proceeding to Call 2. Check the actual approval and current show availability. This does not establish unlimited validity or waive lead ownership rules.",
+    "text": "Mike confirmed a rep can rebook Call 2 within 30 days when the prospect completed Call 1 and missed Call 2. In the approved November 6 Green Light example he confirmed preparing the returning prospect and proceeding to Call 2. Check the actual approval and current show availability. This does not establish unlimited validity or waive lead ownership rules. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. The separate Hot Prospect tag gives the original rep 14 days to book Call 1 or Call 2. Honor opt-outs and the current assignment.",
     "scopes": [
       "main_istv",
       "reality"
     ],
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796067633105229",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796112756393819"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796112756393819",
+      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA"
     ],
     "reviewedAt": "2026-12-01T10:50:57Z",
     "authority": 12,
