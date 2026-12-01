@@ -82,3 +82,16 @@ it('routes new official writer output through referenced review and requires saf
  const secondBad=t.advance(corrected,response(corrected.request,broken));
  expect(()=>t.advance(secondBad,response(secondBad.request,{selections:[{path:'edits.0',evidence_ref:{start:'T0001:1'}}]}))).toThrow();
 });
+it('retains separate verified excerpts for a compound finding and refuses unsupported selections',()=>{
+ const raw={...referenced,edits:[{...referenced.edits[0],evidence_ref:{start:'absent'}}]};
+ const issues=evidence.decode(source,raw).issues;
+ const singles=[{path:'edits.0',evidence_ref:null}];
+ const pair={path:'edits.0',refs:[{start:'T0001:1'},{start:'T0002:1'}]};
+ const out=evidence.corroborate(source,raw,issues,singles,[pair],false);
+ expect(out.supports['edits.0'].map((q:any)=>q.id)).toEqual(['T0001','T0002']);
+ expect(out.result.edits[0].source_quote.text).toBe('Buyer: I need my partner to sign.');
+ expect(out.result.edits[0].reason).toBe(raw.edits[0].reason);
+ for(const invalid of [[],[{...pair,refs:[]}],[{...pair,refs:[pair.refs[0],pair.refs[0]]}],[{...pair,refs:[{start:'unknown'}]}]]){
+  expect(()=>evidence.corroborate(source,raw,issues,singles,invalid,false)).toThrow();
+ }
+});
