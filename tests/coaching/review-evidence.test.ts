@@ -72,4 +72,13 @@ it('routes new official writer output through referenced review and requires saf
  expect(safety.candidate.safety).toBeNull();
  expect(safety.payload).toBeUndefined();
  expect(safety.provider_results.at(-1).purpose).toBe('reviewer-reference');
+ const broken={...audit,edits:[{...audit.edits[0],before:'stale draft',evidence_ref:{start:'absent'}}]};
+ const select=t.advance(review,response(review.request,broken));
+ const corrected=t.advance(select,response(select.request,{selections:[{path:'edits.0',evidence_ref:{start:'T0001:1'}}]}));
+ expect(corrected.request.stage).toBe('reviewer-reference-final-repair');
+ expect(corrected.writer.response.parsed_json).toEqual(report);
+ const nextSafety=t.advance(corrected,response(corrected.request,audit));
+ expect(nextSafety.request.stage).toBe('safety');
+ const secondBad=t.advance(corrected,response(corrected.request,broken));
+ expect(()=>t.advance(secondBad,response(secondBad.request,{selections:[{path:'edits.0',evidence_ref:{start:'T0001:1'}}]}))).toThrow();
 });
