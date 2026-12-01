@@ -70,3 +70,10 @@ it('retries a missing governed knowledge fetch twice without relaxing knowledge 
  expect(failureDecision('Unreviewed evaluator instruction in coaching knowledge').retryable).toBe(false);
  expect(failureDecision('Approved runtime knowledge unavailable | uncertain delivery').retryable).toBe(false);
 });
+
+it('recognizes the standard n8n service-unavailable transport error with the status stripped',()=>{
+ const message='Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)';
+ expect(failureDecision('AI grading pipeline failed | Error: '+message+' | Transcript chars: 43666').kind).toBe('transient');
+ expect(failureDecision('Error: partial delivery '+message).retryable).toBe(false);
+ expect(failureDecision('Unknown | Transcript chars: '+message).retryable).toBe(false);
+});
