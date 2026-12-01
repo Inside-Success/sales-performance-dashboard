@@ -16,7 +16,7 @@ assert.equal(graph.nodes.find(n=>n.name==="Anthropic HTTP").retryOnFail,false);
 assert.equal(graph.connections["Cached Result?"].main[0][0].node,"Restore Cached Result");
 assert.equal(graph.connections["Cached Result?"].main[1][0].node,"If Anthropic");
 assert.equal(graph.connections["Valid Result?"].main[1][0].node,"Fail Checkpoint");
-assert.equal(graph.settings.executionTimeout,420);
+assert.equal(graph.settings.executionTimeout,540);
 assert.equal(internalCall("test").options.waitForSubWorkflow,true);
 assert.deepEqual(CLASSIFIER_FORMAT.schema.properties.call_status.enum,["scored","rep_no_show","prospect_no_show","transcript_too_short"]);
 console.log("Durable provider graph: connections, code syntax, branch isolation, deadlines and classifier contract passed.");
