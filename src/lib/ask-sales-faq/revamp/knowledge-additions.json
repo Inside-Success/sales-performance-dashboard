@@ -1368,16 +1368,19 @@
     "id": "current-regular-onboarding-schedule",
     "decisionKey": "current-regular-onboarding-schedule",
     "title": "Current regular onboarding times after payment and signing",
-    "questions": [],
-    "text": "The regular ISTV onboarding sources currently disagree. The Call 2 script lists Monday 12 pm, Tuesday 5 pm, Wednesday 12 pm, Thursday 9 am and Friday 12 pm Eastern. The buyer welcome email currently lists Monday 1 pm, Tuesday 5 pm, Wednesday 3 pm, Thursday 9 am and Friday 12 pm Eastern. A newer document modification timestamp alone does not establish which conflicting hours were deliberately approved. Use the live onboarding booking link in the current welcome email to confirm the actual available slot; do not confidently guarantee either Monday/Wednesday schedule from these documents. This is regular documentary onboarding, not reality onboarding.",
+    "questions": [
+      "What are the weekly onboarding times for a newly signed documentary cast member?"
+    ],
+    "text": "The current documentary Call 2 script links directly to NEW Welcome Email Post Sale. That governing template lists one mandatory 45-minute cast onboarding call. Weekly options in Eastern time are Monday noon, Tuesday 5 pm, Wednesday noon, Thursday 9 am and Friday noon. Attend once. Use the booking link in that welcome email to confirm an available slot and receive the Zoom invitation. A separately circulating older email lists different Monday and Wednesday times. For new documentary sales use the version linked by the current documentary script. These times are for documentary cast members. Reality follows its own production onboarding process and new-rep sales training has a separate schedule.",
     "scopes": [
       "main_istv"
     ],
     "sourceIds": [
+      "https://docs.google.com/document/d/1i0Qc_37Ppmsq72EoA7Ah1e3fCbeWd45A4ARlminWJvo/edit",
       "https://docs.google.com/document/d/1kKDjGpCWrVAaLh6cKTSZKJ_YZEqtczHUcpuYFTAt3jo/edit",
       "https://docs.google.com/document/d/1gmTU4pX0o56QnZgNrJ9b4oIxHfBI1hl6eQ8qarULWrg/edit"
     ],
-    "reviewedAt": "2026-09-21",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "medium",
@@ -3312,7 +3315,7 @@
       "Can I take another rep’s client for a different show?",
       "Another rep contacted this outbound lead but never claimed ownership. Can I claim it?"
     ],
-    "text": "Current October 8 clarification from Rich for the new outbound lead process: if a previous rep contacted the applicant but did not claim ownership, the next rep may claim the unowned lead. This supersedes the earlier blanket first-contact instruction for that specific unclaimed-owner case. Check HubSpot contact history and actual ownership before dialing; do not overwrite an existing claimed owner or bypass DNC. An empty field does not prove no contact occurred, but under this newer instruction prior contact alone does not reserve an otherwise unclaimed lead. For already-owned leads, coordinate rather than duplicate outreach. Rich’s separate cross-show example keeps an existing Legacy Makers client with the original rep while coordinating an interested DJ sale with a DJ rep; a requested show change is not permission to take an existing client. Authorized pass-offs and opt-outs still apply. Igor’s November 3 technical clarification for system-recycled outreach leads: unanswered leads can recycle after a 72-hour cooldown only when the previous rep did not connect and the prospect did not reply, book, opt out or become disqualified. The current assigned-rep field then changes, while the original assignment should remain in outreach-history fields. Existing notes or a previous rep’s attempt do not by themselves prove improper reassignment. Check the actual assignment/history; give Tech the specific contact records to verify suspected premature recycling. This is system-controlled recycling, not permission to manually take a connected, booked, opted-out, disqualified or protected owned lead. November 4 Igor confirmed a checked batch retained old notes/outcomes after eligible no-answer/voicemail recycling. Reps should work eligible no-answer/voicemail leads but must NOT contact anyone NOW marked not interested or not qualified. An earlier eligible assignment does not override a later disqualifying status. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. The separate Hot Prospect tag gives the original rep 14 days to book Call 1 or Call 2. Honor opt-outs and the current assignment.",
+    "text": "Current October 8 clarification from Rich for the new outbound lead process: if a previous rep contacted the applicant but did not claim ownership, the next rep may claim the unowned lead. This supersedes the earlier blanket first-contact instruction for that specific unclaimed-owner case. Check HubSpot contact history and actual ownership before dialing; do not overwrite an existing claimed owner or bypass DNC. An empty field does not prove no contact occurred, but under this newer instruction prior contact alone does not reserve an otherwise unclaimed lead. For already-owned leads, coordinate rather than duplicate outreach. Rich’s separate cross-show example keeps an existing Legacy Makers client with the original rep while coordinating an interested DJ sale with a DJ rep; a requested show change is not permission to take an existing client. Authorized pass-offs and opt-outs still apply. Igor’s November 3 technical clarification for system-recycled outreach leads: unanswered leads can recycle after a 72-hour cooldown only when the previous rep did not connect and the prospect did not reply, book, opt out or become disqualified. The current assigned-rep field then changes, while the original assignment should remain in outreach-history fields. Existing notes or a previous rep’s attempt do not by themselves prove improper reassignment. Check the actual assignment/history; give Tech the specific contact records to verify suspected premature recycling. This is system-controlled recycling, not permission to manually take a connected, booked, opted-out, disqualified or protected owned lead. November 4 Igor confirmed a checked batch retained old notes/outcomes after eligible no-answer/voicemail recycling. Reps should work eligible no-answer/voicemail leads but must NOT contact anyone NOW marked not interested or not qualified. An earlier eligible assignment does not override a later disqualifying status. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. Honor opt-outs and the current assignment. For current dial-out reassignment, Tech confirmed HOT LEAD is live under Contact → Outreach Call Outcome. Select HOT LEAD for a lead you are actively following up with to protect it from dial-out reassignment for 30 days. This also addresses active follow-up on missed first appointments. A no-show alone does not reserve a lead. The earlier 20-day proposal for this label was superseded by the live confirmation. The older 14-day Hot Prospect booking guidance predates this rollout; use the current 30-day instruction when the question is about protecting a dial-out lead with HOT LEAD. For current HubSpot dial-out leads, use the HubSpot contact and outreach outcome. The older Keap 20 Percent Dial-Out SOP describes a different system. The 20-day messaging sequence is an outreach plan and does not determine reassignment.",
     "scopes": [
       "shared"
     ],
@@ -3323,9 +3326,11 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1791492877913309",
       "https://istvoffical.slack.com/archives/C08QGKL39J6/p1793703873149639",
       "https://istvoffical.slack.com/archives/C08QGKL39J6/p1793822980644629",
-      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA"
+      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796148423611719",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796144792873279"
     ],
-    "reviewedAt": "2026-12-01T10:50:57Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -7700,18 +7705,21 @@
     "title": "February 11 Mastermind and Red Carpet schedule, tickets and VIP entry",
     "questions": [
       "Where do cast members buy gala tickets for themselves and a plus one?",
-      "Is February 21 confirmed for the 2027 red carpet event?"
+      "Is February 21 confirmed for the 2027 red carpet event?",
+      "Can employees bring guests to the Red Carpet Gala?"
     ],
-    "text": "Luke confirmed November 7 that cast members should use the ticket-purchase link in the official Red Carpet announcement email. Every attendee, including a +1, needs a paid ticket. One buyer may purchase multiple tickets in the same order; separate checkouts or payment through Finance are not required. Collect the full name of each additional guest so tickets can be allocated correctly. If the email link is missing, ask Events/fulfillment for the official link rather than inventing one. Luke announced Thursday, February 11, 2027. The Mastermind runs 9 AM–3 PM Eastern. Red Carpet runs from 6 PM until close, with 5 PM entry for VIP ticket buyers. This supersedes the earlier tentative February dates. VIP ticket/sponsor-table upsell availability was asked but not answered in the reviewed thread. A package’s event-access description does not by itself waive the stated ticket requirement or establish travel costs.",
+    "text": "Luke confirmed November 7 that cast members should use the ticket-purchase link in the official Red Carpet announcement email. Under the cast-member ticket process, each attendee, including a +1, needs a paid ticket. One buyer may purchase multiple tickets in the same order; separate checkouts or payment through Finance are not required. Collect the full name of each additional guest so tickets can be allocated correctly. If the email link is missing, ask Events/fulfillment for the official link rather than inventing one. Luke announced Thursday, February 11, 2027. The Mastermind runs 9 AM–3 PM Eastern. Red Carpet runs from 6 PM until close, with 5 PM entry for VIP ticket buyers. This supersedes the earlier tentative February dates. VIP ticket/sponsor-table upsell availability was asked but not answered in the reviewed thread. A package’s event-access description does not by itself waive the stated ticket requirement or establish travel costs. For the upcoming Gala, Tech supplied the reservation page https://www.istvgala.com/rcg-reserve2 after a buyer reported an older link failing. For staff, Rudy expected 10–15 employee invites. Staff plus-ones depend on venue capacity and are unlikely. Wait for a personal invitation and guest confirmation before making plans. The Gala reservation link does not establish Mastermind admission. The staff-invite clarification leaves staff and invited guest pricing unspecified. Do not infer a staff ticket price from the cast-member process.",
     "scopes": [
       "shared"
     ],
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794083155205849",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794083156462709",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795451951279299"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795451951279299",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796137052247129",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796137754880909"
     ],
-    "reviewedAt": "2026-11-23T21:50:00Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8414,9 +8422,10 @@
     "title": "The Fittest CEO fitness competition for business owners",
     "questions": [
       "Which show has CEOs living together and competing in fitness challenges?",
-      "How does The Fittest CEO differ from Next Level CEO and where can a business owner apply?"
+      "How does The Fittest CEO differ from Next Level CEO and where can a business owner apply?",
+      "Which video do I play on a Fittest CEO first call?"
     ],
-    "text": "Timothy announced The Fittest CEO is live November 25. CEOs live together and compete in physical challenges for the title. Casting page: https://www.fittesttoceotv.com/tvfc-main . Ad spend was scaled down over Thanksgiving. This announcement establishes the new offering, not confirmed filming dates, prize or remaining slots. This is the fitness reality competition, separate from the Daymond John documentary Next Level CEO. The official casting page shows Casting Open and advertises Miami, Florida, in 2027, with summer filming and a later launch/awards trip. It describes 20 CEOs and business leaders facing head-to-head strength, stamina and decision-making challenges with eliminations. Applicants must be camera-ready and able to fund travel, promotion and licensing; this is an unpaid casting role. Participation requires casting approval. The page gives no guaranteed filming dates, remaining slot count, prize or financial return. When asked whether the Green Light document would name The Fittest CEO, Rudy answered no. Use its verified show information for auditions.",
+    "text": "Timothy announced The Fittest CEO is live November 25. CEOs live together and compete in physical challenges for the title. Casting page: https://www.fittesttoceotv.com/tvfc-main . Ad spend was scaled down over Thanksgiving. This announcement establishes the new offering, not confirmed filming dates, prize or remaining slots. This is the fitness reality competition, separate from the Daymond John documentary Next Level CEO. The official casting page shows Casting Open and advertises Miami, Florida, in 2027, with summer filming and a later launch/awards trip. It describes 20 CEOs and business leaders facing head-to-head strength, stamina and decision-making challenges with eliminations. Applicants must be camera-ready and able to fund travel, promotion and licensing; this is an unpaid casting role. Participation requires casting approval. The page gives no guaranteed filming dates, remaining slot count, prize or financial return. When asked whether the Green Light document would name The Fittest CEO, Rudy answered no. Use its verified show information for auditions. For a Fittest CEO audition while its dedicated presentation is pending, Rudy instructed the rep to play the first seven minutes of the current Call 1 video and stop there. Check the current Reality Call 1 folder for a dedicated replacement. This interim instruction is specific to Fittest CEO.",
     "scopes": [
       "reality",
       "dj_nlceo"
@@ -8424,9 +8433,11 @@
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795616018289119",
       "https://www.fittesttoceotv.com/tvfc-main",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796071732946269"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796071732946269",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796137769493009",
+      "https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I"
     ],
-    "reviewedAt": "2026-12-01T10:50:57Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8571,16 +8582,19 @@
     "questions": [
       "How should I follow up with an old high-value lead or a no-show?"
     ],
-    "text": "Use Rudy’s 20-day high-value follow-up playbook for eligible past applicants, no-shows and dormant leads. Identify $1M+ revenue leads and prioritize $5M+ and strong fit. Check ownership, contact permission and opt-outs first. Personalize a relevant update, alternate eligible call attempts with useful messages and pauses, and log the outcome and next step. The example cadence is not a daily quota. Stop on opt-out or decline; honor a requested later date. If they engage, leave the sequence and respond. A busy founder may have time for a 10–15 minute mini-audition; required approvals and disclosures still apply. Never chase the payment link or promise inventory, revenue or marketing results. Templates and suggested day-by-day actions: https://docs.google.com/document/d/11g2OQYgcj6Lihwwy_N21AEBLWw81476selW3We5jKeU/edit .",
+    "text": "Use Rudy’s 20-day high-value follow-up playbook for eligible past applicants, no-shows and dormant leads. Identify $1M+ revenue leads and prioritize $5M+ and strong fit. Check ownership, contact permission and opt-outs first. Personalize a relevant update, alternate eligible call attempts with useful messages and pauses, and log the outcome and next step. The example cadence is not a daily quota. Stop on opt-out or decline; honor a requested later date. If they engage, leave the sequence and respond. A busy founder may have time for a 10–15 minute mini-audition; required approvals and disclosures still apply. Never chase the payment link or promise inventory, revenue or marketing results. Templates and suggested day-by-day actions: https://docs.google.com/document/d/11g2OQYgcj6Lihwwy_N21AEBLWw81476selW3We5jKeU/edit . The 20-day outreach cadence is separate from 30-day HOT LEAD protection in HubSpot. Tech can configure a revenue-filtered contact view for a rep and confirmed the configured view updates as new matching leads arrive. For current HubSpot dial-out leads, use the HubSpot contact and outreach outcome. The older Keap 20 Percent Dial-Out SOP describes a different system. The 20-day messaging sequence is an outreach plan and does not determine reassignment.",
     "scopes": [
       "main_istv",
       "reality"
     ],
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795797363219079",
-      "https://docs.google.com/document/d/11g2OQYgcj6Lihwwy_N21AEBLWw81476selW3We5jKeU/edit"
+      "https://docs.google.com/document/d/11g2OQYgcj6Lihwwy_N21AEBLWw81476selW3We5jKeU/edit",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796148423611719",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796144792873279",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796155193322239"
     ],
-    "reviewedAt": "2026-11-30T12:57:27Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8665,11 +8679,12 @@
   {
     "id": "hot-prospect-recycling-2026-12-01",
     "decisionKey": "hot-prospect-recycling-2026-12-01",
-    "title": "Hot Prospect ownership and the 14-day HubSpot recycling rule",
+    "title": "HubSpot HOT LEAD dial-out protection and earlier Hot Prospect booking guidance",
     "questions": [
-      "How do I keep a lead I am actively working from going back to outbound?"
+      "How do I keep a lead I am actively working from going back to outbound?",
+      "Where do I mark my active dial-out lead to protect it from reassignment?"
     ],
-    "text": "Set Lead Status to In Progress, use Hot Prospect as the Outreach Call Outcome, and keep meeting status and follow-up notes current. There is one Hot Prospect label. The original rep has 14 days to book Call 1 or Call 2. After that, eligible leads return to the recycled pool. Do Not Contact is an opt-out and must not be used to reserve a lead. The separate 20-day high-value messaging playbook does not extend the ownership window. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. The separate Hot Prospect tag gives the original rep 14 days to book Call 1 or Call 2. Honor opt-outs and the current assignment.",
+    "text": "Check the contact history, actual assignment, meeting status and follow-up notes. Keep opt-outs intact. After a completed call, the original rep has 30 days from the last communication. A missed second call does not erase a completed first call. For current dial-out reassignment, Tech confirmed HOT LEAD is live under Contact → Outreach Call Outcome. Select HOT LEAD for a lead you are actively following up with to protect it from dial-out reassignment for 30 days. This also addresses active follow-up on missed first appointments. A no-show alone does not reserve a lead. The earlier 20-day proposal for this label was superseded by the live confirmation. The older 14-day Hot Prospect booking guidance predates this rollout; use the current 30-day instruction when the question is about protecting a dial-out lead with HOT LEAD. For current HubSpot dial-out leads, use the HubSpot contact and outreach outcome. The older Keap 20 Percent Dial-Out SOP describes a different system. The 20-day messaging sequence is an outreach plan and does not determine reassignment.",
     "scopes": [
       "main_istv",
       "reality"
@@ -8678,9 +8693,11 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796061337386139",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796051089108939",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796066747538749",
-      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA"
+      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796148423611719",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796144792873279"
     ],
-    "reviewedAt": "2026-12-01T10:50:57Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8694,17 +8711,19 @@
     "decisionKey": "documentary-cast-agreement-review-2026-12-01",
     "title": "Documentary Green Light and cast agreement before Call 2",
     "questions": [
-      "When does a documentary applicant get the cast agreement?"
+      "When does a documentary applicant get the cast agreement?",
+      "Where is the documentary casting agreement video?"
     ],
-    "text": "For an approved documentary applicant, the team sends the Green Light PDF and documentary cast agreement link the following morning. The documentary Call 1 script says around 9 a.m. tomorrow. Treat that as an estimate. At the end of Call 1 the rep explains what to expect in that next-day email. Ask the applicant to set aside 10–20 minutes before Call 2 to watch the overview, read the agreement and sign. At the start of Call 2 check whether they reviewed and signed. If needed walk them through the explainer, answer questions and use the documentary signing form in the script. The reality agreement is a separate form. Signature alone does not establish payment.",
+    "text": "For an approved documentary applicant, the team sends the Green Light PDF and documentary cast agreement link the following morning. The documentary Call 1 script says around 9 a.m. tomorrow. Treat that as an estimate. At the end of Call 1 the rep explains what to expect in that next-day email. Ask the applicant to set aside 10–20 minutes before Call 2 to watch the overview, read the agreement and sign. At the start of Call 2 check whether they reviewed and signed. If needed walk them through the explainer, answer questions and use the documentary signing form in the script. The reality agreement is a separate form. Signature alone does not establish payment. Use Rudy’s documentary casting agreement walkthrough https://www.loom.com/share/fec9f9a0106141678dcd8b83ef5575bd . This video explains the agreement. For signature use the separate documentary signing form.",
     "scopes": [
       "main_istv"
     ],
     "sourceIds": [
       "https://docs.google.com/document/d/1GGVlvdJFTqZH12bCA0zevDBjXDbBbZvusJHsRFIsAeQ/edit",
-      "https://docs.google.com/document/d/1kKDjGpCWrVAaLh6cKTSZKJ_YZEqtczHUcpuYFTAt3jo/edit"
+      "https://docs.google.com/document/d/1kKDjGpCWrVAaLh6cKTSZKJ_YZEqtczHUcpuYFTAt3jo/edit",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796158600670459"
     ],
-    "reviewedAt": "2026-12-01T10:50:57Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8745,7 +8764,7 @@
     "questions": [
       "Do I restart the audition after a Call 2 no-show?"
     ],
-    "text": "Mike confirmed a rep can rebook Call 2 within 30 days when the prospect completed Call 1 and missed Call 2. In the approved November 6 Green Light example he confirmed preparing the returning prospect and proceeding to Call 2. Check the actual approval and current show availability. This does not establish unlimited validity or waive lead ownership rules. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. The separate Hot Prospect tag gives the original rep 14 days to book Call 1 or Call 2. Honor opt-outs and the current assignment.",
+    "text": "Mike confirmed a rep can rebook Call 2 within 30 days when the prospect completed Call 1 and missed Call 2. In the approved November 6 Green Light example he confirmed preparing the returning prospect and proceeding to Call 2. Check the actual approval and current show availability. This does not establish unlimited validity or waive lead ownership rules. Check the CRM history before dialing. If another rep actually held a call, ownership stays with that rep for 30 days from the last communication. A cancellation or no-show where no call took place does not start that protection. A missed second call does not erase a completed first call. Honor opt-outs and the current assignment. For current dial-out reassignment, Tech confirmed HOT LEAD is live under Contact → Outreach Call Outcome. Select HOT LEAD for a lead you are actively following up with to protect it from dial-out reassignment for 30 days. This also addresses active follow-up on missed first appointments. A no-show alone does not reserve a lead. The earlier 20-day proposal for this label was superseded by the live confirmation. The older 14-day Hot Prospect booking guidance predates this rollout; use the current 30-day instruction when the question is about protecting a dial-out lead with HOT LEAD. For current HubSpot dial-out leads, use the HubSpot contact and outreach outcome. The older Keap 20 Percent Dial-Out SOP describes a different system. The 20-day messaging sequence is an outreach plan and does not determine reassignment.",
     "scopes": [
       "main_istv",
       "reality"
@@ -8753,9 +8772,11 @@
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796067633105229",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796112756393819",
-      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA"
+      "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796148423611719",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796144792873279"
     ],
-    "reviewedAt": "2026-12-01T10:50:57Z",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8828,6 +8849,78 @@
       "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796075180810349"
     ],
     "reviewedAt": "2026-12-01T10:50:57Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "spiff-invoice-finance-2026-12-02",
+    "decisionKey": "spiff-invoice-finance-2026-12-02",
+    "title": "Claiming a sales spiff payout",
+    "questions": [
+      "How do I get paid for a spiff I won?"
+    ],
+    "text": "When a rep asked how to collect a spiff they had won, Sales directed them to invoice it and contact Michael Kumov in Finance for the submission details. Confirm the award and invoice details with Finance. The guidance gives no payout date, amount, or automatic payment guarantee.",
+    "scopes": [
+      "main_istv",
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796153015948499"
+    ],
+    "reviewedAt": "2026-12-01T22:28:22Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "reality-call-one-video-refresh-2026-12-02",
+    "decisionKey": "reality-call-one-video-refresh-2026-12-02",
+    "title": "Current Reality Call 1 videos for Entrepreneurs Island and Mansion of Money",
+    "questions": [
+      "Which video was shortened for Reality and where should I get my new copy?"
+    ],
+    "text": "Rudy explained at 1:44–2:28 of the December 1 casting meeting that he re-recorded Video One for the two Reality shows with better opening audio and roughly two and a half minutes removed. Use the current show-specific single Call 1 file from the Reality CALL 1 folder: CALL 1_ENTREPRENEURS ISLAND.mp4 or CALL 1_MANSION OF MONEY.mp4. Both Drive files were modified December 1. Refresh local copies from https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I . On Reality Call 2 still choose one of the three appropriate license presentations. For Fittest CEO use the separate temporary first-seven-minutes instruction while its dedicated presentation is pending.",
+    "scopes": [
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796139228251139",
+      "https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I"
+    ],
+    "reviewedAt": "2026-12-01T22:28:22Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "november-rep-awards-eligibility-2026-12-02",
+    "decisionKey": "november-rep-awards-eligibility-2026-12-02",
+    "title": "November 2026 rep award eligibility and review",
+    "questions": [
+      "Which calls and deals counted for the November rep awards?"
+    ],
+    "text": "For the November awards reviewed December 1, Mike listed over 70 booked calls, meeting minimum KPIs, completing reports and emails, attending meetings, and compliance. Deals counted with signed contracts. Refund requests and disputes were deducted. Awards and bonuses were at management discretion. Reps with an award dispute could contact Mike for review. These criteria were stated for the November awards and do not establish future bonus amounts or entitlement.",
+    "scopes": [
+      "main_istv",
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796139228251139"
+    ],
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
