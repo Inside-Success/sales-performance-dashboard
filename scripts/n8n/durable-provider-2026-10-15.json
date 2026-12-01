@@ -620,7 +620,7 @@
     "saveExecutionProgress": true,
     "saveDataErrorExecution": "all",
     "saveDataSuccessExecution": "all",
-    "executionTimeout": 420,
+    "executionTimeout": 540,
     "executionOrder": "v1"
   }
 }

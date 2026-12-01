@@ -63,5 +63,5 @@ return [{json:{source_id:s.case_id||s.request_id,stage:s.call_purpose,provider:s
   link("If Anthropic","Anthropic HTTP");link("If Anthropic","DeepSeek HTTP",1);
   for(const p of ["Anthropic","DeepSeek"]){link(p+" HTTP","Decode "+p);link("Decode "+p,"Validate Result");}
   link("Validate Result","Valid Result?");link("Valid Result?","Complete Checkpoint");link("Valid Result?","Fail Checkpoint",1);link("Complete Checkpoint","Return Provider Result");link("Fail Checkpoint","Provider Failure");
-  return {name:"Magic Mike Durable Internal Provider — 2026-10-15",nodes,connections,settings:{executionOrder:"v1",executionTimeout:420,saveDataSuccessExecution:"all",saveDataErrorExecution:"all",saveExecutionProgress:true}};
+  return {name:"Magic Mike Durable Internal Provider — 2026-10-15",nodes,connections,settings:{executionOrder:"v1",executionTimeout:540,saveDataSuccessExecution:"all",saveDataErrorExecution:"all",saveExecutionProgress:true}};
 }
