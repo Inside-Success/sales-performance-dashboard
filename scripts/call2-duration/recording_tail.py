@@ -66,7 +66,7 @@ def measure(path, start, duration=None):
     return float(peaks[0]), int(elapsed[-1]) / 1_000_000
 
 
-def verify_silence(files, transcript, cue_end, recording_length):
+def verify_silence(files, transcript, cue_end, coverage_end):
     aligned = [f for f in files if f["type"] == "M4A"
                and (f["start"], f["end"]) == (transcript["start"], transcript["end"])]
     if len(aligned) != 1 or cue_end < 1:
@@ -77,10 +77,11 @@ def verify_silence(files, transcript, cue_end, recording_length):
         control_start = max(0, cue_end - 30)
         control, _ = measure(path, control_start, cue_end - control_start)
         fade, _ = measure(path, cue_end, 1)
-        tail, duration = measure(path, cue_end + 1)
+        expected = coverage_end - cue_end - 1
+        tail, duration = measure(path, cue_end + 1, expected)
     # One second accommodates the final syllable fading at the transcript boundary.
     # The near-zero ceiling thereafter is deliberately stricter than a speech detector.
-    if abs(duration - (recording_length - cue_end - 1)) > 1:
+    if abs(duration - expected) > 1:
         raise TailReview("Decoded audio does not cover the recording")
     if control < -35 or fade > -36 or tail > -78:
         raise TailReview("Unverified silence after the last transcript cue")

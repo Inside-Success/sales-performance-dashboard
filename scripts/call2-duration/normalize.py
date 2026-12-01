@@ -57,7 +57,7 @@ def confirmed_history(row, history):
 
 
 def normalize(
-    row, zoom, proof, speakers, participant_names, display_name, history=None, *, tail_check=None, sequence_verified=False
+    row, zoom, proof, speakers, participant_names, display_name, history=None, *, tail_check=None, sequence_verified=False, shared_bounds=None
 ):
     if (
         row["Call #"] != "Call 2+"
@@ -100,12 +100,6 @@ def normalize(
         raise ValueError("Transcript is empty")
     from review import timestamp
 
-    cue_end = max(timestamp(e["end"]) for e in es)
-    tail = None
-    if re_ - rs - cue_end > 120:
-        if tail_check is None:
-            raise ValueError("Transcript stops before recording ends")
-        tail = tail_check(files, transcript, cue_end, re_ - rs)
     if any(timestamp(e["end"]) < timestamp(e["start"]) for e in es):
         raise ValueError("Invalid transcript timestamps")
     if not speakers or not set(speakers) <= set(e["speaker"] for e in es):
@@ -115,7 +109,7 @@ def normalize(
         for p in sessions
         if p["name"] in participant_names
     ]
-    return dict(
+    c = dict(
         uuid=zoom["uuid"],
         confirmedSecond=True,
         complete=True,
@@ -131,5 +125,19 @@ def normalize(
         castIntervals=intervals,
         castSpeakers=speakers,
         entries=es,
-        **({"verifiedTail": tail} if tail else {}),
     )
+    coverage_end = re_ - rs
+    cue_end = max(timestamp(e["end"]) for e in es)
+    missing_recording_tail = coverage_end - cue_end > 120
+    if shared_bounds is not None:
+        spans, _ = shared_bounds(c, sessions, row)
+        coverage_end = min(coverage_end, start + spans[-1][1] - rs)
+        # A rep who speaks again after the guest leaves cannot establish coverage.
+        cue_end = max((min(timestamp(e["end"]), coverage_end) for e in es
+                       if timestamp(e["start"]) <= coverage_end), default=0)
+    gap = coverage_end - cue_end
+    if gap > 120 or (missing_recording_tail and gap > 5):
+        if tail_check is None:
+            raise ValueError("Transcript stops before shared attendance ends")
+        c["verifiedTail"] = tail_check(files, transcript, cue_end, coverage_end)
+    return c

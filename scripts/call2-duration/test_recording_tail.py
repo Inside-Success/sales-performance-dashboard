@@ -26,6 +26,7 @@ class RecordingTailTest(unittest.TestCase):
             path = Path(tmp) / "fixture.m4a"
             for name, expr, duration, accepted in [
                 ("silence", "sin(440*2*PI*t)*lt(t,2)", 9, True),
+                ("rep alone after exit", "sin(440*2*PI*t)*(lt(t,2)+gt(t,8))", 7, True),
                 ("late sound", "sin(440*2*PI*t)*(lt(t,2)+gt(t,8))", 9, False),
                 ("missing end", "sin(440*2*PI*t)*lt(t,2)", 14, False),
                 ("silent control", "0", 9, False),
@@ -36,7 +37,7 @@ class RecordingTailTest(unittest.TestCase):
                 with self.subTest(name=name), patch("recording_tail.download_audio",
                         side_effect=lambda _, dest: shutil.copyfile(path, dest)):
                     if accepted:
-                        self.assertEqual(verify_silence([self.file], self.file, 3, duration)["verifiedSeconds"], 6)
+                        self.assertEqual(verify_silence([self.file], self.file, 3, duration)["verifiedSeconds"], duration - 3)
                     else:
                         with self.assertRaises(TailReview):
                             verify_silence([self.file], self.file, 3, duration)

@@ -140,6 +140,43 @@ class LiveTrackerTest(unittest.TestCase):
                 writes = [args.args[1] for args in db.execute.call_args_list if "INSERT" in args.args[0]]
                 self.assertEqual(writes, [("held", "identity_hold", False, False), ("other", status, status == "retry", status == "tail_review")])
 
+    def test_device_greeting_requires_a_live_reciprocal_exchange(self):
+        row = {"Rep Name": "Rep", "Client Name": "Alex Smith", "Meeting Title": "Alex Smith - appointment"}
+        sessions = [{"name": "Rep"}, {"name": "iPhone"}]
+        es = [dict(speaker="Rep", text="Hello, Alex!", end="00:01:02"),
+              dict(speaker="iPhone", text="I'm good, how are you?", start="00:01:03"),
+              dict(speaker="Rep", text="Glad to hear it."), dict(speaker="iPhone", text="Thanks.")]
+        self.assertEqual(guest_channel(row, sessions, es), ({"iPhone"}, {"iPhone"}))
+        for turns in [es[:2], [es[0], dict(es[1], start="00:02:05"), *es[2:]],
+                      [es[0], dict(es[1], text="He's not here."), *es[2:]]]:
+            with self.assertRaises(IdentityHold):
+                guest_channel(row, sessions, turns)
+        with self.assertRaises(IdentityHold):
+            guest_channel(row, sessions + [sessions[1]], es)
+
+    def test_tail_stops_at_shared_exit_and_handles_a_guest_return(self):
+        from normalize import normalize
+        from datetime import datetime, timezone
+        def iso(s):
+            return datetime.fromtimestamp(s, timezone.utc).isoformat()
+        sessions = [dict(name=n, join=iso(a), leave=iso(b))
+                    for n,a,b in [("Rep",0,900), ("Guest",0,200)]]
+        files = [dict(id=t, type=t, start=iso(0), end=iso(900), url="url") for t in ["TRANSCRIPT","MP4"]]
+        z = dict(uuid="u", files=files, sessions=sessions, transcript=(
+            "00:03:14.000 --> 00:03:16.000\nGuest: Yes.\n\n"
+            "00:14:30.000 --> 00:14:35.000\nRep: Just me now."))
+        row = {"Call #":"Call 2+", "Processing Status":"Processed", "Zoom Meeting UUID":"u",
+               "Recording File ID":"TRANSCRIPT", "Rep Name":"Rep", "Meeting Start Date":iso(0)}
+        verify = Mock()
+        def run_check():
+            return normalize(row,z,None,["Guest"],["Guest"],"Guest",sequence_verified=True,
+                             shared_bounds=shared_intervals,tail_check=verify)
+        run_check()
+        verify.assert_not_called()
+        sessions.append(dict(name="Guest",join=iso(400),leave=iso(600)))
+        run_check()
+        verify.assert_called_once_with(files, files[0], 196, 600)
+
     def test_guest_channel_requires_independent_evidence(self):
         row = {"Rep Name": "Rep", "Rep Email": "rep@x", "Client Name": "Alex Smith",
                "Meeting Title": "Followup - Alex Smith"}
