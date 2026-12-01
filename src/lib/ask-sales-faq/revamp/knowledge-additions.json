@@ -1368,16 +1368,19 @@
     "id": "current-regular-onboarding-schedule",
     "decisionKey": "current-regular-onboarding-schedule",
     "title": "Current regular onboarding times after payment and signing",
-    "questions": [],
-    "text": "The regular ISTV onboarding sources currently disagree. The Call 2 script lists Monday 12 pm, Tuesday 5 pm, Wednesday 12 pm, Thursday 9 am and Friday 12 pm Eastern. The buyer welcome email currently lists Monday 1 pm, Tuesday 5 pm, Wednesday 3 pm, Thursday 9 am and Friday 12 pm Eastern. A newer document modification timestamp alone does not establish which conflicting hours were deliberately approved. Use the live onboarding booking link in the current welcome email to confirm the actual available slot; do not confidently guarantee either Monday/Wednesday schedule from these documents. This is regular documentary onboarding, not reality onboarding.",
+    "questions": [
+      "What are the weekly onboarding times for a newly signed documentary cast member?"
+    ],
+    "text": "The current documentary Call 2 script links directly to NEW Welcome Email Post Sale. That governing template lists one mandatory 45-minute cast onboarding call. Weekly options in Eastern time are Monday noon, Tuesday 5 pm, Wednesday noon, Thursday 9 am and Friday noon. Attend once. Use the booking link in that welcome email to confirm an available slot and receive the Zoom invitation. A separately circulating older email lists different Monday and Wednesday times. For new documentary sales use the version linked by the current documentary script. These times are for documentary cast members. Reality follows its own production onboarding process and new-rep sales training has a separate schedule.",
     "scopes": [
       "main_istv"
     ],
     "sourceIds": [
+      "https://docs.google.com/document/d/1i0Qc_37Ppmsq72EoA7Ah1e3fCbeWd45A4ARlminWJvo/edit",
       "https://docs.google.com/document/d/1kKDjGpCWrVAaLh6cKTSZKJ_YZEqtczHUcpuYFTAt3jo/edit",
       "https://docs.google.com/document/d/1gmTU4pX0o56QnZgNrJ9b4oIxHfBI1hl6eQ8qarULWrg/edit"
     ],
-    "reviewedAt": "2026-09-21",
+    "reviewedAt": "2026-12-01T22:28:22Z",
     "authority": 12,
     "kind": "policy",
     "risk": "medium",
