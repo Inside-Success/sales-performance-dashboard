@@ -101,3 +101,17 @@ it('requires evidence and an independent audit when the prose repair disputes ev
  expect(()=>t.advance({...repair,adjudicationUsed:true},response(repair,unchanged))).toThrow();
  expect(()=>t.advance(repair,response(repair,{patches:[{...unchanged.patches[0],before:'stale'}]}))).toThrow();
 });
+
+it('repairs only the unbound adjudication quote within its original transcript block',()=>{
+ const s={...state(),system:'# Coaching report instructions',repairCount:1};
+ const f={path:'next_steps.0.text',before:'Send the benefits sheet.',reason:'No commitment.'};
+ const dispute=t.advance(s,response(s,{pass:false,findings:[f],l1_decisions:[]}));
+ const decision={...f,after:f.before,reason:'The rep promised the sheet.',evidence:[{kind:'transcript',id:'T1',text:'I shall send the sheet'}]};
+ const fix=t.advance(dispute,response(dispute,{decisions:[decision]}));
+ expect(fix.request.stage).toBe('adjudication-citation-repair');
+ expect(()=>t.advance(fix,response(fix,{selections:[]}))).toThrow();
+ const next=t.advance(fix,response(fix,{selections:[{key:'0/0',start:'T1:1'}]}));
+ expect(next.request.stage).toBe('safety');
+ expect(next.candidate.auditAdjudication.decisions[0].evidence[0].text).toBe(blocks[0].text);
+ expect(next.candidate.report.next_steps[0].text).toBe(f.before);
+});
