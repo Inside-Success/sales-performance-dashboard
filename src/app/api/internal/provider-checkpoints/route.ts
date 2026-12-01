@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { checkpointInput } from "@/lib/provider-checkpoint-policy";
+import { RecoveryBudgetExhausted } from "@/lib/coaching-recovery-budget";
 import { providerCheckpoint } from "@/lib/provider-checkpoints";
 
 export const runtime = "nodejs";
@@ -15,7 +16,8 @@ export async function POST(request: Request) {
     const parsed = checkpointInput.safeParse(JSON.parse(text));
     if (!parsed.success) return Response.json({ error: "Invalid checkpoint request" }, { status: 400 });
     return Response.json(await providerCheckpoint(parsed.data), { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if(error instanceof RecoveryBudgetExhausted)return Response.json({ error: "Recovery budget ceiling reached" }, { status: 409 });
     // Never reflect report content, database messages or credentials into public responses.
     return Response.json({ error: "Checkpoint unavailable or result refused" }, { status: 503 });
   }

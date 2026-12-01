@@ -23,3 +23,5 @@ A repair can also return every flagged passage unchanged when the reviewer dispu
 The recovery queue also recognizes n8n's standard “Service unavailable” transport message when a parent execution strips the HTTP status from a child failure. The observed 503 occurred while claiming the compliance checkpoint, before its provider call or any delivery. Recovery uses the saved approved coaching and the existing queue backoff.
 
 If a disputed decision misquotes its named transcript block, one targeted lookup can select the passage by span ID within that same block. The application supplies the original words. The finding, decision, other citations and policy sources remain bound. A missing passage or unresolved decision still prevents publication.
+
+A budget reservation covers the maximum possible request cost until the provider returns usage. When another request temporarily occupies those funds, the checkpoint can defer before invoking the model. If spent funds plus the new request's upper bound already exceed the ceiling, the API reports a budget conflict. Neither case should be described as a provider outage.
