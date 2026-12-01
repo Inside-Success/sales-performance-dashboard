@@ -54,6 +54,18 @@ class TimingTest(unittest.TestCase):
         self.assertEqual(union_seconds(self.call()["castIntervals"]), 80)
         self.assertIsNone(union_seconds([]))
 
+    def test_shared_cues_keep_original_ids_and_ignore_subsecond_overrun(self):
+        c = self.call()
+        c.update(sharedIntervals=[[20, 35], [50, 80]], entries=[
+            dict(start=t, speaker="Cast", text="Example") for t in
+            ("00:00:10", "00:00:15", "00:00:32", "00:00:52", "00:01:35.050")])
+        rows, cues, _ = prepare(c)
+        self.assertEqual([r[0] for r in rows], [1, 3])
+        self.assertEqual([v["id"] for v in cues], [1, 3])
+        c["entries"][-1]["start"] = "00:02:00"
+        with self.assertRaisesRegex(ValueError, "outside meeting"):
+            prepare(c)
+
     def test_clock_alignment(self):
         _, cues, s = prepare(self.call())
         self.assertEqual(

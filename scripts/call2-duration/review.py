@@ -48,6 +48,10 @@ def union_seconds(intervals):
     return round(total) if end is not None else None
 
 
+class NoSharedGuestSpeech(ValueError):
+    pass
+
+
 def prepare(c):
     if not c["confirmedSecond"] or not c["complete"] or not c["entries"]:
         raise ValueError("Source needs verification before paid review")
@@ -57,22 +61,34 @@ def prepare(c):
         raise ValueError("Invalid meeting bounds")
     cues = []
     transcript = speech_rows(c["entries"], c["castSpeakers"])
+    shared = c.get("sharedIntervals")
+    eligible_rows = []
     for index, entry in enumerate(c["entries"]):
         start = timestamp(entry["start"])
+        at = offset + start
+        if shared is not None:
+            # Zoom records attendance to seconds and transcript starts to milliseconds.
+            # Ignore marginal closing cues; a materially misaligned source needs investigation.
+            if transcript[index][1] == "cast" and not -1 <= at <= total + 1:
+                raise ValueError("Cue outside meeting")
+            if not any(a <= at < b for a, b in shared):
+                continue
+        eligible_rows.append(transcript[index])
         if transcript[index][1] == "cast":
-            at = offset + start
             if not 0 <= at <= total:
                 raise ValueError("Cue outside meeting")
             cues.append(
                 dict(id=index, at=round(at), playback=round(start), text=entry["text"])
             )
+    if not cues and shared is not None:
+        raise NoSharedGuestSpeech("No guest speech during verified shared attendance")
     if not cues:
         raise ValueError("No identified cast speaker")
     intervals = c["castIntervals"]
     if any(a < c["meetingStart"] or b > c["meetingEnd"] for a, b in intervals):
         raise ValueError("Participant outside meeting")
     return (
-        transcript,
+        eligible_rows,
         cues,
         dict(
             rep=c["rep"],

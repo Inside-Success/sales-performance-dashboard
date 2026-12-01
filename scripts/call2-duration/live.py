@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 from normalize import confirmed_history, entries, normalize, seconds
 from recording_tail import TailReview, verify_silence
-from review import VERSION, prepare, request_model, review, timestamp
+from review import NoSharedGuestSpeech, VERSION, prepare, request_model, review, timestamp
 
 
 class Ineligible(ValueError):
@@ -21,6 +21,10 @@ class Ineligible(ValueError):
 
 class IdentityHold(ValueError):
     """Complete source evidence cannot uniquely identify the people on the call."""
+
+
+class RecordingMissing(ValueError):
+    """Zoom returned an occurrence-level recording 404."""
 
 
 class Reconcile(RuntimeError):
@@ -34,6 +38,8 @@ def source_read(tag, body):
     })
     with urllib.request.urlopen(req, timeout=70) as response:
         value = json.load(response)
+    if tag in ("legacy", "main") and value == {"problem": "meetings Request failed with status code 404"}:
+        raise RecordingMissing("Zoom recording unavailable")
     if not value or "problem" in value:
         raise ValueError("Source unavailable")
     return value
@@ -144,7 +150,11 @@ def spoken_sequence(es, rep, guest):
 
 def recording_for(row):
     tag = "legacy" if "ELrPkucySZ2nxcs4fpyAaA" in row["Automation Key"] else "main"
-    return source_read(tag, {"uuid": row["Zoom Meeting UUID"], "file": row["Recording File ID"]})
+    request = {"uuid": row["Zoom Meeting UUID"], "file": row["Recording File ID"]}
+    try:
+        return source_read(tag, request)
+    except RecordingMissing:
+        return source_read("main" if tag == "legacy" else "legacy", request)
 
 
 def previously_verified_appointment(db, row, current):
@@ -258,8 +268,9 @@ def verified_input(row, history, zoom, outcome, require_history=False, *, sequen
     if channel_only:
         c["guestChannel"] = True
     c["officialOutcome"] = outcome
-    prepare(c)
     shared, rep_names = shared_intervals(c, zoom["sessions"], row)
+    c["sharedIntervals"] = shared
+    prepare(c)
     rec = urlparse(c["recording"])
     zoom_host = rec.hostname == "zoom.us" or (rec.hostname or "").endswith(".zoom.us")
     if rec.scheme != "https" or not zoom_host or not rec.path.startswith(("/rec/play/", "/rec/share/")):
@@ -379,9 +390,11 @@ def run():
         for source, backfill in sources:
             try:
                 status = process(db, source, start.timestamp(), backfill=backfill)
+            except RecordingMissing:
+                status = "recording_missing"
             except TailReview:
                 status = "tail_review"
-            except IdentityHold:
+            except (IdentityHold, NoSharedGuestSpeech):
                 status = "identity_hold"
             except Ineligible:
                 status = "unconfirmed"
@@ -391,10 +404,10 @@ def run():
                 status = "retry"
                 print("Source deferred:", type(error).__name__, flush=True)
             db.execute("""INSERT INTO call2_tracker_intake(source,status,sequence_checked,retry_at) VALUES(%s,%s,true,
-                CASE WHEN %s THEN now()+interval '2 hours' WHEN %s THEN now() END)
-                ON CONFLICT(source) DO UPDATE SET attempts=call2_tracker_intake.attempts+1,status=excluded.status,sequence_checked=true,
-                retry_at=CASE WHEN excluded.status='tail_review' OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
-                (source, status, status == "retry", status == "tail_review"))
+                CASE WHEN %s THEN now()+interval '1 day' WHEN %s THEN now()+interval '2 hours' WHEN %s THEN now() END)
+                ON CONFLICT(source) DO UPDATE SET attempts=CASE WHEN call2_tracker_intake.status='recording_missing' AND excluded.status='retry' THEN 1 ELSE call2_tracker_intake.attempts+1 END,status=excluded.status,sequence_checked=true,
+                retry_at=CASE WHEN excluded.status IN ('tail_review','recording_missing') OR call2_tracker_intake.status='recording_missing' OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
+                (source, status, status == "recording_missing", status == "retry", status == "tail_review"))
             counts[status] += 1
         print("Tracker sweep", dict(counts), flush=True)
         if counts["retry"] or counts["reconcile"]:
