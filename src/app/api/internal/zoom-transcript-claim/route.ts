@@ -13,6 +13,8 @@ const identity = {
 };
 const input = z.discriminatedUnion("action", [
   z.object({ ...identity, action: z.literal("claim") }),
+  z.object({ ...identity, action: z.literal("claim_classification") }),
+  z.object({ ...identity, action: z.literal("save_classification"), output: z.union([z.string(), z.record(z.string(), z.unknown())]) }),
   z.object({ ...identity, action: z.literal("ready"), document: z.string().regex(/^[\w-]{15,200}$/) }),
 ]);
 
@@ -32,6 +34,29 @@ export async function POST(request: Request) {
     return Response.json({ error: "Recording key mismatch" }, { status: 409 });
 
   const sql = neon(databaseUrl()!);
+  if (x.action === "claim_classification") {
+    // Classification has no external write. A stalled worker may be replaced
+    // after the lease; its late result cannot overwrite the new owner's answer.
+    const rows = await sql`INSERT INTO zoom_intake_classifications
+      (automation_key,request_hash,owner_execution,lease_until)
+      VALUES (${x.key},${x.hash},${x.execution},now()+interval '10 minutes')
+      ON CONFLICT (automation_key, request_hash) DO UPDATE SET
+        owner_execution=excluded.owner_execution,lease_until=excluded.lease_until,output=NULL
+      WHERE zoom_intake_classifications.lease_until < now()
+      RETURNING owner_execution`;
+    if (rows.length) return Response.json({ status: "classify" });
+    const [old] = await sql`SELECT output FROM zoom_intake_classifications
+      WHERE automation_key=${x.key} AND request_hash=${x.hash}`;
+    return Response.json(old && old.output !== null ? { status: "cached", output: old.output } : { status: "pending" });
+  }
+  if (x.action === "save_classification") {
+    const rows = await sql`UPDATE zoom_intake_classifications SET
+      output=${JSON.stringify(x.output)}::jsonb,lease_until=now()+interval '1 day'
+      WHERE automation_key=${x.key} AND request_hash=${x.hash} AND owner_execution=${x.execution}
+        AND (output IS NULL OR output=${JSON.stringify(x.output)}::jsonb) RETURNING output`;
+    return rows.length ? Response.json({ status: "cached", output: rows[0].output })
+      : Response.json({ error: "Classification ownership changed" }, { status: 409 });
+  }
   if (x.action === "ready") {
     const rows = await sql`UPDATE zoom_transcript_documents SET document_id=${x.document}
       WHERE automation_key=${x.key} AND transcript_hash=${x.hash} AND creator_execution=${x.execution}

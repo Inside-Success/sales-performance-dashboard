@@ -21,7 +21,7 @@ function buildDocumentClaim(intake,progress){
  attach(hash,'crypto',1,{action:'hash',type:'SHA256',value:'={{ $json.mergedTranscript || $json.plainTranscript || $json.rawTranscript }}',dataPropertyName:'transcriptFingerprint',encoding:'hex'});
  for(const [name,action] of [[claim,'claim'],[ready,'ready']]){
   const data=action==='claim'?'$json':"$('Hash Recording Transcript').item.json";
-  const body="={{ (() => { const s="+data+"; return JSON.stringify({action:'"+action+"',account:s.accountId||s.zoomAccountId,meeting:s.meetingUuid,file:s.recordingFileId,key:s.automationKey,hash:s.transcriptFingerprint,execution:String($execution.id)"+(action==='ready'?",document:$json.documentId":"")+"}); })() }}";
+  const body="={{ (() => { const s="+data+"; return JSON.stringify({action:'"+action+"',account:s.accountId||s.zoomAccountId||'nTC8wAG7SsijjSRAP3IOng',meeting:s.meetingUuid,file:s.recordingFileId,key:s.automationKey,hash:s.transcriptFingerprint,execution:String($execution.id)"+(action==='ready'?",document:$json.documentId":"")+"}); })() }}";
   attach(name,'httpRequest',template.typeVersion,{...template.parameters,url:expression,body},structuredClone(template.credentials));
  }
  for(const [name,status] of [[create,'create'],[reuse,'ready']]){
