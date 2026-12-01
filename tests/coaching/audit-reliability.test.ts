@@ -73,3 +73,19 @@ it('bounds official safety shortening and requires safety on the resulting candi
  expect(reviewed.candidate.report.next_steps).toEqual(concise.next_steps);
  expect(reviewed.provider_results.map((x:any)=>x.purpose)).toEqual(['safety-repair','safety-length-repair','safety-length-repair']);
 });
+it('can adjudicate a coverage explanation while protecting its source identity and disposition',()=>{
+ const s: ReturnType<typeof state> & {candidate:any}=state();
+ const row={id:'A1',decision:'retained',reason:'The rep promised both items.',report_targets:['summary']};
+ s.candidate.report={...s.candidate.report,coverage:[row]};
+ s.candidate.digest=r.digest(s.candidate.report);
+ s.auditCandidateDigest=s.candidate.digest;
+ const finding={path:'coverage.0.reason',before:row.reason,reason:'Check who promised the agreement.'};
+ const next=t.advance(s,response(s,{pass:false,findings:[finding],l1_decisions:[]}));
+ expect(next.request.stage).toBe('safety-adjudication');
+ const revised=t.advance(next,response(next,{decisions:[{...finding,after:'The rep agreed to send the agreement.',evidence:[{id:'T1',text:'I will send the agreement'}]}]}));
+ expect(revised.request.stage).toBe('safety');
+ expect(revised.candidate.report.coverage[0]).toEqual({...row,reason:'The rep agreed to send the agreement.'});
+ for(const key of ['id','decision','report_targets']){
+  expect(()=>a.validateFindings(s.candidate,[{...finding,path:'coverage.0.'+key,before:row[key as keyof typeof row]}])).toThrow();
+ }
+});
