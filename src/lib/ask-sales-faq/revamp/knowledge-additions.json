@@ -8809,5 +8809,29 @@
     "conditions": [],
     "supersedes": [],
     "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "standard-checkout-conflicting-installments-2026-12-01",
+    "decisionKey": "standard-checkout-conflicting-installments-2026-12-01",
+    "title": "Conflicting installment amounts inside a Standard payment authorization",
+    "questions": [
+      "My checkout says ten payments at the top and two in the authorization. Which should I tell the client?"
+    ],
+    "text": "A November 30 rep screenshot shows a $20,000 Standard authorization with a heading saying ten payments of $2,000, while the body says $10,000 due today and $10,000 in 30 days. That individual checkout displayed conflicting terms. The source thread provides no confirmed repair or correct choice for that checkout. Pause before signature or payment, confirm the intended approved plan and ask Tech/Finance to verify the matching checkout and authorization. Do not choose either amount from the conflicting popup or treat this as a change to the general installment offerings.",
+    "scopes": [
+      "main_istv",
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796075180810349"
+    ],
+    "reviewedAt": "2026-12-01T10:50:57Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
   }
 ]
