@@ -10,3 +10,11 @@ it('still holds stale, duplicate, empty, or wholly unauthorized formatting propo
  const report={summary:'Original.'},valid={path:'summary',before:'Original.',value:'Short.'};
  for(const patches of [[{...valid,before:'Wrong.'}],[valid,valid],[{...valid,value:''}],[{path:'other',before:'x',value:'y'}]])expect(()=>scopedLength(report,['summary'],patches)).toThrow();
 });
+
+it('binds compression to the original field and permanent objection ID even after reordering',()=>{
+ const {lengthTargets,bindLengthPatches}=require('../../scripts/coaching-foundations/transition.cjs');
+ const report={objections:[{id:'O9',title:'Availability',teaching:'Ask about the specific date first.'},{id:'O2',title:'Refund',teaching:'Confirm the written refund conditions.'}]};
+ const targets=lengthTargets(report,['objections.0.teaching','objections.1.teaching']);
+ expect(bindLengthPatches(targets,[{target:'objections/O9/teaching',value:'Ask about the date.'}])).toEqual([{path:'objections.0.teaching',before:report.objections[0].teaching,value:'Ask about the date.'}]);
+ expect(()=>bindLengthPatches(targets,[{target:'objections/O9/teaching',value:'Confirm refund conditions.'}])).toThrow();
+});
