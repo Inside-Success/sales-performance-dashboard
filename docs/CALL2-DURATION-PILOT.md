@@ -173,3 +173,20 @@ requires both recordings to contain the same full guest and live rep speaker
 labels before classifying the return as a later call. A previously displayed
 callback can be reversibly excluded with its source evidence. It is omitted
 from cards, transcript lookup, counts and medians. Keep its original receipt.
+
+### Guest devices and shared attendance
+
+For a device-only participant, the worker can verify the guest side of a
+two-party exchange from the booked full name, the rep's named greeting and a
+prompt reciprocal reply followed by further dialogue. This route requires a
+single guest session, matching attendance and transcript channels, and no
+conflicting account evidence. The card identifies the quote as guest-side.
+A device name alone does not identify its owner.
+
+Transcript coverage ends at the last overlap of the rep and guest Zoom sessions,
+including rejoins. A later solo rep cue cannot establish coverage through that
+overlap. For an unusually long untranscribed ending, more than five seconds of
+missing shared coverage requires the aligned audio silence check. That check
+decodes through the shared exit and verifies the decoded duration. The full call
+length is retained. A selected objection outside shared attendance stays held.
+The model and first-clear-blocker prompt are unchanged.

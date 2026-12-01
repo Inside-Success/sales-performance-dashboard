@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 from normalize import confirmed_history, entries, normalize, seconds
 from recording_tail import TailReview, verify_silence
-from review import VERSION, prepare, request_model, review
+from review import VERSION, prepare, request_model, review, timestamp
 
 
 class Ineligible(ValueError):
@@ -101,7 +101,21 @@ def guest_channel(row, sessions, es):
                       and re.search(greeting, a["text"], re.I) for a, b in zip(es[:80], es[1:81]))
         guest_confirmation = any(label(e["speaker"]) == guest and re.search(
             rf"\b(?:my name is|this is|dear)\s+{first}\b", e["text"], re.I) for e in es[:80])
-        if not (title_matches and greeted and guest_confirmation):
+        # Accept a live guest endpoint without attributing a device to a named individual.
+        # Require a prompt response to the booked name, followed by another exchange.
+        device = re.fullmatch(r"(?:iphone|ipad|android|tablet|galaxy)(?:[ (][-\w ()]+)?", guest)
+        response = re.compile(r"^\s*(?:hi|hey|hello|good (?:morning|afternoon|evening)|"
+                              r"(?:i(?:.m| am) |doing |very |pretty )?(?:good|great|well|fine)|how are you)\b", re.I)
+        dialogue = [label(e["speaker"]) for e in es[:80]]
+        answered = any(
+            label(a["speaker"]) in rep_labels and re.search(greeting, a["text"], re.I)
+            and label(b["speaker"]) == guest and response.search(b["text"])
+            and 0 <= timestamp(b["start"]) - timestamp(a["end"]) <= 8
+            and any(x in rep_labels and y == guest for x, y in zip(dialogue[i+2:], dialogue[i+3:]))
+            for i, (a, b) in enumerate(zip(es[:80], es[1:81]))
+            if device and len(guests) == 1 and "end" in a and "start" in b
+        )
+        if not (title_matches and greeted and (guest_confirmation or answered)):
             raise IdentityHold("Guest channel has insufficient corroboration")
     return ({e["speaker"] for e in es if label(e["speaker"]) == guest},
             {p["name"] for p in guests})
@@ -240,7 +254,7 @@ def verified_input(row, history, zoom, outcome, require_history=False, *, sequen
         speakers, participants = guest_channel(row, zoom["sessions"], es)
     if not name or not speakers or (not channel_only and len(speakers) != 1) or not participants or name.casefold() == row["Rep Name"].strip().casefold():
         raise IdentityHold("Cast identity unavailable")
-    c = normalize(row, zoom, second, sorted(speakers), sorted(participants), name, history, tail_check=verify_silence, sequence_verified=sequence_verified)
+    c = normalize(row, zoom, second, sorted(speakers), sorted(participants), name, history, tail_check=verify_silence, sequence_verified=sequence_verified, shared_bounds=shared_intervals)
     if channel_only:
         c["guestChannel"] = True
     c["officialOutcome"] = outcome
@@ -282,9 +296,9 @@ def publish(db, c, shared, reps, doc):
     if c.get("guestChannel"):
         result["summary"]["guestChannel"] = True
     cue = result["summary"]["signal"]
+    if cue and not any(a <= cue["at"] <= b for a, b in shared):
+        raise TailReview("Objection outside verified shared attendance")
     if "verifiedTail" in c:
-        if cue and not any(a <= cue["at"] <= b for a, b in shared):
-            raise TailReview("Objection outside verified shared attendance")
         result["summary"]["verifiedTail"] = c["verifiedTail"]
     replies = {}
     if cue:
