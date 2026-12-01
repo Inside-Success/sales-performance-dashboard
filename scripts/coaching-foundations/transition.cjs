@@ -32,12 +32,24 @@ function finishReferencedReview(s,response,audit){
  return next;
 }
 function advanceReferences(s,response){
- if(s.request.stage==='reviewer-reference-evidence-repair'){
+ if(['reviewer-reference-evidence-repair','reviewer-reference-corroboration'].includes(s.request.stage)){
   if(!terminal(s,response))throw Error('Unusable evidence repair receipt');
   const q=s.referenceRepair;
-  const decoded=evidence.patchEvidence(s,q.response.parsed_json,q.issues,response.parsed_json?.selections,{legacy:q.legacy});
-  const {referenceRepair,...rest}=s;
-  const bound={...rest,request:q.request,reviewEvidenceReceipt:{request_id:response.request_id,selections:response.parsed_json.selections}};
+  const raw=q.response.parsed_json,answers=response.parsed_json?.selections;
+  let decoded,receipt;
+  if(s.request.stage==='reviewer-reference-corroboration'){
+   const review=evidence.corroborate(s,raw,q.issues,s.singleEvidence.selections,answers,q.legacy);
+   decoded=review.result;
+   receipt={...s.singleEvidence,originalReviewRequestId:q.request.request_id,corroboration_request_id:response.request_id,supports:review.supports};
+  }else{
+   const missing=evidence.missingSelections(q.issues,answers);
+   if(missing.length)return t.request({...s,singleEvidence:{request_id:response.request_id,selections:answers}},
+    'reviewer-reference-corroboration',s.models.reviewer,evidence.corroborationBody(s,raw,missing));
+   decoded=evidence.patchEvidence(s,raw,q.issues,answers,{legacy:q.legacy});
+   receipt={request_id:response.request_id,selections:answers};
+  }
+  const {referenceRepair,singleEvidence,...rest}=s;
+  const bound={...rest,request:q.request,reviewEvidenceReceipt:receipt};
   try{return finishReferencedReview(bound,q.response,decoded);}catch(error){
    // Evidence selection cannot correct a structural or editorial defect.
    // Restart only the review, using the intact writer draft and full source.
@@ -253,6 +265,14 @@ function advanceInternal(s,response){
 }
 function advance(s,response){
  let next=advanceInternal(s,response);
+ const evidenceReceipt=next.reviewEvidenceReceipt;
+ if(evidenceReceipt?.supports&&next.candidate?.reviewRequestId===evidenceReceipt.originalReviewRequestId&&!next.candidate.reviewEvidenceSupport){
+  next.candidate={...next.candidate,reviewEvidenceSupport:{
+   sourceHash:next.prepared.sourceHash,reviewRequestId:next.candidate.reviewRequestId,
+   selectionRequestId:evidenceReceipt.request_id,corroborationRequestId:evidenceReceipt.corroboration_request_id,
+   quotes:evidenceReceipt.supports
+  }};
+ }
  if(next.request?.stage==='reviewer'&&next.reviewEvidenceVersion===evidence.VERSION)next=referenceRequest(next);
  // Custom repair transitions must retain each paid receipt just like the base path.
  if(!next.provider_results.some(x=>x.result.request_id===response.request_id))next.provider_results.push({purpose:s.request.stage,result:Object.fromEntries(Object.entries(response).filter(([key])=>!['parsed_json','raw_text','text','output'].includes(key)))});
