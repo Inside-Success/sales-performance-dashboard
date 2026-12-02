@@ -202,3 +202,22 @@ If both report that the occurrence is missing, intake stores recording_missing
 and checks again after a day without sending repeated failure notifications.
 Authentication, network, other HTTP errors and inconsistent receipts retain
 their operational failure path. An available recording resumes normal validation.
+
+### Recording coverage and incident notifications (December 2)
+
+For a long transcript gap the worker inspects the actual downloaded container
+and its audio stream. If the unique aligned M4A is short or unreadable, it can
+read the unique MP4 with the same recording interval and verify its audio.
+The same speech control, silence and duration checks apply. Evidence of speech
+cannot be overridden by switching files. When all usable files end early and
+there is no outstanding read error, intake records tail_review. Attendance
+alone cannot establish what happened after the recording stopped.
+
+The serialized production worker uses the existing intake status to group
+consecutive retry/reconcile results for a source into one incident. Only newly
+unresolved source IDs fail the run for notification. Multiple new sources in
+one sweep share a GitHub email and are listed in its run log. Quiet retries
+still log the source ID and safe diagnostic. A resolved source can alert again.
+Database failures and reader/provider credential failures still fail the job.
+For exhausted incidents, inspect call2_tracker_intake where status is retry or
+reconcile and retry_at is null. Requeue only after investigating the source.

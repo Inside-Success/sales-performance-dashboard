@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 
 from normalize import confirmed_history, entries, normalize, seconds
-from recording_tail import TailReview, verify_silence
+from recording_tail import RecordingError, TailReview, verify_silence
 from review import NoSharedGuestSpeech, VERSION, prepare, request_model, review, timestamp
 
 
@@ -36,8 +36,12 @@ def source_read(tag, body):
     req = urllib.request.Request(readers[tag], json.dumps(body).encode(), {
         "Content-Type": "application/json", "X-Tracker-Access": readers["key"],
     })
-    with urllib.request.urlopen(req, timeout=70) as response:
-        value = json.load(response)
+    try:
+        with urllib.request.urlopen(req, timeout=70) as response:
+            value = json.load(response)
+    except urllib.error.HTTPError as error:
+        error.add_note("source reader")
+        raise
     if tag in ("legacy", "main") and value == {"problem": "meetings Request failed with status code 404"}:
         raise RecordingMissing("Zoom recording unavailable")
     if not value or "problem" in value:
@@ -387,7 +391,10 @@ def run():
             (status = 'tail_review' AND EXISTS (SELECT 1 FROM call2_tracker_reports r
              WHERE r.source=call2_tracker_intake.source AND r.created_at > retry_at AND r.outcome IS NOT NULL))) ORDER BY backfill DESC, source LIMIT 150""", (start,)).fetchall()
         counts = Counter()
+        new_failures = []
         for source, backfill in sources:
+            prior = db.execute("SELECT status FROM call2_tracker_intake WHERE source=%s", (source,)).fetchone()
+            diagnostic = ""
             try:
                 status = process(db, source, start.timestamp(), backfill=backfill)
             except RecordingMissing:
@@ -402,15 +409,33 @@ def run():
                 status = "reconcile"
             except Exception as error:
                 status = "retry"
-                print("Source deferred:", type(error).__name__, flush=True)
+                # Database and credential failures are operational incidents even
+                # when the particular source was already waiting on a retry.
+                if isinstance(error, psycopg.Error):
+                    raise
+                diagnostic = type(error).__name__
+                if isinstance(error, urllib.error.HTTPError):
+                    stage = next((note for note in getattr(error, "__notes__", [])
+                                  if note in ("playback page", "playback metadata", "media download", "source reader")), "provider")
+                    diagnostic = f"{stage} HTTP {error.code}"
+                    if error.code in (401, 403) and stage in ("source reader", "provider"):
+                        raise RuntimeError(f"Tracker access failed (HTTP {error.code})") from None
+                elif isinstance(error, RecordingError):
+                    diagnostic = str(error)
+            if status in ("retry", "reconcile"):
+                if not prior or prior[0] not in ("retry", "reconcile"):
+                    new_failures.append(source)
+                print("Unresolved source", source, status, diagnostic, flush=True)
+
             db.execute("""INSERT INTO call2_tracker_intake(source,status,sequence_checked,retry_at) VALUES(%s,%s,true,
                 CASE WHEN %s THEN now()+interval '1 day' WHEN %s THEN now()+interval '2 hours' WHEN %s THEN now() END)
-                ON CONFLICT(source) DO UPDATE SET attempts=CASE WHEN call2_tracker_intake.status='recording_missing' AND excluded.status='retry' THEN 1 ELSE call2_tracker_intake.attempts+1 END,status=excluded.status,sequence_checked=true,
-                retry_at=CASE WHEN excluded.status IN ('tail_review','recording_missing') OR call2_tracker_intake.status='recording_missing' OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
+                ON CONFLICT(source) DO UPDATE SET attempts=CASE WHEN call2_tracker_intake.status NOT IN ('retry','reconcile') AND excluded.status='retry' THEN 1 ELSE call2_tracker_intake.attempts+1 END,status=excluded.status,sequence_checked=true,
+                retry_at=CASE WHEN excluded.status IN ('tail_review','recording_missing') OR call2_tracker_intake.status NOT IN ('retry','reconcile') OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
                 (source, status, status == "recording_missing", status == "retry", status == "tail_review"))
             counts[status] += 1
         print("Tracker sweep", dict(counts), flush=True)
-        if counts["retry"] or counts["reconcile"]:
+        if new_failures:
+            print("New unresolved sources:", ", ".join(new_failures), flush=True)
             raise SystemExit(1)
 
 
