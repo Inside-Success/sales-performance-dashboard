@@ -9023,13 +9023,15 @@
     "questions": [
       "What should I do when Slack tags me that my applicant signed the casting agreement?"
     ],
-    "text": "When the rep is tagged in Slack that the applicant signed the first casting agreement, Rudy instructed the rep to send a short personal congratulations from their work HubSpot or Zoom number and confirm the upcoming conversation. Use the rep’s work line so they can reply. This builds rapport before Call 2. Signing this first casting agreement does not establish payment or license purchase. Follow applicable contact permissions. The proposed tracking view for signed-but-unpaid applicants was discussed as future work.",
+    "text": "When Slack tags a rep that an applicant signed the first casting agreement, send a short personal congratulations and confirm the upcoming conversation. Compose the text yourself in the Twilio SMS card inside HubSpot, following contact permissions. This is rep-written follow-up before Call 2. The separate Zoom Phone voice line and a personal mobile number are not the approved SMS channels. Rudy’s December 2 meeting described the personal follow-up; Tech’s HubSpot SMS procedure specifies the supported sending tool. Calling and texting can display different numbers. Signing the initial casting agreement does not establish payment or license purchase. Tracking for signed-but-unpaid applicants was discussed as future work.",
     "scopes": [
       "reality",
       "main_istv"
     ],
     "sourceIds": [
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796225817519079"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796225817519079",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1791463010679959",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796244053881169"
     ],
     "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
