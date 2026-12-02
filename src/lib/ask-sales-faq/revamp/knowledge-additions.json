@@ -2133,16 +2133,19 @@
     "id": "current-dnc-procedure-and-repermission",
     "decisionKey": "current-dnc-procedure-and-repermission",
     "title": "Current DNC process: opt-out checks, record synchronization and renewed permission",
-    "questions": [],
-    "text": "The maintained September 10 DNC SOP requires checking the DNC sheet and unsubscribe/Do Not Contact/Opted Out records before calling, texting or emailing; if an opt-out is present, do not initiate outreach. A new application or booking by itself is not documented repermission. Reconcile missing entries across the authorized records and notify #ft-opt-outs if the update was not already automated; the rule is not limited to the rep who originally received the request. The DNC sheet is https://docs.google.com/spreadsheets/d/10fjmslH7LqZ8DKkb0-IcY_yg9w-HVdRycJ2DNIB1G8U/edit . The form named in the SOP is https://form.typeform.com/to/k1ZLJv3f . The document still contains Keap/system names: preserve the substantive no-contact checks and have the authorized tech/compliance owner reconcile current systems; do not invent HubSpot click paths or bypass an opt-out. An August 3 full thread distinguishes sequence: a STOP after a voicemail means do not call back. When the client later called inbound and explicitly said STOP was a mistake, Sales Ops directed the rep to Tech to restore messaging access. Receiving an inbound conversation is not the same as resuming unrestricted automated or outbound messaging. Do not use the older July 13 'try calling after STOP' reply as current general permission against this maintained SOP. Do not invent duplicate DNC-sheet rows or erase suppression without the authorized process.",
+    "questions": [
+      "Should a non-marketing contact or failed HubSpot email be marked DNC?"
+    ],
+    "text": "The maintained September 10 DNC SOP requires checking the DNC sheet and unsubscribe/Do Not Contact/Opted Out records before calling, texting or emailing; if an opt-out is present, do not initiate outreach. A new application or booking by itself is not documented repermission. Reconcile missing entries across the authorized records and notify #ft-opt-outs if the update was not already automated; the rule is not limited to the rep who originally received the request. The DNC sheet is https://docs.google.com/spreadsheets/d/10fjmslH7LqZ8DKkb0-IcY_yg9w-HVdRycJ2DNIB1G8U/edit . The form named in the SOP is https://form.typeform.com/to/k1ZLJv3f . The document still contains Keap/system names: preserve the substantive no-contact checks and have the authorized tech/compliance owner reconcile current systems; do not invent HubSpot click paths or bypass an opt-out. An August 3 full thread distinguishes sequence: a STOP after a voicemail means do not call back. When the client later called inbound and explicitly said STOP was a mistake, Sales Ops directed the rep to Tech to restore messaging access. Receiving an inbound conversation is not the same as resuming unrestricted automated or outbound messaging. Do not use the older July 13 'try calling after STOP' reply as current general permission against this maintained SOP. Do not invent duplicate DNC-sheet rows or erase suppression without the authorized process. A HubSpot sending error or non-marketing contact status alone does not show the lead requested no contact. Check actual opt-outs and the conversation, record the real call outcome and notes, and preserve any existing suppression. Do not mark DNC solely because an automated email failed.",
     "scopes": [
       "shared"
     ],
     "sourceIds": [
       "https://docs.google.com/document/d/1lm6dWmMLUQJ83oegGZrTaA29c-rw4hJfkwTXQ4zx9Q4/edit",
-      "slack:C0AUQKNR8CF:1785769651.914559"
+      "slack:C0AUQKNR8CF:1785769651.914559",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796216634113659"
     ],
-    "reviewedAt": "2026-09-15",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -5074,19 +5077,21 @@
     "id": "hubspot-reminder-verification-2026-10-07",
     "decisionKey": "hubspot-reminder-verification-2026-10-07",
     "title": "Verify the automated first-meeting email was sent",
-    "text": "The HubSpot setup and automated first-meeting reminder guides require authorization for the company Gmail account. Check the HubSpot meeting property 24hour_email_sent and the Gmail Sent folder to verify sending. A Yes flag or a Sent item records sending, not proof the recipient read the email or it avoided spam. These guides describe the 24-hour first-meeting automation; they do not resolve the existing uncertainty about a new booking made less than 24 hours before the call, remove manually required outreach confirmations, or authorize skipping SMS reminders. If a reminder is missing, use the approved reminder process and ask Tech to check setup rather than assuming it was delivered. Eligible SMS reminders are now documented separately: n24hour_text_sent and mot_text_sent are automatic delivery flags; inspect the contact timeline and avoid immediate duplicates when true. This does not establish new email behavior for short-notice bookings.",
+    "text": "The HubSpot setup and automated first-meeting reminder guides require authorization for the company Gmail account. Check the HubSpot meeting property 24hour_email_sent and the Gmail Sent folder to verify sending. A Yes flag or a Sent item records sending, not proof the recipient read the email or it avoided spam. These guides describe the 24-hour first-meeting automation; they do not resolve the existing uncertainty about a new booking made less than 24 hours before the call, remove manually required outreach confirmations, or authorize skipping SMS reminders. If a reminder is missing, use the approved reminder process and ask Tech to check setup rather than assuming it was delivered. Eligible SMS reminders are now documented separately: n24hour_text_sent and mot_text_sent are automatic delivery flags; inspect the contact timeline and avoid immediate duplicates when true. This does not establish new email behavior for short-notice bookings. For bookings on shared Casting Team calendars, the 24-hour email needs an assigned rep at the time the reminder is due. If the meeting was claimed later, automation can skip the email even when Gmail is connected. Check assignment timing and send history before diagnosing a connection problem.",
     "questions": [
-      "How do I check the automated 24 hour reminder was sent?"
+      "How do I check the automated 24 hour reminder was sent?",
+      "Why did a shared Casting Team calendar booking miss its 24-hour email?"
     ],
     "sourceIds": [
       "https://docs.google.com/document/d/101Re3Lrtm3T6uUVAxZCf1KuEiyOje1Zx6bDMq5jw234/edit",
       "https://docs.google.com/document/d/1iWB3K1zxTtbSe4wnChqTwpadMH1nNH9_TFyAk5JiPg8/edit",
-      "https://docs.google.com/document/d/1uJljWXe9L12sRKUSfLxnjfHweBQ_NHifg111rpA1Q3w/edit"
+      "https://docs.google.com/document/d/1uJljWXe9L12sRKUSfLxnjfHweBQ_NHifg111rpA1Q3w/edit",
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796195899358299"
     ],
     "scopes": [
       "shared"
     ],
-    "reviewedAt": "2026-10-29T13:25:57.332101+00:00",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8347,7 +8352,7 @@
       "What exactly do I say after playing the second license video?",
       "How do I transition from the license presentation to asking for payment on Call 2?"
     ],
-    "text": "Rudy posted the required wording for all calls using license video 2. Immediately after that video say: “So that’s everything we cover and do for you, the next steps are simple - now we just need to sort your onboarding and production meetings and take the initial payment SO WE CAN START on your announcements, PR, promo material and licenses. Do you want to do that via visa or Mastercard ?” Then pause for the answer. Use the generated payment link for the actual product and selected plan. The line does not change show-specific onboarding, the actual fee, disclosure of terms or the need to confirm payment. Rudy reiterated this exact sentence on November 26 and said calls are audited daily. Mike explicitly applies this to both reality and documentary Call 2 immediately after the licensing video.",
+    "text": "Rudy posted the required wording for all calls using license video 2. Immediately after that video say: “So that’s everything we cover and do for you, the next steps are simple - now we just need to sort your onboarding and production meetings and take the initial payment SO WE CAN START on your announcements, PR, promo material and licenses. Do you want to do that via visa or Mastercard ?” Then pause for the answer. Use the generated payment link for the actual product and selected plan. The line does not change show-specific onboarding, the actual fee, disclosure of terms or the need to confirm payment. Rudy reiterated this exact sentence on November 26 and said calls are audited daily. Mike explicitly applies this to both reality and documentary Call 2 immediately after the licensing video. Mike reiterated on December 2 that reps should read the specified post-license paragraph word for word from the current master script. Use the original shared script so edits to the intro, video sequence and onboarding links are visible.",
     "scopes": [
       "main_istv",
       "reality"
@@ -8356,9 +8361,10 @@
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795618759137009",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795618803287329",
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1795726141722569",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796035740821039"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796035740821039",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796225817519079"
     ],
-    "reviewedAt": "2026-11-30T12:57:27Z",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8423,9 +8429,10 @@
     "questions": [
       "Which show has CEOs living together and competing in fitness challenges?",
       "How does The Fittest CEO differ from Next Level CEO and where can a business owner apply?",
-      "Which video do I play on a Fittest CEO first call?"
+      "Which video do I play on a Fittest CEO first call?",
+      "What materials can I show a Fittest CEO candidate beyond the casting page?"
     ],
-    "text": "Timothy announced The Fittest CEO is live November 25. CEOs live together and compete in physical challenges for the title. Casting page: https://www.fittesttoceotv.com/tvfc-main . Ad spend was scaled down over Thanksgiving. This announcement establishes the new offering, not confirmed filming dates, prize or remaining slots. This is the fitness reality competition, separate from the Daymond John documentary Next Level CEO. The official casting page shows Casting Open and advertises Miami, Florida, in 2027, with summer filming and a later launch/awards trip. It describes 20 CEOs and business leaders facing head-to-head strength, stamina and decision-making challenges with eliminations. Applicants must be camera-ready and able to fund travel, promotion and licensing; this is an unpaid casting role. Participation requires casting approval. The page gives no guaranteed filming dates, remaining slot count, prize or financial return. When asked whether the Green Light document would name The Fittest CEO, Rudy answered no. Use its verified show information for auditions. For a Fittest CEO audition while its dedicated presentation is pending, Rudy instructed the rep to play the first seven minutes of the current Call 1 video and stop there. Check the current Reality Call 1 folder for a dedicated replacement. This interim instruction is specific to Fittest CEO.",
+    "text": "Timothy announced The Fittest CEO is live November 25. CEOs live together and compete in physical challenges for the title. Casting page: https://www.fittesttoceotv.com/tvfc-main . Ad spend was scaled down over Thanksgiving. This announcement establishes the new offering, not confirmed filming dates, prize or remaining slots. This is the fitness reality competition, separate from the Daymond John documentary Next Level CEO. The official casting page shows Casting Open and advertises Miami, Florida, in 2027, with summer filming and a later launch/awards trip. It describes 20 CEOs and business leaders facing head-to-head strength, stamina and decision-making challenges with eliminations. Applicants must be camera-ready and able to fund travel, promotion and licensing; this is an unpaid casting role. Participation requires casting approval. The page gives no guaranteed filming dates, remaining slot count, prize or financial return. When asked whether the Green Light document would name The Fittest CEO, Rudy answered no. Use its verified show information for auditions. For a Fittest CEO audition while its dedicated presentation is pending, Rudy instructed the rep to play the first seven minutes of the current Call 1 video and stop there. Check the current Reality Call 1 folder for a dedicated replacement. This interim instruction is specific to Fittest CEO. On December 2 Mike confirmed there were no additional Fittest CEO materials to show at that point. Reps may show what the company has done on other reality shows as examples and explain the broad similarities. Keep undisclosed challenge and production details private. Examples from Island do not establish Fittest CEO deliverables.",
     "scopes": [
       "reality",
       "dj_nlceo"
@@ -8435,9 +8442,10 @@
       "https://www.fittesttoceotv.com/tvfc-main",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796071732946269",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796137769493009",
-      "https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I"
+      "https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796237254001239"
     ],
-    "reviewedAt": "2026-12-01T22:28:22Z",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8656,18 +8664,22 @@
     "decisionKey": "rep-social-prospecting-2026-11-30",
     "title": "Approval for a rep’s own social prospecting posts",
     "questions": [
-      "Can I write my own LinkedIn post recruiting people to apply?"
+      "Can I write my own LinkedIn post recruiting people to apply?",
+      "Was the LinkedIn casting outreach approved and what claims must I avoid?"
     ],
-    "text": "Draft the proposed post and submit it for company review before publishing. Leadership controls the wording, timing and frequency. Rudy declined the suggested 30% reality commission; do not offer or assume it. This review instruction is separate from the personal documentary referral intake process.",
+    "text": "Draft the proposed post and submit it for company review before publishing. Leadership controls the wording, timing and frequency. Rudy declined the suggested 30% reality commission; do not offer or assume it. This review instruction is separate from the personal documentary referral intake process. Rudy approved the specific LinkedIn outreach drafts submitted by Tessa, with the condition that they make no investment or return claims. Avoid language such as “the best investment” or “you will make your money back.” That approval covers the reviewed wording only.",
     "scopes": [
       "main_istv",
       "reality"
     ],
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795878384887439",
-      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795905245832549"
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1795905245832549",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796244197703469",
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796244213940759",
+      "https://docs.google.com/document/d/1GpmUfblvnI3sqQzwgKqskIF7F_qNmBdpG9wetduuKBY/edit"
     ],
-    "reviewedAt": "2026-11-30T12:57:27Z",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8682,9 +8694,10 @@
     "title": "HubSpot HOT LEAD dial-out protection and earlier Hot Prospect booking guidance",
     "questions": [
       "How do I keep a lead I am actively working from going back to outbound?",
-      "Where do I mark my active dial-out lead to protect it from reassignment?"
+      "Where do I mark my active dial-out lead to protect it from reassignment?",
+      "Does saving HOT LEAD again reset the timer and who gets the lead after day 30?"
     ],
-    "text": "Check the contact history, actual assignment, meeting status and follow-up notes. Keep opt-outs intact. After a completed call, the original rep has 30 days from the last communication. A missed second call does not erase a completed first call. For current dial-out reassignment, Tech confirmed HOT LEAD is live under Contact → Outreach Call Outcome. Select HOT LEAD for a lead you are actively following up with to protect it from dial-out reassignment for 30 days. This also addresses active follow-up on missed first appointments. A no-show alone does not reserve a lead. The earlier 20-day proposal for this label was superseded by the live confirmation. The older 14-day Hot Prospect booking guidance predates this rollout; use the current 30-day instruction when the question is about protecting a dial-out lead with HOT LEAD. For current HubSpot dial-out leads, use the HubSpot contact and outreach outcome. The older Keap 20 Percent Dial-Out SOP describes a different system. The 20-day messaging sequence is an outreach plan and does not determine reassignment.",
+    "text": "Check the contact history, actual assignment, meeting status and follow-up notes. Keep opt-outs intact. After a completed call, the original rep has 30 days from the last communication. A missed second call does not erase a completed first call. For current dial-out reassignment, Tech confirmed HOT LEAD is live under Contact → Outreach Call Outcome. Select HOT LEAD for a lead you are actively following up with to protect it from dial-out reassignment for 30 days. This also addresses active follow-up on missed first appointments. A no-show alone does not reserve a lead. The earlier 20-day proposal for this label was superseded by the live confirmation. The older 14-day Hot Prospect booking guidance predates this rollout; use the current 30-day instruction when the question is about protecting a dial-out lead with HOT LEAD. For current HubSpot dial-out leads, use the HubSpot contact and outreach outcome. The older Keap 20 Percent Dial-Out SOP describes a different system. The 20-day messaging sequence is an outreach plan and does not determine reassignment. The HOT LEAD SOP starts the 30 days when the current continuous tag was first applied. Re-saving does not restart the timer. Existing Hot Prospect labels retain their original start date. Do not remove and reapply the label to extend protection. Verify the Contact owner, log the follow-up and create a dated next-action task. The label blocks automatic dial-out reassignment only. An admin can still change ownership manually. After 30 days the lead may recycle if eligible. Active bookings, paid/customer status or opt-outs can still exclude it.",
     "scopes": [
       "main_istv",
       "reality"
@@ -8695,9 +8708,11 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796066747538749",
       "https://insidesuccess.zoom.us/clips/share/KP6TANnGR26-gluo-ylNaA",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796148423611719",
-      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796144792873279"
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796144792873279",
+      "https://docs.google.com/document/d/1f6dJcv3DzcAZF_qFG2PcKx_5MyDSmSZL-buzR1xDbLA/edit",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796219371968219"
     ],
-    "reviewedAt": "2026-12-01T22:28:22Z",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8886,17 +8901,19 @@
     "decisionKey": "reality-call-one-video-refresh-2026-12-02",
     "title": "Current Reality Call 1 videos for Entrepreneurs Island and Mansion of Money",
     "questions": [
-      "Which video was shortened for Reality and where should I get my new copy?"
+      "Which video was shortened for Reality and where should I get my new copy?",
+      "How do I acknowledge downloading the updated reality Call 1 video?"
     ],
-    "text": "Rudy explained at 1:44–2:28 of the December 1 casting meeting that he re-recorded Video One for the two Reality shows with better opening audio and roughly two and a half minutes removed. Use the current show-specific single Call 1 file from the Reality CALL 1 folder: CALL 1_ENTREPRENEURS ISLAND.mp4 or CALL 1_MANSION OF MONEY.mp4. Both Drive files were modified December 1. Refresh local copies from https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I . On Reality Call 2 still choose one of the three appropriate license presentations. For Fittest CEO use the separate temporary first-seven-minutes instruction while its dedicated presentation is pending.",
+    "text": "Rudy explained at 1:44–2:28 of the December 1 casting meeting that he re-recorded Video One for the two Reality shows with better opening audio and roughly two and a half minutes removed. Use the current show-specific single Call 1 file from the Reality CALL 1 folder: CALL 1_ENTREPRENEURS ISLAND.mp4 or CALL 1_MANSION OF MONEY.mp4. Both Drive files were modified December 1. Refresh local copies from https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I . On Reality Call 2 still choose one of the three appropriate license presentations. For Fittest CEO use the separate temporary first-seven-minutes instruction while its dedicated presentation is pending. On December 2 Rudy instructed reps to download the updated shorter, improved-audio version and reply Downloaded in the announcement thread for Olivia’s audit.",
     "scopes": [
       "reality"
     ],
     "sourceIds": [
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796139228251139",
-      "https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I"
+      "https://drive.google.com/drive/folders/13kfnI_5Sr7ibtimX2nXGeWRLvrMmEk2I",
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796222150633279"
     ],
-    "reviewedAt": "2026-12-01T22:28:22Z",
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -8921,6 +8938,123 @@
       "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796139228251139"
     ],
     "reviewedAt": "2026-12-01T22:28:22Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "outreach-sale-batch-eligibility-2026-12-03",
+    "decisionKey": "outreach-sale-batch-eligibility-2026-12-03",
+    "title": "Which sales count when requesting more leads after 600 assigned outreach leads?",
+    "text": "Tech confirmed that to request more outreach leads after 600 assigned leads, the rep needs at least one sale from those assigned outreach leads. An unrelated sale does not satisfy that requirement. If a sale did come from that batch but the contact has no outreach assignment history, send the original assignment message to Tech to verify. The daily batch limit and previous-batch completion checks still apply.",
+    "questions": [
+      "Which sales count when requesting more leads after 600 assigned outreach leads?"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C08QGKL39J6/p1796237699524629"
+    ],
+    "scopes": [
+      "shared"
+    ],
+    "reviewedAt": "2026-12-02T22:14:26Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "hubspot-follow-up-email-templates-2026-12-03",
+    "decisionKey": "hubspot-follow-up-email-templates-2026-12-03",
+    "title": "Where are the follow-up email templates for cold leads and people I have spoken with?",
+    "questions": [
+      "Where are the follow-up email templates for cold leads and people I have spoken with?"
+    ],
+    "text": "Two optional rep-shared HubSpot email templates are in Templates. Colder is for colder prospects, no-shows or cancellations. Spoken Before is for prospects the rep has previously spoken with. Use only where outreach is permitted, and keep the applicable follow-up cadence. Availability of a template does not establish that sending email counts toward a tracked touchpoint.",
+    "scopes": [
+      "main_istv",
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1796235769973839"
+    ],
+    "reviewedAt": "2026-12-02T22:14:26Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "casting-application-revenue-screen-2026-12-03",
+    "decisionKey": "casting-application-revenue-screen-2026-12-03",
+    "title": "What annual business revenue does the new casting application ask for?",
+    "questions": [
+      "What annual business revenue does the new casting application ask for?"
+    ],
+    "text": "In the December 2 casting meeting Rudy described testing a Typeform/calendar screening question aimed at established business owners and CEOs. The business should generate at least $100,000 in annual revenue. This is the application filter he described in the Reality discussion. It is business revenue, separate from personal income, package price, ability to fund licensing and travel, or the high-value CRM follow-up threshold. The test does not set a new universal disqualification rule across every show.",
+    "scopes": [
+      "reality"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796225817519079"
+    ],
+    "reviewedAt": "2026-12-02T22:14:26Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "casting-agreement-signed-personal-text-2026-12-03",
+    "decisionKey": "casting-agreement-signed-personal-text-2026-12-03",
+    "title": "What should I do when Slack tags me that my applicant signed the casting agreement?",
+    "questions": [
+      "What should I do when Slack tags me that my applicant signed the casting agreement?"
+    ],
+    "text": "When the rep is tagged in Slack that the applicant signed the first casting agreement, Rudy instructed the rep to send a short personal congratulations from their work HubSpot or Zoom number and confirm the upcoming conversation. Use the rep’s work line so they can reply. This builds rapport before Call 2. Signing this first casting agreement does not establish payment or license purchase. Follow applicable contact permissions. The proposed tracking view for signed-but-unpaid applicants was discussed as future work.",
+    "scopes": [
+      "reality",
+      "main_istv"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796225817519079"
+    ],
+    "reviewedAt": "2026-12-02T22:14:26Z",
+    "authority": 12,
+    "kind": "policy",
+    "risk": "high",
+    "routeKey": null,
+    "conditions": [],
+    "supersedes": [],
+    "sourceKind": "source_reviewed_governed_policy"
+  },
+  {
+    "id": "documentary-call-two-case-study-slide-2026-12-03",
+    "decisionKey": "documentary-call-two-case-study-slide-2026-12-03",
+    "title": "Documentary Call 2 examples of reach",
+    "questions": [
+      "What real examples of reach did Rudy share for documentary Call 2?"
+    ],
+    "text": "Rudy shared a slide on December 2 for planned inclusion in the documentary Call 2 video. Its six examples of past clip view counts are 4 million, 497,000, 506,000, 110,000, 109,000 and 1.3 million. These illustrate historical reach. They do not establish typical results, revenue, speaking engagements, a promised number of views for an individual clip or that the revised video has shipped. Use the active license and contract for any specific package commitment.",
+    "scopes": [
+      "main_istv"
+    ],
+    "sourceIds": [
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796236798484559"
+    ],
+    "reviewedAt": "2026-12-02T22:14:26Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
