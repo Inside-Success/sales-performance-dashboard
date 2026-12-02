@@ -139,7 +139,7 @@ class LiveTrackerTest(unittest.TestCase):
                                 (TimeoutError(), "retry"), (Reconcile(), "reconcile")]:
             connect = Mock()
             connect.return_value = unittest.mock.MagicMock()
-            with self.subTest(status=status), patch.dict("sys.modules", {"psycopg": Mock(connect=connect)}), patch.dict(
+            with self.subTest(status=status), patch.dict("sys.modules", {"psycopg": Mock(connect=connect, Error=ConnectionError)}), patch.dict(
                 "os.environ", {"CALL2_DATABASE_URL": "test"}
             ), patch("live.process", side_effect=[IdentityHold(), failure or status]):
                 db = connect.return_value.__enter__.return_value
@@ -153,6 +153,27 @@ class LiveTrackerTest(unittest.TestCase):
                     run()
                 writes = [args.args[1] for args in db.execute.call_args_list if "INSERT" in args.args[0]]
                 self.assertEqual(writes, [("held", "identity_hold", False, False, False), ("other", status, status == "recording_missing", status == "retry", status == "tail_review")])
+
+    def test_only_new_unresolved_sources_alert(self):
+        import os
+        from datetime import datetime, timezone
+        import psycopg
+        for previous, failure, alerts in [
+            ("retry", TimeoutError(), False), ("retry", Reconcile(), False),
+            ("published", TimeoutError(), True), (None, TimeoutError(), True),
+            ("retry", psycopg.OperationalError(), True),
+        ]:
+            with self.subTest(previous=previous, failure=failure), patch.dict(os.environ, CALL2_DATABASE_URL="test"), patch(
+                    "psycopg.connect") as connect, patch("live.process", side_effect=failure):
+                db = connect.return_value.__enter__.return_value
+                db.execute.return_value.fetchall.return_value = [("source", False)]
+                db.execute.return_value.fetchone.side_effect = [(datetime.now(timezone.utc),),
+                                                               (previous,) if previous else None]
+                if alerts:
+                    with self.assertRaises((SystemExit, psycopg.OperationalError)):
+                        run()
+                else:
+                    run()
 
     def test_device_greeting_requires_a_live_reciprocal_exchange(self):
         row = {"Rep Name": "Rep", "Client Name": "Alex Smith", "Meeting Title": "Alex Smith - appointment"}

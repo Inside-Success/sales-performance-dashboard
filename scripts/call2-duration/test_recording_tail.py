@@ -20,6 +20,20 @@ class RecordingTailTest(unittest.TestCase):
             with self.assertRaises(TailReview):
                 verify_silence(files, self.file, 3, 200)
 
+    def test_aligned_video_recovers_short_audio_but_never_overrides_speech(self):
+        video = dict(self.file, type="MP4", id="video")
+        with patch("recording_tail.download_audio"), patch("recording_tail.media_duration", side_effect=[9, 200]), patch(
+                "recording_tail.measure", side_effect=[(-15, 3), (-80, 1), (-85, 196)]):
+            self.assertEqual(verify_silence([self.file, video], self.file, 3, 200)["audioId"], "video")
+        with patch("recording_tail.download_audio") as download, patch("recording_tail.media_duration", return_value=200), patch(
+                "recording_tail.measure", side_effect=[(-15, 3), (-80, 1), (-20, 196)]):
+            with self.assertRaises(TailReview):
+                verify_silence([self.file, video], self.file, 3, 200)
+            download.assert_called_once()
+        with patch("recording_tail.download_audio"), patch("recording_tail.media_duration", side_effect=[9, 9]):
+            with self.assertRaisesRegex(TailReview, "ends before shared attendance"):
+                verify_silence([self.file, video], self.file, 3, 200)
+
     def test_decodes_control_and_entire_tail(self):
         from imageio_ffmpeg import get_ffmpeg_exe
         with tempfile.TemporaryDirectory() as tmp:
