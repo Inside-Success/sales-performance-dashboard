@@ -175,6 +175,22 @@ class LiveTrackerTest(unittest.TestCase):
                 else:
                     run()
 
+    def test_existing_retry_does_not_hide_another_call_or_reader_auth_failure(self):
+        from datetime import datetime, timezone
+        from urllib.error import HTTPError
+        import os
+        auth = HTTPError("redacted", 401, "", {}, None)
+        auth.add_note("source reader")
+        for failures, expected in [([TimeoutError(), TimeoutError()], SystemExit),
+                                   ([auth], RuntimeError)]:
+            with patch.dict(os.environ, CALL2_DATABASE_URL="test"), patch("psycopg.connect") as connect, patch(
+                    "live.process", side_effect=failures):
+                db = connect.return_value.__enter__.return_value
+                db.execute.return_value.fetchall.return_value = [("old", False), ("new", False)]
+                db.execute.return_value.fetchone.side_effect = [(datetime.now(timezone.utc),), ("retry",), None]
+                with self.assertRaises(expected):
+                    run()
+
     def test_device_greeting_requires_a_live_reciprocal_exchange(self):
         row = {"Rep Name": "Rep", "Client Name": "Alex Smith", "Meeting Title": "Alex Smith - appointment"}
         sessions = [{"name": "Rep"}, {"name": "iPhone"}]
