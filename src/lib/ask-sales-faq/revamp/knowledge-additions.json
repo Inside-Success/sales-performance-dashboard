@@ -2669,7 +2669,7 @@
       "Can Clean and Thriving take someone with an old conviction?",
       "Who decides whether a background issue disqualifies someone?"
     ],
-    "text": "Reps should not automatically approve or disqualify applicants solely from a criminal-history description, an old charge, an elapsed number of years, or a clean web search. Mike’s current Clean and Thriving guidance is to submit the applicant through Green Light for the team’s background check; Rich reiterates that final background qualification belongs to that team. This resolves the earlier lack of a next step, not every eligibility outcome. If a social/background screen has already rejected the applicant, raise the case with Jen/the Green Light team rather than overriding the rejection or promising approval. Preserve the applicant’s relevant context in that review. November 10 current review instruction: Mike asks reps to send him the rejection reason for final approval and obtain relevant offense/history and show context instead of deciding from an unclear name-only search. In one disputed case Mike specifically authorized Green Light/Call 2 to ask further details; that individual approval is not a universal bypass or final acceptance. Preserve background review and evidence; never assert that a public record belongs to an applicant based only on a matching name. The closer reads column M for status and N for the reason. The SOP directs the closer to check these fields and supply requested details in the existing review thread; it does not instruct the closer to edit the screening decision or its reason. FAILED can be a preliminary flag. Check #greenlight-background-review for Mike or Jen’s final decision via the Greenlight team. If more information is requested, get it from the applicant and reply in the existing case thread, or tell the team if unavailable. While pending, hold onboarding and communicate neither approval nor rejection. Proceed normally only after final approval; if finally declined, stop onboarding and follow the rejection process.",
+    "text": "Reps should not automatically approve or disqualify applicants solely from a criminal-history description, an old charge, an elapsed number of years, or a clean web search. Mike’s current Clean and Thriving guidance is to submit the applicant through Green Light for the team’s background check; Rich reiterates that final background qualification belongs to that team. This resolves the earlier lack of a next step, not every eligibility outcome. If a social/background screen has already rejected the applicant, raise the case with Jen/the Green Light team rather than overriding the rejection or promising approval. Preserve the applicant’s relevant context in that review. November 10 current review instruction: Mike asks reps to send him the rejection reason for final approval and obtain relevant offense/history and show context instead of deciding from an unclear name-only search. In one disputed case Mike specifically authorized Green Light/Call 2 to ask further details; that individual approval is not a universal bypass or final acceptance. Preserve background review and evidence; never assert that a public record belongs to an applicant based only on a matching name. The closer reads column M for status and N for the reason. The SOP directs the closer to check these fields and supply requested details in the existing review thread; it does not instruct the closer to edit the screening decision or its reason. FAILED can be a preliminary flag. Check #greenlight-background-review for Mike or Jen’s final decision via the Greenlight team. If more information is requested, get it from the applicant and reply in the existing case thread, or tell the team if unavailable. While pending, hold onboarding and communicate neither approval nor rejection. Proceed normally only after final approval; if finally declined, stop onboarding and follow the rejection process. Both current documentary and reality Call 1 scripts instruct the rep to Google the applicant’s name and review their Instagram while the presentation video plays. Check any serious concern against the correct person before flagging it for review. A similar name, unverified allegation or isolated comment is insufficient. This preliminary review is distinct from a formal background check.",
     "scopes": [
       "shared"
     ],
@@ -2681,9 +2681,11 @@
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794318435028039",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794319634653599",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1794323357418149",
-      "https://docs.google.com/document/d/1VYep6RJOxt4mVMYK3oIc8t-9-nr8nAnnpi_HBgmI3Gw/edit"
+      "https://docs.google.com/document/d/1VYep6RJOxt4mVMYK3oIc8t-9-nr8nAnnpi_HBgmI3Gw/edit",
+      "https://docs.google.com/document/d/1-G5NlJcpbibkEzclf9MMsOx6NdAanaZlw2kKhWNNSdE/edit",
+      "https://docs.google.com/document/d/1GGVlvdJFTqZH12bCA0zevDBjXDbBbZvusJHsRFIsAeQ/edit"
     ],
-    "reviewedAt": "2026-11-22T20:00:00Z",
+    "reviewedAt": "2026-12-03T23:01:47Z",
     "authority": 12,
     "kind": "policy",
     "risk": "high",
@@ -7877,7 +7879,7 @@
   {
     "id": "reality-season3-availability-nov9-2026",
     "decisionKey": "reality-season3-availability-nov9-2026",
-    "title": "Island Season 3 filled; sell Season 4 with conditional Season 3 opening",
+    "title": "Entrepreneurs Island current casting season and provisional filming window",
     "questions": [
       "Are there spots left for Island and Mansion season three?",
       "Which Island season are we selling now?",
