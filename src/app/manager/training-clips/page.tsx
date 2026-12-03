@@ -1,3 +1,4 @@
+import { ArrowUpRight, Sheet } from "lucide-react";
 import { neon } from "@neondatabase/serverless";
 import { requireRepScoringAdmin } from "@/lib/rep-scoring/access";
 
@@ -20,7 +21,7 @@ export default async function TrainingClips({ searchParams }: {
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div><h1 className="text-2xl font-semibold">Training Clips</h1>
         {report && <p className="text-sm text-muted-foreground">Call 2 · {report.report_date}</p>}</div>
-      {report && <a className="text-sm font-medium underline underline-offset-4" href={report.sheet_url}>Open companion Sheet</a>}
+      {report && <a className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700" href={report.sheet_url}><Sheet aria-hidden="true" className="size-4" />Open companion Sheet<ArrowUpRight aria-hidden="true" className="size-4" /></a>}
     </header>
     <form className="flex flex-wrap items-center gap-3">
       {report && <input type="hidden" name="report" value={report.report_date} />}

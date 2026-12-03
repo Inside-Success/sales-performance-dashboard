@@ -42,4 +42,6 @@ it("keeps a deep link beyond the first group visible without opening other video
   expect(container.querySelectorAll("video")).toHaveLength(1);
   fireEvent.click(screen.getByRole("button", { name: "Show more clips" }));
   expect(container.querySelectorAll("li[id]")).toHaveLength(35);
+  expect(document.activeElement).toBe(document.getElementById("item-28")?.querySelector("a"));
+  expect(screen.queryByRole("button", { name: "Show more clips" })).toBeNull();
 });
