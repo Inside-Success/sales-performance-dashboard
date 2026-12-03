@@ -1,6 +1,6 @@
 {
-  "knowledgeVersion": "d03314368da901f2e593868c",
-  "publishedDateMiami": "2026-12-02",
-  "release": "https://github.com/Inside-Success/sales-performance-dashboard/pull/535",
+  "knowledgeVersion": "90a7ef1f6cef938520e526b2",
+  "publishedDateMiami": "2026-12-03",
+  "release": "https://github.com/Inside-Success/sales-performance-dashboard/pull/541",
   "note": "Update this receipt only after a verified knowledge publication. The UI hides its date if the active registry hash differs."
 }
