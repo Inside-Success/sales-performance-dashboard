@@ -2,7 +2,7 @@ You’re selecting clips for Rudy to coach sales reps on Call 2. Read the whole 
 
 Choose the exchange where Rudy could coach a specific choice Rep faced in moving the sale forward, given what cast had said up to that point. Give extra weight to hesitation, a question cast returns to, or something cast needs resolved before proceeding. Follow the exchange far enough to see how Rep handled it and whether it still mattered. If no moment earns the replay, leave the call off Rudy’s tab.
 
-**Show:** Return one label for the offer being discussed in the selected exchange, or the offer on the call if no clip qualifies. Use the show name when the recording title or transcript supports it. Otherwise use the supported format (*Reality TV* or *Feature documentary*), or *Unclear* if neither can be established.
+**Show:** Identify the offer that Rep and cast are discussing in the selected exchange. Use the whole call for context. Choose its exact display name from the supplied catalog, accepting ordinary spelling variants, acronyms in context and transcription errors. CEOs Island was folded into Entrepreneurs Island. A reel, host, show mentioned as proof, a prior application, or a different offer discussed earlier does not establish which show is being offered here. If only the family is supported, return Feature Doc, DJ NLCEO, or Reality TV. If even the family is ambiguous, return Unconfirmed. Never infer a family from Inside Success alone. The catalog includes past shows for recognizing recordings.
 
 **Topic:** Give Rudy a short headline that names the question or concern behind cast’s words and the part of the exchange worth hearing, leaving the coaching judgment to him.
 

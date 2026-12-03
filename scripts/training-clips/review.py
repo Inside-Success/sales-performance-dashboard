@@ -6,6 +6,7 @@ from pathlib import Path
 import urllib.request
 
 PROMPT = Path(__file__).with_name("review-prompt.txt").read_text().strip()
+CATALOG = json.loads(Path(__file__).with_name("show-catalog.json").read_text())
 MODELS = ("gpt-6-luna", "gpt-6.1-terra")
 FIELDS = {"candidate": "boolean", "show": "string", "topic": "string",
           "training_moment": "array", "opening_cue": "string", "closing_cue": "string",
@@ -15,6 +16,8 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": list(FIEL
                               else {"type": t}) for k, t in FIELDS.items()}}
 
 
+SCHEMA["properties"]["show"]["enum"] = list(CATALOG) + [name for names in CATALOG.values() for name in names] + ["Unconfirmed"]
+
 for field in ("opening_cue", "closing_cue"):
     SCHEMA["properties"][field].update(description="Exact cue identifier such as C00042 from transcript, or NONE for No clip.", pattern=r"^(C[0-9]{5}|NONE)$")
 
@@ -23,7 +26,7 @@ def review(source, model, directory, key):
     if model not in MODELS:
         raise ValueError("Unknown pilot model")
     call = source["call"]
-    data = {"title": source["title"], "rep": call["rep"], "show": call["show"],
+    data = {"show_catalog": CATALOG, "title": source["title"], "rep": call["rep"], "show": call["show"],
             "transcript": [[f"C{i:05d}", e["start"], e["end"], e["speaker"], e["text"]]
                            for i, e in enumerate(call["entries"])]}
     payload = dict(model=model, reasoning_effort="medium", max_completion_tokens=6500,

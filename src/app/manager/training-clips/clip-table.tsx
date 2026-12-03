@@ -1,83 +1,72 @@
 "use client";
 
-import { CirclePlay, ChevronUp } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 export type TrainingPick = {
-  id: string;
-  rep: string;
-  show: string;
-  topic: string;
-  moment: string[];
-  date: string;
-  duration: string;
-  range: string;
+  id: string; rep: string; show: string; topic: string; moment: string[];
+  date: string; duration: string; range: string;
 };
 
-const headings = ["Rep", "Show", "Topic · open video", "Training moment", "Call date / clip"];
+const batchSize = 20;
 
-export default function ClipTable({ picks, rep, initialClip }: {
-  picks: TrainingPick[];
-  rep?: string;
-  initialClip?: string;
+export default function ClipTable({ picks, rep, initialClip, reportDate }: {
+  picks: TrainingPick[]; rep?: string; initialClip?: string; reportDate?: string;
 }) {
   const [selected, setSelected] = useState(initialClip);
+  const [limit, setLimit] = useState(Math.max(batchSize, 1 + picks.findIndex(p => p.id === initialClip)));
+  const player = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    // Authentication redirects can preserve the query while losing the fragment.
     if (initialClip) document.getElementById(initialClip)?.scrollIntoView?.({ block: "start" });
   }, [initialClip]);
 
-  return <table className="block w-full border-separate border-spacing-0 text-left text-sm md:table md:table-fixed">
-    <caption className="sr-only">Call 2 training clips</caption>
-    <thead className="sr-only md:not-sr-only md:table-header-group">
-      <tr>{headings.map((heading, i) =>
-        <th key={heading} scope="col" className={'sticky top-0 z-10 border-y border-primary/15 bg-secondary px-3 py-3 font-semibold text-foreground ' +
-          ["w-[12%]", "w-[12%]", "w-[25%]", "w-[35%]", "w-[16%]"][i]}>{heading}</th>
-      )}</tr>
-    </thead>
-    <tbody className="block md:table-row-group">
-      {picks.map(p => {
+  return <>
+    <ul className="divide-y rounded-lg border bg-card">
+      {picks.slice(0, limit).map(p => {
         const open = selected === p.id;
-        // Show the decision and its outcome while scanning. Opening restores the full sequence.
-        const moments = open || p.moment.length < 3 ? p.moment : [p.moment[0], p.moment[p.moment.length - 1]];
         const query = new URLSearchParams();
+        if (reportDate) query.set("report", reportDate);
         if (rep) query.set("rep", rep);
         query.set("clip", p.id);
-        return <Fragment key={p.id}>
-          <tr id={p.id} className={'grid scroll-mt-16 grid-cols-2 gap-x-3 gap-y-1 border-t px-2 py-3 align-top md:table-row md:[&>td]:border-t md:[&>td]:px-3 md:[&>td]:py-3 ' +
-            (open ? "bg-accent" : "bg-card")}>
-            <td className="font-semibold">{p.rep}</td>
-            <td className="text-right text-muted-foreground md:text-left">{p.show}</td>
-            <td className="col-span-2"><a href={'?' + query + '#' + p.id}
-              aria-expanded={open} aria-label={`${open ? "Close" : "Open"} video: ${p.topic}`} className="inline-flex min-h-11 items-start gap-2 py-2 font-medium text-primary underline decoration-current/40 underline-offset-4 focus-visible:outline-2"
-              onClick={event => {
-                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
-                event.preventDefault();
-                setSelected(open ? undefined : p.id);
-                const url = new URL(event.currentTarget.href);
+        const notes = open || p.moment.length < 3 ? p.moment : [p.moment[0], p.moment[p.moment.length - 1]];
+        return <li id={p.id} key={p.id} className={'scroll-mt-20 p-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-8 ' + (open ? "bg-secondary/50" : "")}>
+          <div>
+            <a href={'?' + query + '#' + p.id} aria-expanded={open} aria-label={(open ? "Close video: " : "Play video: ") + p.topic}
+              className="group flex gap-3 rounded-sm focus-visible:outline-2"
+              onClick={e => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                const url = new URL(e.currentTarget.href);
                 if (open) { url.searchParams.delete("clip"); url.hash = ""; }
+                flushSync(() => setSelected(open ? undefined : p.id));
                 window.history.replaceState(window.history.state, "", url);
+                // Start within the click gesture. Native controls remain available if the browser blocks playback.
+                if (!open) void player.current?.play().catch(() => {});
               }}>
-                {open ? <ChevronUp aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  : <CirclePlay aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
-                <span>{p.topic}</span>
-              </a></td>
-            <td className="col-span-2 leading-relaxed"><ul className="list-disc space-y-1 pl-4">
-              {moments.map((line, index) => <li key={index}>{line}</li>)}
-            </ul></td>
-            <td className="col-span-2 mt-1 text-xs leading-relaxed text-muted-foreground tabular-nums md:mt-0">
-              <time dateTime={p.date}>{p.date}</time>
-              <div><strong className="text-sm text-foreground">{p.duration}</strong> · {p.range}</div>
-            </td>
-          </tr>
-          {open && <tr className="block bg-accent md:table-row"><td colSpan={5} className="block px-3 pb-4 md:table-cell">
-            <div className="border-t pt-3">
-              <video key={p.id} controls playsInline preload="metadata" className="mx-auto aspect-video w-full max-w-3xl rounded bg-black"
-                aria-label={p.topic} src={'/api/training-clips/' + p.id} />
-            </div>
-          </td></tr>}
-        </Fragment>;
+              {!open && <span className="relative aspect-video w-28 shrink-0 self-start overflow-hidden rounded-md bg-slate-900 md:w-40">
+                {/* Private signed-in route; a shared image optimizer cannot fetch this asset. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img alt="" loading="lazy" width="320" height="180" src={'/api/training-clips/' + p.id + '/poster'} className="size-full object-cover" />
+                <span className="absolute inset-0 grid place-items-center"><Play aria-hidden="true" className="size-8 rounded-full bg-black/70 fill-white p-2 text-white" /></span>
+                <span className="absolute right-1 bottom-1 rounded bg-black/80 px-1 text-xs font-semibold tabular-nums text-white">{p.duration}</span>
+              </span>}
+              <span className="min-w-0">
+                <span className="block font-semibold leading-snug text-foreground group-hover:underline">{p.topic}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{p.rep} · {p.show}</span>
+                <span className="block text-xs leading-relaxed tabular-nums text-muted-foreground">{p.date} · {p.range}{open && ' · ' + p.duration}</span>
+                {open && <span className="text-xs underline">Close video</span>}
+              </span>
+            </a>
+            {open && <video ref={player} controls playsInline preload="metadata" aria-label={p.topic}
+              className="mt-3 aspect-video w-full rounded-md bg-black" src={'/api/training-clips/' + p.id} />}
+          </div>
+          <ul aria-label="Training moment" className="mt-3 list-disc space-y-1 pl-4 text-sm leading-relaxed md:mt-0">
+            {notes.map((note,i) => <li key={i}>{note}</li>)}
+          </ul>
+        </li>;
       })}
-    </tbody>
-  </table>;
+    </ul>
+    {limit < picks.length && <button className="min-h-11 rounded-md border px-4 text-sm" onClick={() => setLimit(limit + batchSize)}>Show more clips</button>}
+  </>;
 }

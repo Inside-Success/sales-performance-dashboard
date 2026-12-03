@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 from datetime import date
 from pathlib import Path
 from uuid import UUID
@@ -38,6 +39,15 @@ def store_video(db, ident, path):
                 raise ValueError("Media failed readback")
 
 
+def store_poster(db, ident, path):
+    jpeg = subprocess.check_output([
+        "ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-an", "-frames:v", "1",
+        "-vf", "scale=320:-2", "-c:v", "mjpeg", "-q:v", "5", "-f", "image2pipe", "-"
+    ])
+    db.execute("INSERT INTO training_clip_posters (media_id,jpeg) VALUES (%s,%s) ON CONFLICT DO NOTHING",
+               (ident, jpeg))
+
+
 def publish(db, manifest, media):
     day = date.fromisoformat(manifest["date"])
     picks = manifest["picks"]
@@ -45,7 +55,9 @@ def publish(db, manifest, media):
     if len(set(ids)) != len(ids):
         raise ValueError("Duplicate selected clip")
     for ident in ids:
-        store_video(db, ident, media / (ident + ".mp4"))
+        path = media / (ident + ".mp4")
+        store_video(db, ident, path)
+        store_poster(db, ident, path)
     with db.transaction():
         db.execute("INSERT INTO training_clip_reports VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
                    (day, Jsonb(picks), manifest["sheet"]))
