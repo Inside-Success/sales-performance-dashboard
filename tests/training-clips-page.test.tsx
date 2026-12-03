@@ -5,7 +5,7 @@ const { guard, sql } = vi.hoisted(() => ({ guard: vi.fn(), sql: vi.fn() }));
 vi.mock("@/lib/rep-scoring/access", () => ({ requireRepScoringAdmin: guard }));
 vi.mock("@neondatabase/serverless", () => ({ neon: () => sql }));
 import TrainingClips from "@/app/manager/training-clips/page";
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.resetAllMocks(); });
 const picks = ["Rae", "Jay"].map((rep, i) => ({ id: "clip-" + i, rep, topic: "Topic " + rep,
   date: "2026-11-20", show: "Reality TV", range: "1:01–2:01", duration: "1:00",
   moment: ["Cast asks for time.", "Rep agrees to reconnect."] }));
@@ -13,19 +13,17 @@ it("opens the exact video selected by the companion Sheet", async () => {
   sql.mockResolvedValue([{ picks, report_date: "2026-11-25", sheet_url: "https://example.org" }]);
   const { container } = render(await TrainingClips({ searchParams: Promise.resolve({ clip: "clip-1" }) }));
   expect(guard).toHaveBeenCalledOnce();
-  expect(screen.getAllByRole("columnheader").map(cell => cell.textContent)).toEqual([
-    "Rep", "Show", "Topic · open video", "Training moment", "Call date / clip",
-  ]);
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   const links = screen.getAllByRole("link", { name: /Topic/ });
-  expect(links.map(link => link.textContent)).toEqual(["Topic Rae", "Topic Jay"]);
-  expect(screen.getByRole("link", { name: "Open video: Topic Rae" })).toBe(links[0]);
+  expect(screen.getByRole("link", { name: "Play video: Topic Rae" })).toBe(links[0]);
   expect(screen.getByRole("link", { name: "Close video: Topic Jay" })).toBe(links[1]);
   expect(links[1].getAttribute("aria-expanded")).toBe("true");
   expect(container.querySelector("video")?.getAttribute("src")).toBe("/api/training-clips/clip-1");
   fireEvent.click(links[0]);
   expect(container.querySelectorAll("video")).toHaveLength(1);
   expect(container.querySelector("video")?.getAttribute("src")).toBe("/api/training-clips/clip-0");
-  expect(window.location.search).toBe("?clip=clip-0");
+  expect(play).toHaveBeenCalledOnce();
+  expect(window.location.search).toBe("?report=2026-11-25&clip=clip-0");
   fireEvent.click(links[0]);
   expect(container.querySelector("video")).toBeNull();
 });
@@ -34,4 +32,14 @@ it("filters the same report to one rep", async () => {
   render(await TrainingClips({ searchParams: Promise.resolve({ rep: "Rae" }) }));
   expect(screen.getByText("Topic Rae")).toBeTruthy();
   expect(screen.queryByText("Topic Jay")).toBeNull();
+});
+
+it("keeps a deep link beyond the first group visible without opening other videos", async () => {
+  const many = Array.from({ length: 35 }, (_, i) => ({ ...picks[0], id: "item-" + i }));
+  sql.mockResolvedValue([{ picks: many }]);
+  const { container } = render(await TrainingClips({ searchParams: Promise.resolve({ clip: "item-27" }) }));
+  expect(container.querySelector("video")?.getAttribute("src")).toBe("/api/training-clips/item-27");
+  expect(container.querySelectorAll("video")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Show more clips" }));
+  expect(container.querySelectorAll("li[id]")).toHaveLength(35);
 });

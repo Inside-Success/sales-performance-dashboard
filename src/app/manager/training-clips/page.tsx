@@ -4,13 +4,15 @@ import { requireRepScoringAdmin } from "@/lib/rep-scoring/access";
 import ClipTable, { type TrainingPick } from "./clip-table";
 
 export default async function TrainingClips({ searchParams }: {
-  searchParams: Promise<{ rep?: string; clip?: string }>;
+  searchParams: Promise<{ rep?: string; clip?: string; report?: string }>;
 }) {
   await requireRepScoringAdmin();
-  const { rep, clip } = await searchParams;
+  const { rep, clip, report: date } = await searchParams;
   const sql = neon(process.env.DATABASE_URL!);
   const [report] = await sql`SELECT report_date::text, picks, sheet_url FROM training_clip_reports
-    ORDER BY report_date DESC LIMIT 1`;
+    WHERE (${date ?? null}::text IS NULL OR report_date::text = ${date ?? null})
+    AND (${clip ?? null}::text IS NULL OR picks @> jsonb_build_array(jsonb_build_object('id', ${clip ?? null}::text)))
+    ORDER BY CASE WHEN ${clip ?? null}::text IS NOT NULL THEN report_date END ASC, report_date DESC LIMIT 1`;
   const picks: TrainingPick[] = report?.picks ?? [];
   const reps = [...new Set(picks.map(p => p.rep))].sort();
   const filtered = picks.filter(p => !rep || p.rep === rep);
@@ -21,6 +23,7 @@ export default async function TrainingClips({ searchParams }: {
       {report && <a className="text-sm font-medium underline underline-offset-4" href={report.sheet_url}>Open companion Sheet</a>}
     </header>
     <form className="flex flex-wrap items-center gap-3">
+      {report && <input type="hidden" name="report" value={report.report_date} />}
       <label htmlFor="rep" className="text-sm font-medium">Rep</label>
       <select className="min-h-11 max-w-full rounded-md border px-3" name="rep" id="rep" defaultValue={rep ?? ""}>
         <option value="">All reps</option>{reps.map(r => <option key={r}>{r}</option>)}
@@ -28,7 +31,7 @@ export default async function TrainingClips({ searchParams }: {
       <button className="min-h-11 rounded-md border px-4 text-sm font-medium">Apply</button>
       <span className="ml-auto text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "clip" : "clips"}</span>
     </form>
-    {filtered.length ? <ClipTable key={JSON.stringify([rep, clip])} picks={filtered} rep={rep} initialClip={clip} />
-      : <p>{report ? "No clips for this selection." : "No report published yet."}</p>}
+    {filtered.length ? <ClipTable key={JSON.stringify([rep, clip])} picks={filtered} reportDate={report.report_date} rep={rep} initialClip={clip} />
+      : <p>{report ? "No clips for this selection." : clip ? "This clip is unavailable." : "No report published yet."}</p>}
   </main>;
 }
