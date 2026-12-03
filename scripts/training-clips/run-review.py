@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from review import MODELS, result, review
+from review import MODELS, result, review, validate_topic
 
 
 def main():
@@ -28,6 +28,8 @@ def main():
         occurrences.add(call["uuid"])
         receipt = review(source, args.model, receipts, key)
         validated = result(receipt, call)
+        if validated["candidate"]:
+            validate_topic(validated["topic"], source)
         target = results / path.name
         tmp = target.with_suffix(".tmp")
         tmp.write_text(json.dumps({"result": validated, "usage": receipt["usage"], "response": receipt["id"]}))

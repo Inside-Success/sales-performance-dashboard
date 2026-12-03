@@ -1,6 +1,6 @@
 "use client";
 
-import { Play } from "lucide-react";
+import { ChevronDown, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -22,7 +22,7 @@ export default function ClipTable({ picks, rep, initialClip, reportDate }: {
   }, [initialClip]);
 
   return <>
-    <ul className="divide-y rounded-lg border bg-card">
+    <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
       {picks.slice(0, limit).map(p => {
         const open = selected === p.id;
         const query = new URLSearchParams();
@@ -67,6 +67,10 @@ export default function ClipTable({ picks, rep, initialClip, reportDate }: {
         </li>;
       })}
     </ul>
-    {limit < picks.length && <button className="min-h-11 rounded-md border px-4 text-sm" onClick={() => setLimit(limit + batchSize)}>Show more clips</button>}
+    {limit < picks.length && <button className="mx-auto flex min-h-11 items-center gap-3 rounded-full border bg-card px-5 text-sm font-semibold shadow-sm transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => {
+      const firstNewId = picks[limit]?.id;
+      flushSync(() => setLimit(n => n + batchSize));
+      document.getElementById(firstNewId)?.querySelector("a")?.focus();
+    }}>Show more clips<span aria-hidden="true" className="text-xs font-normal tabular-nums text-muted-foreground">+{Math.min(batchSize, picks.length - limit)}</span><ChevronDown aria-hidden="true" className="size-4" /></button>}
   </>;
 }
