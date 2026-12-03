@@ -9180,7 +9180,7 @@
     "decisionKey": "card-payment-wallet-2026-12-04",
     "title": "Apple Pay and Amex at checkout",
     "questions": [],
-    "text": "Mike confirmed the current processors do not support Apple Pay. Try another supported card. Tech confirmed Amex is accepted, although an individual transaction can still fail. Use approved payment links and Finance/Tech support for a payment failure.",
+    "text": "Rudy confirmed the current processors do not support Apple Pay. Try another supported card. Billing confirmed Amex is accepted, although an individual transaction can still fail. Use approved payment links and Finance/Tech support for a payment failure.",
     "scopes": [
       "main_istv",
       "reality",
