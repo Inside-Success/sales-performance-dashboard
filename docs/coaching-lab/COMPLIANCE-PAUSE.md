@@ -1,0 +1,5 @@
+# Standalone compliance checks are paused
+
+Effective December 3, 2026 (Miami). The official sales feedback workflow bypasses the compliance provider after coaching. New scored reports carry a paused marker in the stored compliance output, blank severity and null risk. No compliance alerts or new flag rows are generated for these calls. Existing reports and the compliance dashboard and Sheet remain available. Manual coaching, coaching safety, scoring and coaching delivery keep their existing paths.
+
+The change builder is scripts/compliance/pause.cjs. To resume, compare the official workflow with the pre-pause revision dd325967-aa36-466e-b1a2-3de7cc5a96b8. Restore the two connections and the edited portions of the three Code nodes on the then-current revision, preserving intervening changes. Confirm the grading rules against current offers, replay an approved report through both branches, and verify a new compliance receipt and delivery before removing the dashboard and Sheet notices. A resumption applies to future calls unless a separate recovery is approved.
