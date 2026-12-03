@@ -106,6 +106,10 @@ export default async function ManagerCompliancePage({
           </div>
         </header>
 
+        <aside aria-label="Compliance check status" className="rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-amber-950">
+          <strong>Automated compliance checks are paused.</strong> Historical flags remain available below. New calls are not being checked.
+        </aside>
+
         {data.error ? (
           <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm leading-6 text-destructive">
             Data unavailable. {data.error}
