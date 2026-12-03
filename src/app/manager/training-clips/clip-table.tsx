@@ -1,5 +1,6 @@
 "use client";
 
+import { CirclePlay, ChevronUp } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 
 export type TrainingPick = {
@@ -13,7 +14,7 @@ export type TrainingPick = {
   range: string;
 };
 
-const headings = ["Rep", "Show", "Topic", "Training moment", "Call date / clip"];
+const headings = ["Rep", "Show", "Topic · open video", "Training moment", "Call date / clip"];
 
 export default function ClipTable({ picks, rep, initialClip }: {
   picks: TrainingPick[];
@@ -30,7 +31,7 @@ export default function ClipTable({ picks, rep, initialClip }: {
     <caption className="sr-only">Call 2 training clips</caption>
     <thead className="sr-only md:not-sr-only md:table-header-group">
       <tr>{headings.map((heading, i) =>
-        <th key={heading} scope="col" className={'sticky top-0 z-10 border-y bg-muted px-3 py-3 font-semibold text-foreground ' +
+        <th key={heading} scope="col" className={'sticky top-0 z-10 border-y border-primary/15 bg-secondary px-3 py-3 font-semibold text-foreground ' +
           ["w-[12%]", "w-[12%]", "w-[25%]", "w-[35%]", "w-[16%]"][i]}>{heading}</th>
       )}</tr>
     </thead>
@@ -48,7 +49,7 @@ export default function ClipTable({ picks, rep, initialClip }: {
             <td className="font-semibold">{p.rep}</td>
             <td className="text-right text-muted-foreground md:text-left">{p.show}</td>
             <td className="col-span-2"><a href={'?' + query + '#' + p.id}
-              aria-expanded={open} className="inline-flex min-h-11 items-center font-medium text-primary underline decoration-current/40 underline-offset-4 focus-visible:outline-2"
+              aria-expanded={open} aria-label={`${open ? "Close" : "Open"} video: ${p.topic}`} className="inline-flex min-h-11 items-start gap-2 py-2 font-medium text-primary underline decoration-current/40 underline-offset-4 focus-visible:outline-2"
               onClick={event => {
                 if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
                 event.preventDefault();
@@ -56,7 +57,11 @@ export default function ClipTable({ picks, rep, initialClip }: {
                 const url = new URL(event.currentTarget.href);
                 if (open) { url.searchParams.delete("clip"); url.hash = ""; }
                 window.history.replaceState(window.history.state, "", url);
-              }}>{p.topic}</a></td>
+              }}>
+                {open ? <ChevronUp aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  : <CirclePlay aria-hidden="true" className="mt-0.5 size-4 shrink-0" />}
+                <span>{p.topic}</span>
+              </a></td>
             <td className="col-span-2 leading-relaxed"><ul className="list-disc space-y-1 pl-4">
               {moments.map((line, index) => <li key={index}>{line}</li>)}
             </ul></td>

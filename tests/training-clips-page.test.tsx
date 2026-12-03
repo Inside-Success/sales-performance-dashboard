@@ -14,10 +14,12 @@ it("opens the exact video selected by the companion Sheet", async () => {
   const { container } = render(await TrainingClips({ searchParams: Promise.resolve({ clip: "clip-1" }) }));
   expect(guard).toHaveBeenCalledOnce();
   expect(screen.getAllByRole("columnheader").map(cell => cell.textContent)).toEqual([
-    "Rep", "Show", "Topic", "Training moment", "Call date / clip",
+    "Rep", "Show", "Topic · open video", "Training moment", "Call date / clip",
   ]);
   const links = screen.getAllByRole("link", { name: /Topic/ });
   expect(links.map(link => link.textContent)).toEqual(["Topic Rae", "Topic Jay"]);
+  expect(screen.getByRole("link", { name: "Open video: Topic Rae" })).toBe(links[0]);
+  expect(screen.getByRole("link", { name: "Close video: Topic Jay" })).toBe(links[1]);
   expect(links[1].getAttribute("aria-expanded")).toBe("true");
   expect(container.querySelector("video")?.getAttribute("src")).toBe("/api/training-clips/clip-1");
   fireEvent.click(links[0]);
