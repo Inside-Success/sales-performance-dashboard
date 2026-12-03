@@ -2254,14 +2254,21 @@
     "decisionKey": "main-post-call1-email-text",
     "title": "Main ISTV mandatory email and text after Call 1 / before Call 2",
     "questions": [],
-    "text": "The current December 3 documentary template requires an email and a text the same day as Call 1 before finishing work. Use the maintained document for exact copy and links: https://docs.google.com/document/d/1ODrKDDK9jko48uXTQVFhOr-RxwBMmCrCjrtkDCVKUQc/edit . Subject: “Follow Up Vital Info & PDF Review Before Our Call”. The updated documentary email says casting has moved them to the next stage, with a final decision tomorrow at 9:30 a.m. and an agreement if approved. It includes the CNBC studio interview, Rudy’s episode, Hollywood Reporter studio article, celebrity episode examples and cast experiences. The text mentions submitting their information, emailing study materials and the Hollywood Reporter article. Describe actions as completed only when true. This is separate from the Green Light notification and post-sale welcome. Use show-specific materials. The meeting discussed possible future automation; the rep should still send these under the current SOP. Honor opt-outs.",
+    "text": "The current December 3 documentary template requires an email and a text the same day as Call 1 before finishing work. Use the maintained document for exact copy and links: https://docs.google.com/document/d/1ODrKDDK9jko48uXTQVFhOr-RxwBMmCrCjrtkDCVKUQc/edit . Subject: “Follow Up Vital Info & PDF Review Before Our Call”. The updated documentary email says casting has moved them to the next stage, with a final decision tomorrow at 9:30 a.m. and an agreement if approved. It includes the CNBC studio interview, Rudy’s episode, Hollywood Reporter studio article, celebrity episode examples and cast experiences. The text mentions submitting their information, emailing study materials and the Hollywood Reporter article. Describe actions as completed only when true. This is separate from the Green Light notification and post-sale welcome. Use show-specific materials. The meeting discussed possible future automation; the rep should still send these under the current SOP. Honor opt-outs. Links in the approved documentary template: Hollywood Reporter studio article https://www.hollywoodreporter.com/news/general-news/istv-is-building-the-netflix-meets-espn-for-entrepreneurs-1236607136/; CNBC interview https://drive.google.com/file/d/1k56pC2K-tIeUqIaHrNB_x7H713lxx-_q/view?usp=sharing; Rudy episode https://insidesuccess.tv/programs/legacy-makers-rudy-mawer?category_id=258208; Daymond episode https://insidesuccess.tv/programs/daymond-john-queens-to-empire-story?category_id=258208; Allen Iverson episode https://insidesuccess.tv/programs/allen-iverson-legacy-story?category_id=258208; Serena Williams episode https://insidesuccess.tv/programs/womeninpowertv_serena-williams?category_id=286010; cast experiences https://www.insidesuccesstv.com/reviews-legit-feedback.",
     "scopes": [
       "main_istv"
     ],
     "sourceIds": [
       "https://docs.google.com/document/d/1ODrKDDK9jko48uXTQVFhOr-RxwBMmCrCjrtkDCVKUQc/edit",
       "https://istvoffical.slack.com/archives/C0AUQKNR8CF/p1792089683784999",
-      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796312628319969"
+      "https://istvoffical.slack.com/archives/C09AF0NQJE7/p1796312628319969",
+      "https://www.hollywoodreporter.com/news/general-news/istv-is-building-the-netflix-meets-espn-for-entrepreneurs-1236607136/",
+      "https://drive.google.com/file/d/1k56pC2K-tIeUqIaHrNB_x7H713lxx-_q/view?usp=sharing",
+      "https://insidesuccess.tv/programs/legacy-makers-rudy-mawer?category_id=258208",
+      "https://insidesuccess.tv/programs/daymond-john-queens-to-empire-story?category_id=258208",
+      "https://insidesuccess.tv/programs/allen-iverson-legacy-story?category_id=258208",
+      "https://insidesuccess.tv/programs/womeninpowertv_serena-williams?category_id=286010",
+      "https://www.insidesuccesstv.com/reviews-legit-feedback"
     ],
     "reviewedAt": "2026-12-03T23:01:47Z",
     "authority": 12,
