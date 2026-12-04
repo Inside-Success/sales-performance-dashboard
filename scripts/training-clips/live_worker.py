@@ -4,13 +4,17 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import hashlib
+import http.client
 import importlib.util
 import json
 import os
 import re
 from pathlib import Path
+import socket
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 
 import psycopg
@@ -290,27 +294,7 @@ def sync_sheet(db):
                 p["date"] + "\n(" + p["duration"] + ") " + p["range"],
             ]
         )
-    current = bridge("sheetRead", {}).get("values", [])
-    if current != values:
-        withdrawn = {
-            row[0]
-            for row in db.execute(
-                "SELECT pick->>'id' FROM training_clip_live WHERE status='withdrawn' AND pick IS NOT NULL"
-            )
-        }
-        allowed = withdrawn | {p["id"] for p in picks}
-        for old in current[1:]:
-            match = re.search(
-                r"[?&]clip=([0-9a-f-]{36})#", old[2] if len(old) > 2 else ""
-            )
-            if not match or match[1] not in allowed:
-                raise ValueError("Unexpected row in the generated Live tab")
-        padding = [
-            [""] * len(HEADER) for _ in range(max(0, len(current) - len(values)))
-        ]
-        bridge("sheetWrite", {"values": values + padding})
-        if bridge("sheetRead", {}).get("values") != values:
-            raise ValueError("Sheet readback failed")
+    reconcile_sheet(db, values, {p["id"] for p in picks})
     if picks:
         db.execute(
             """UPDATE training_clip_live SET status='published',updated_at=now()
@@ -318,6 +302,65 @@ def sync_sheet(db):
             ([p["id"] for p in picks],),
         )
     print("Verified Sheet links:", len(picks), flush=True)
+
+
+def transient_sheet_error(exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in {408, 429, 500, 502, 503, 504}
+    if isinstance(exc, urllib.error.URLError):
+        return transient_sheet_error(exc.reason)
+    if isinstance(exc, socket.gaierror):
+        return exc.errno == socket.EAI_AGAIN
+    return isinstance(exc, (TimeoutError, ConnectionError, http.client.IncompleteRead))
+
+
+def reconcile_sheet(db, values, pick_ids):
+    # Re-read the tab on every attempt. A timed-out PUT may have succeeded.
+    delays = (5, 20, 60)
+    for attempt in range(len(delays) + 1):
+        try:
+            snapshot = bridge("sheetRead", {})
+            current = snapshot.get("values")
+            if current is None and snapshot.get("range", "").startswith("Live!A1:E"):
+                current = []  # Google omits values for an empty range.
+            if not isinstance(current, list):
+                raise ValueError("Invalid Live Sheet response")
+            if current == values:
+                return
+            withdrawn = {
+                row[0]
+                for row in db.execute(
+                    "SELECT pick->>'id' FROM training_clip_live WHERE status='withdrawn' AND pick IS NOT NULL"
+                )
+            }
+            allowed = withdrawn | pick_ids
+            for old in current[1:]:
+                match = re.search(
+                    r"[?&]clip=([0-9a-f-]{36})#", old[2] if len(old) > 2 else ""
+                )
+                if not match or match[1] not in allowed:
+                    raise ValueError("Unexpected row in the generated Live tab")
+            padding = [
+                [""] * len(HEADER) for _ in range(max(0, len(current) - len(values)))
+            ]
+            bridge("sheetWrite", {"values": values + padding})
+            if bridge("sheetRead", {}).get("values") != values:
+                raise ValueError("Sheet readback failed")
+            return
+        except (OSError, http.client.HTTPException) as exc:
+            if attempt == len(delays) or not transient_sheet_error(exc):
+                raise
+            delay = delays[attempt]
+            if isinstance(exc, urllib.error.HTTPError):
+                hint = (exc.headers or {}).get("Retry-After", "")
+                if hint and not (hint.isascii() and hint.isdecimal()):
+                    raise  # Defer date-based cooldowns to a later scheduled run.
+                if hint:
+                    if int(hint) > 120:
+                        raise
+                    delay = max(delay, int(hint))
+            print(f"Transient Sheet sync failure; retrying in {delay}s", flush=True)
+            time.sleep(delay)
 
 
 def main():
