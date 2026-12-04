@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 const { guard, sql } = vi.hoisted(() => ({ guard: vi.fn(), sql: vi.fn() }));
 vi.mock("@/lib/rep-scoring/access", () => ({ requireRepScoringAdmin: guard }));
 vi.mock("@neondatabase/serverless", () => ({ neon: () => sql }));
-import TrainingClips from "@/app/manager/training-clips/page";
+import TrainingClips from "@/app/manager/trainingtube/page";
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.resetAllMocks(); });
 const picks = ["Rae", "Jay"].map((rep, i) => ({ id: "clip-" + i, rep, topic: "Topic " + rep,
   date: "2026-11-20", show: "Reality TV", range: "1:01–2:01", duration: "1:00",
