@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ShieldAlert } from "lucide-react";
 import { auth } from "@/auth";
 import { AskSalesFaqChat } from "@/components/ask-sales-faq/ask-sales-faq-chat";
 import { getAskSalesFaqAccess } from "@/lib/ask-sales-faq/access";
 
 export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
   title: "Ask Sales FAQ | Magic Mike Bot",
@@ -19,7 +21,7 @@ export default async function AskSalesFaqPage() {
   const access = getAskSalesFaqAccess(session);
 
   return (
-    <main className="magic-page h-[calc(100dvh-72px)] min-h-0 overflow-hidden">
+    <main className="magic-page faq-chat-page overflow-hidden">
       <div className="flex h-full min-h-0 w-full flex-col">
         {access.ok ? (
           <AskSalesFaqChat />

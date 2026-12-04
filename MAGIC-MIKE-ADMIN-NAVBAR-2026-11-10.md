@@ -49,3 +49,7 @@ Acceptance completed November 11:
 - On official report `9473`, after scrolling, the sticky details panel began at 208px below the header bottom 174px. The desktop admin offset was 7rem. FAQ conversation panel/Report Review anchor clearance was code/build checked rather than independently exercised on every detail route.
 
 Limits: FAQ-only and ordinary-rep isolation were regression tested rather than verified by signing into additional accounts. The existing FAQ Usage content has page-level horizontal overflow on narrow screens; the admin navbar itself stays within the viewport. That content layout was not changed in this navigation release. All routes are linked and authorization tested; every destination's business functionality was not re-audited. No defects were found in the verified navigation scope. Report-return context and breadcrumbs remain follow-up work, not part of this completed release.
+
+## FAQ chat layout · December 4, 2026
+
+On the rep-facing FAQ route, the question field appears above the starters in a new chat. The same field docks below the independently scrolling conversation after the first question. The chat uses the remaining viewport height beneath the actual header. Admins can collapse their links from the top bar and reopen them during the same tab session. Other routes retain the standard navigation.

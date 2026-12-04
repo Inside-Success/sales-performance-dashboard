@@ -3,15 +3,44 @@
 import { AdminNavbar } from "@/components/dashboard/admin-navbar";
 import type { AdminNavigationLink } from "@/lib/admin-directory";
 import Link from "next/link";
-import { Bot } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { Bot, PanelTopClose, PanelTopOpen } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { MainNav } from "@/components/dashboard/main-nav";
 import { ProfileMenu } from "@/components/dashboard/profile-menu";
 import welcomeStyles from "@/app/welcome.module.css";
 import { ToolSwitcher } from "@/components/dashboard/tool-switcher";
 
+const faqNavPreference = "faq-admin-links-collapsed";
+let sessionFallback = false;
+function readCollapsed() {
+  try {
+    return sessionStorage.getItem(faqNavPreference) === "true";
+  } catch {
+    return sessionFallback;
+  }
+}
+function subscribePreference(onChange: () => void) {
+  window.addEventListener(faqNavPreference, onChange);
+  return () => window.removeEventListener(faqNavPreference, onChange);
+}
+const expandedByDefault = () => false;
+
 export function HeaderVisibility({ userName, userEmail, adminLinks = [] }: { userName: string; userEmail: string; adminLinks?: readonly AdminNavigationLink[] }) {
   const pathname = usePathname();
+
+  const canCollapse = pathname === "/ask-sales-faq" && adminLinks.length > 0;
+  const collapsed = useSyncExternalStore(subscribePreference, canCollapse ? readCollapsed : expandedByDefault, expandedByDefault);
+
+  function toggleAdminLinks() {
+    sessionFallback = !collapsed;
+    try {
+      sessionStorage.setItem(faqNavPreference, String(!collapsed));
+    } catch {
+      // Use the in-memory preference when browser storage is disabled.
+    }
+    window.dispatchEvent(new Event(faqNavPreference));
+  }
 
   if (pathname === "/sign-in" || pathname.startsWith("/sign-in/")) return null;
 
@@ -27,6 +56,15 @@ export function HeaderVisibility({ userName, userEmail, adminLinks = [] }: { use
         <div className="flex min-w-0 items-center justify-between gap-3">
           <BrandLink compact={showTools} />
           {showTools ? <ToolSwitcher active={isManager || isFaqAdmin || isHub ? undefined : isFaq ? "faq" : "coaching"} /> : null}
+          {canCollapse && (
+            <button type="button" aria-expanded={!collapsed} aria-controls="faq-admin-links"
+              onClick={toggleAdminLinks} title={collapsed ? "Show admin links" : "Hide admin links"}
+              aria-label={collapsed ? "Show admin links" : "Hide admin links"}
+              className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-red-600 sm:w-auto sm:px-3">
+              {collapsed ? <PanelTopOpen className="size-4" /> : <PanelTopClose className="size-4" />}
+              <span className="hidden sm:inline">{collapsed ? "Show admin links" : "Hide admin links"}</span>
+            </button>
+          )}
           <div className="lg:hidden">
             <ProfileMenu userName={userName} userEmail={userEmail} compact />
           </div>
@@ -44,7 +82,11 @@ export function HeaderVisibility({ userName, userEmail, adminLinks = [] }: { use
           </div>
         )}
       </div>
-      <AdminNavbar key={pathname} links={adminLinks} pathname={pathname} />
+      {canCollapse ? (
+        <div id="faq-admin-links" hidden={collapsed}>
+          <AdminNavbar links={adminLinks} pathname={pathname} />
+        </div>
+      ) : <AdminNavbar key={pathname} links={adminLinks} pathname={pathname} />}
     </header>
   );
 }

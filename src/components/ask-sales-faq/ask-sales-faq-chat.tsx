@@ -196,6 +196,7 @@ export function AskSalesFaqChat() {
   const [conversationActionError, setConversationActionError] = useState<string | null>(null);
   const [conversationActionSaving, setConversationActionSaving] = useState(false);
   const feedbackSubmissionIds = useRef<Record<string, {signature:string;id:string}>>({});
+  const followLatest = useRef(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messagesRef = useRef<ChatMessage[]>([]);
@@ -206,6 +207,7 @@ export function AskSalesFaqChat() {
   const conversationLoadSequenceRef = useRef(0);
 
   const topicGroups = useMemo(() => buildTopicGroups(), []);
+  const welcome = !messages.length && !isLoading && !error && !recovery;
   const isComposerEmpty = !input.trim();
 
   const activeConversation = useMemo(
@@ -214,7 +216,28 @@ export function AskSalesFaqChat() {
   );
 
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ block: "end" });
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    // Some mobile keyboards shrink only the visual viewport. Preserve pinch zoom.
+    function fitKeyboard() {
+      if (viewport && viewport.scale === 1 && viewport.height < window.innerHeight - 1) {
+        document.body.style.setProperty("--faq-visible-height", `${viewport.height}px`);
+      } else {
+        document.body.style.removeProperty("--faq-visible-height");
+      }
+    }
+    fitKeyboard();
+    viewport.addEventListener("resize", fitKeyboard);
+    return () => {
+      viewport.removeEventListener("resize", fitKeyboard);
+      document.body.style.removeProperty("--faq-visible-height");
+    };
+  }, []);
+
+  useEffect(() => {
+    const pane = scrollRef.current;
+    if (pane && followLatest.current) pane.scrollTop = pane.scrollHeight;
   }, [messages, isLoading, error, queuedQuestions.length, queuePaused]);
 
   useEffect(() => {
@@ -264,7 +287,7 @@ export function AskSalesFaqChat() {
   }
 
   function focusComposer() {
-    window.requestAnimationFrame(() => inputRef.current?.focus());
+    window.requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }
 
   function clearComposerIfCurrentQuestion(question: string) {
@@ -335,6 +358,7 @@ export function AskSalesFaqChat() {
 
   function startNewConversation() {
     if (blockConversationChangeWhileBusy()) return;
+    followLatest.current = true;
     syncActiveConversationId(null);
     setRecovery(null);
     syncMessages([]);
@@ -348,6 +372,7 @@ export function AskSalesFaqChat() {
 
   function openConversation(conversation: AskSalesFaqConversationSummary) {
     if (conversation.id !== activeConversationIdRef.current && blockConversationChangeWhileBusy()) return;
+    followLatest.current = true;
     syncActiveConversationId(conversation.id);
     setRecovery(null);
     syncMessages(
@@ -795,99 +820,109 @@ export function AskSalesFaqChat() {
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
-          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-5">
-            {!messages.length ? (
-              <WelcomeState
-                onStarter={(prompt) => void submitQuestion(undefined, prompt)}
-                onBrowse={() => setBrowseOpen(true)}
-              />
-            ) : null}
+        <div className={welcome ? "flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-6" : "flex min-h-0 flex-1 flex-col"}>
+          {welcome && (
+            <h2 className="mx-auto mb-5 mt-auto max-w-2xl pt-2 text-center text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+              Ask a sales question
+            </h2>
+          )}
+          <div ref={scrollRef} hidden={welcome}
+            onScroll={(event) => {
+              const pane = event.currentTarget;
+              followLatest.current = pane.scrollHeight - pane.clientHeight - pane.scrollTop < 48;
+            }}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-5">
+              {messages.map((message) => (
+                <MessageRow
+                  key={message.id}
+                  message={message}
+                  feedback={feedbackByMessageId[message.id]}
+                  onPositive={() => void saveFeedback(message, "up")}
+                  onNegative={() => startNegativeFeedback(message.id)}
+                  voiceContext={activeConversationId ? {kind:"faq", conversationId:activeConversationId, messageId:message.id} : undefined}
+                  onFeedbackTranscript={(text) => setFeedbackByMessageId(current => ({...current, [message.id]: {...(current[message.id] || {rating:"down" as const,status:"commenting" as const,comment:""}),comment:appendVoiceText(current[message.id]?.comment || "",text)}}))}
+                  onFeedbackComment={(comment) => updateFeedbackComment(message.id, comment)}
+                  onSubmitNegative={(comment) => void saveFeedback(message, "down", comment)}
+                />
+              ))}
 
-            {messages.map((message) => (
-              <MessageRow
-                key={message.id}
-                message={message}
-                feedback={feedbackByMessageId[message.id]}
-                onPositive={() => void saveFeedback(message, "up")}
-                onNegative={() => startNegativeFeedback(message.id)}
-                voiceContext={activeConversationId ? {kind:"faq", conversationId:activeConversationId, messageId:message.id} : undefined}
-                onFeedbackTranscript={(text) => setFeedbackByMessageId(current => ({...current, [message.id]: {...(current[message.id] || {rating:"down" as const,status:"commenting" as const,comment:""}),comment:appendVoiceText(current[message.id]?.comment || "",text)}}))}
-                onFeedbackComment={(comment) => updateFeedbackComment(message.id, comment)}
-                onSubmitNegative={(comment) => void saveFeedback(message, "down", comment)}
-              />
-            ))}
+              {isLoading ? <LoadingAnswer /> : null}
 
-            {isLoading ? <LoadingAnswer /> : null}
+              {recovery && !isLoading ? (
+                <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-700">
+                  <p>{recovery.uncertain ? "Your original request may still be finishing. Checking will not start another answer." : "The answer could not be completed. You can retry with the same question and context."}</p>
+                  <button type="button" onClick={() => void retryLastQuestion()} disabled={isLoading} className="mt-3 min-h-11 rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50">
+                    {recovery.uncertain ? "Check for answer" : "Try this question again"}
+                  </button>
+                </div>
+              ) : null}
 
-            {recovery && !isLoading ? (
-              <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-700">
-                <p>{recovery.uncertain ? "Your original request may still be finishing. Checking will not start another answer." : "The answer could not be completed. You can retry with the same question and context."}</p>
-                <button type="button" onClick={() => void retryLastQuestion()} disabled={isLoading} className="mt-3 min-h-11 rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50">
-                  {recovery.uncertain ? "Check for answer" : "Try this question again"}
-                </button>
-              </div>
-            ) : null}
+              {error && !recovery ? (
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 shadow-sm">
+                  <Info className="mt-0.5 size-4 shrink-0 text-slate-400" />
+                  {error}
+                </div>
+              ) : null}
 
-            {error && !recovery ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 shadow-sm">
-                <Info className="mt-0.5 size-4 shrink-0 text-slate-400" />
-                {error}
-              </div>
-            ) : null}
-
-            <div ref={scrollRef} />
-          </div>
-        </div>
-
-        <form
-          onSubmit={submitQuestion}
-          className="shrink-0 border-t border-slate-200/75 bg-white/88 px-4 pb-4 pt-3 backdrop-blur sm:px-6"
-        >
-          <div className="mx-auto w-full max-w-3xl">
-            {queuedQuestions.length ? (
-              <QueuedFollowups
-                questions={queuedQuestions}
-                paused={queuePaused}
-                onRemove={removeQueuedQuestion}
-                onClear={clearQueuedQuestions}
-                onResume={resumeQueuedQuestions}
-              />
-            ) : null}
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 pl-4 shadow-[0_1px_2px_rgba(17,17,26,.04),0_8px_22px_-14px_rgba(17,17,26,.18)] focus-within:border-slate-300">
-              <Textarea
-                ref={inputRef}
-                aria-label="Ask a sales question"
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    void submitQuestion();
-                  }
-                }}
-                rows={1}
-                className="max-h-[132px] min-h-10 flex-1 resize-none border-0 bg-transparent px-0 py-2 text-[15px] font-medium leading-relaxed shadow-none placeholder:text-slate-400 focus-visible:ring-0"
-                placeholder={isLoading ? "Type the next follow-up..." : "Ask anything about offers, payments, rights..."}
-              />
-              <Button
-                type="submit"
-                size="icon-lg"
-                disabled={isComposerEmpty}
-                aria-label={isLoading ? "Queue follow-up question" : "Send question"}
-                className="size-10 rounded-xl bg-[#DC2626] text-white shadow-[0_8px_18px_-10px_rgba(220,38,38,.95)] hover:bg-[#B91C1C]"
-              >
-                {isLoading && isComposerEmpty ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : isLoading ? (
-                  <MessageSquarePlus className="size-4" />
-                ) : (
-                  <Send className="size-4" />
-                )}
-              </Button>
             </div>
           </div>
-        </form>
+
+          <form
+            onSubmit={submitQuestion}
+            className={welcome ? "mx-auto w-full max-w-2xl shrink-0" : "shrink-0 border-t border-slate-200/75 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6"}
+          >
+            <div className="mx-auto w-full max-w-3xl">
+              {queuedQuestions.length ? (
+                <QueuedFollowups
+                  questions={queuedQuestions}
+                  paused={queuePaused}
+                  onRemove={removeQueuedQuestion}
+                  onClear={clearQueuedQuestions}
+                  onResume={resumeQueuedQuestions}
+                />
+              ) : null}
+              <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 pl-4 shadow-[0_1px_2px_rgba(17,17,26,.04),0_8px_22px_-14px_rgba(17,17,26,.18)] focus-within:border-slate-300">
+                <Textarea
+                  ref={inputRef}
+                  aria-label="Ask a sales question"
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      void submitQuestion();
+                    }
+                  }}
+                  rows={1}
+                  className="max-h-[132px] min-h-10 min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-2 text-base font-medium leading-relaxed shadow-none placeholder:text-slate-400 focus-visible:ring-0"
+                  placeholder={isLoading ? "Type the next follow-up..." : "Ask anything about offers, payments, rights..."}
+                />
+                <Button
+                  type="submit"
+                  size="icon-lg"
+                  disabled={isComposerEmpty}
+                  aria-label={isLoading ? "Queue follow-up question" : "Send question"}
+                  className="size-10 rounded-xl bg-[#DC2626] text-white shadow-[0_8px_18px_-10px_rgba(220,38,38,.95)] hover:bg-[#B91C1C]"
+                >
+                  {isLoading && isComposerEmpty ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : isLoading ? (
+                    <MessageSquarePlus className="size-4" />
+                  ) : (
+                    <Send className="size-4" />
+                  )}
+                </Button>
+              </div>
+            </div>
+          </form>
+          {welcome && (
+            <WelcomeSuggestions
+              onStarter={(prompt) => void submitQuestion(undefined, prompt)}
+              onBrowse={() => setBrowseOpen(true)}
+            />
+          )}
+        </div>
       </div>
 
       {browseOpen ? <BrowseTopics topicGroups={topicGroups} onClose={() => setBrowseOpen(false)} onPick={askTopic} /> : null}
@@ -1352,20 +1387,10 @@ function FaqSidebar({
   );
 }
 
-function WelcomeState({ onStarter, onBrowse }: { onStarter: (prompt: string) => void; onBrowse: () => void }) {
+function WelcomeSuggestions({ onStarter, onBrowse }: { onStarter: (prompt: string) => void; onBrowse: () => void }) {
   return (
-    <div className="relative mx-auto grid min-h-full w-full max-w-2xl place-items-center px-5 py-6 text-center">
-      <div className="relative z-10 flex flex-col items-center">
-        <span className="grid size-14 place-items-center rounded-[18px] bg-[#DC2626] text-white shadow-[0_14px_30px_-12px_rgba(220,38,38,.95)]">
-          <MessageCircleQuestion className="size-7" />
-        </span>
-        <h2 className="mt-4 text-[27px] font-extrabold tracking-normal text-slate-950 sm:text-[30px]">
-          Ask Sales FAQ
-        </h2>
-        <p className="mt-2 max-w-md text-[15px] font-medium leading-relaxed text-slate-500">
-          Fast, approved answers for live sales calls. Ask a question, or browse the help topics.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+    <div className="mx-auto mb-auto w-full max-w-2xl pb-2 text-center">
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
           {starterPrompts.map((prompt) => (
             <button
               key={prompt}
@@ -1386,7 +1411,6 @@ function WelcomeState({ onStarter, onBrowse }: { onStarter: (prompt: string) => 
           Browse all topics
           <ChevronRight className="size-4" />
         </button>
-      </div>
     </div>
   );
 }
