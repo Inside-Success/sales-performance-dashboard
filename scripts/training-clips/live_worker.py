@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -56,6 +57,8 @@ def bridge(tag, body):
 
 def eligible(tags):
     # An accepted main occurrence can appear in its own sequence of recording segments.
+    if "withdrawn" in tags:
+        return False
     return "intro" in tags or (
         "duration" in tags and not tags.intersection({"segment", "excluded"})
     )
@@ -251,7 +254,16 @@ def handle(task):
             print("Held or retry:", type(exc).__name__, flush=True)
 
 
+def apply_withdrawals(db):
+    db.execute(
+        """UPDATE training_clip_live l SET status='withdrawn',detail='Upstream appointment withdrawn',updated_at=now()
+      WHERE status<>'withdrawn' AND EXISTS(SELECT 1 FROM training_clip_tracker_evidence e
+      WHERE proof='withdrawn' AND occurrence_hash=left(encode(sha256(convert_to(l.occurrence,'UTF8')),'hex'),24))"""
+    )
+
+
 def sync_sheet(db):
+    apply_withdrawals(db)
     picks = [
         r[0]
         for r in db.execute(
@@ -280,9 +292,23 @@ def sync_sheet(db):
         )
     current = bridge("sheetRead", {}).get("values", [])
     if current != values:
-        if len(current) > len(values):
-            raise ValueError("Sheet has unexpected extra rows")
-        bridge("sheetWrite", {"values": values})
+        withdrawn = {
+            row[0]
+            for row in db.execute(
+                "SELECT pick->>'id' FROM training_clip_live WHERE status='withdrawn' AND pick IS NOT NULL"
+            )
+        }
+        allowed = withdrawn | {p["id"] for p in picks}
+        for old in current[1:]:
+            match = re.search(
+                r"[?&]clip=([0-9a-f-]{36})#", old[2] if len(old) > 2 else ""
+            )
+            if not match or match[1] not in allowed:
+                raise ValueError("Unexpected row in the generated Live tab")
+        padding = [
+            [""] * len(HEADER) for _ in range(max(0, len(current) - len(values)))
+        ]
+        bridge("sheetWrite", {"values": values + padding})
         if bridge("sheetRead", {}).get("values") != values:
             raise ValueError("Sheet readback failed")
     if picks:

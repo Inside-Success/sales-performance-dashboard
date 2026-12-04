@@ -50,17 +50,17 @@ export default async function TrainingClips({ searchParams }: {
         <p className="text-sm text-muted-foreground">{report ? "Call 2 · " + report.report_date : "Call 2"}</p></div>
       <a className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700" href={report?.sheet_url ?? liveSheet}><Sheet aria-hidden="true" className="size-4" />Open companion Sheet<ArrowUpRight aria-hidden="true" className="size-4" /></a>
     </header>
-    <form action="/manager/training-clips" className="flex flex-wrap items-center gap-3">
-      <label htmlFor="period" className="text-sm font-medium">Call date</label>
+    <form action="/manager/training-clips" className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-end gap-3 sm:flex sm:flex-wrap sm:items-center">
+      <div className="grid min-w-0 gap-1 sm:flex sm:items-center sm:gap-2"><label htmlFor="period" className="text-sm font-medium">Call date</label>
       <select className="min-h-11 rounded-md border bg-card px-3" id="period" name="period" defaultValue={period}>
         {Object.entries(periods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-      <label htmlFor="rep" className="text-sm font-medium">Rep</label>
+      </select></div>
+      <div className="grid min-w-0 gap-1 sm:flex sm:items-center sm:gap-2"><label htmlFor="rep" className="text-sm font-medium">Rep</label>
       <select className="min-h-11 max-w-full rounded-md border px-3" name="rep" id="rep" defaultValue={rep ?? ""}>
         <option value="">All reps</option>{reps.map(r => <option key={r}>{r}</option>)}
-      </select>
-      <button className="min-h-11 rounded-md border px-4 text-sm font-medium">Apply</button>
-      <span className="ml-auto text-sm text-muted-foreground">{total} {total === 1 ? "clip" : "clips"}</span>
+      </select></div>
+      <button className="min-h-11 justify-self-start rounded-md border px-4 text-sm font-medium">Apply</button>
+      <span className="ml-auto self-center text-sm text-muted-foreground">{total} {total === 1 ? "clip" : "clips"}</span>
     </form>
     {picks.length ? <ClipTable key={JSON.stringify([rep, clip, period, page])} picks={picks} period={period} page={page} reportDate={report?.report_date} rep={rep} initialClip={clip} />
       : <p>{clip ? "This clip is unavailable." : "No clips for this selection."}</p>}
