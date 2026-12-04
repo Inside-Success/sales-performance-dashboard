@@ -175,6 +175,39 @@ class LiveTrackerTest(unittest.TestCase):
                 else:
                     run()
 
+    def test_reader_502_grace_and_escalation(self):
+        from datetime import datetime, timezone
+        from urllib.error import HTTPError
+        reader = HTTPError("redacted", 502, "", {}, None)
+        reader.add_note("source reader")
+        provider = HTTPError("redacted", 502, "", {}, None)
+        cases = [
+            (None, reader, "retry_502", False),
+            ("unconfirmed", reader, "retry_502", False),
+            ("retry_502", reader, "retry", True),
+            ("retry_502", TimeoutError(), "retry", True),
+            ("retry_502", Reconcile(), "reconcile", True),
+            ("retry_502", "published", "published", False),
+            ("retry", reader, "retry", False),
+            (None, provider, "retry", True),
+        ]
+        for prior, result, expected, alert in cases:
+            with self.subTest(prior=prior, result=result), patch.dict(
+                "os.environ", CALL2_DATABASE_URL="test"
+            ), patch("psycopg.connect") as connect, patch("live.process", side_effect=[result]):
+                db = connect.return_value.__enter__.return_value
+                db.execute.return_value.fetchall.return_value = [("source", False)]
+                db.execute.return_value.fetchone.side_effect = [
+                    (datetime.now(timezone.utc),), (prior,) if prior else None,
+                ]
+                if alert:
+                    with self.assertRaises(SystemExit):
+                        run()
+                else:
+                    run()
+                writes = [call.args[1] for call in db.execute.call_args_list if "INSERT" in call.args[0]]
+                self.assertEqual(writes, [("source", expected, False, expected in ("retry", "retry_502"), False)])
+
     def test_existing_retry_does_not_hide_another_call_or_reader_auth_failure(self):
         from datetime import datetime, timezone
         from urllib.error import HTTPError
