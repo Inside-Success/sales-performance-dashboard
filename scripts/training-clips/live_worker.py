@@ -255,7 +255,9 @@ def sync_sheet(db):
     picks = [
         r[0]
         for r in db.execute(
-            "SELECT pick FROM training_clip_live WHERE status IN ('ready','published') ORDER BY started_at DESC,pick->>'id'"
+            """SELECT pick FROM (SELECT pick,started_at FROM training_clip_browse UNION ALL
+            SELECT pick,started_at FROM training_clip_live WHERE status='ready') library
+            ORDER BY started_at DESC,pick->>'id'"""
         )
     ]
 
@@ -265,7 +267,8 @@ def sync_sheet(db):
     values = [HEADER]
     for p in picks:
         topic = p["topic"].replace('"', '""')
-        link = HOME + "?clip=" + p["id"] + "#" + p["id"]
+        pinned = "report=" + p["report"] + "&" if p.get("report") else ""
+        link = HOME + "?" + pinned + "clip=" + p["id"] + "#" + p["id"]
         values.append(
             [
                 literal(p["rep"]),
