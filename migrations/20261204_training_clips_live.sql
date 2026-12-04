@@ -10,6 +10,8 @@ CREATE OR REPLACE VIEW training_clip_tracker_evidence AS
  SELECT payload->>'source' AS occurrence_hash, 'intro' AS proof FROM rep_intro.checkpoints
  WHERE name LIKE '%.published.json' AND payload->>'revision'='2'
  UNION ALL
+ SELECT split_part(name,'.',1),'withdrawn' FROM rep_intro.checkpoints WHERE name LIKE '%.withdrawn.json'
+ UNION ALL
  SELECT split_part(name,'.',1),CASE WHEN payload->>'disposition'='excluded' THEN 'excluded' ELSE 'unclear' END FROM rep_intro.checkpoints WHERE name LIKE '%.order-hold.json'
  UNION ALL
  SELECT left(encode(sha256(convert_to(segment,'UTF8')),'hex'),24),'segment'
