@@ -22,6 +22,8 @@ CREATE OR REPLACE VIEW training_clip_tracker_evidence AS
 CREATE OR REPLACE VIEW training_clip_browse AS
  SELECT pick, started_at FROM training_clip_live WHERE status='published'
  UNION ALL
- SELECT p, ((p->>'date')::date::timestamp AT TIME ZONE 'America/New_York')
- FROM (SELECT picks FROM training_clip_reports ORDER BY report_date DESC LIMIT 1) r,
+ SELECT p || jsonb_build_object('report', r.report_date), ((p->>'date')::date::timestamp AT TIME ZONE 'America/New_York')
+ FROM (SELECT picks,report_date FROM training_clip_reports ORDER BY report_date DESC LIMIT 1) r,
  LATERAL jsonb_array_elements(r.picks) p;
+
+ALTER TABLE training_clip_live ADD COLUMN IF NOT EXISTS alerted_at timestamptz;

@@ -42,6 +42,7 @@ export default async function TrainingClips({ searchParams }: {
     reps = data?.reps ?? [];
     total = data?.total ?? 0;
   }
+  if (rep && !reps.includes(rep)) reps = [...reps, rep].sort();
   const pageLink = (n: number) => "?" + new URLSearchParams({ period, page: String(n), ...(rep ? { rep } : {}) });
   return <main className="mx-auto max-w-screen-2xl space-y-5 px-4 py-6 sm:px-8">
     <header className="flex flex-wrap items-center justify-between gap-4">
