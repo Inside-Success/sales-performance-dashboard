@@ -32,8 +32,9 @@ describe('October 16 source refresh', () => {
   });
   it('distinguishes reality between-call material from post-sale onboarding', () => {
     const email = evidence('Which email should a reality applicant get between their first and second appointment?', 'reality');
-    expect(email).toContain('between-call preparation template');
-    expect(email).toContain('different stage');
+    expect(email).toContain('REALITY VERSION');
+    expect(email).toContain('placeholder');
+    expect(email).toContain('Post-sale buyer onboarding is a separate email');
   });
   it('distinguishes trainee progress reports from discontinued non-DJ sales stats', () => {
     const training = evidence('I am still onboarding. Do I need to post progress every day or did Slack stats stop?');
