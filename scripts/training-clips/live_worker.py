@@ -36,7 +36,7 @@ from normalize import entries, seconds
 from stream_clip import render
 
 HEADER = ["Rep", "Show", "Topic", "Training moment", "Call date / clip"]
-HOME = "https://magicmike.insidesuccess.ai/manager/training-clips"
+HOME = "https://magicmike.insidesuccess.ai/manager/trainingtube"
 START = datetime.fromisoformat("2026-11-30T00:00:00-05:00")
 
 

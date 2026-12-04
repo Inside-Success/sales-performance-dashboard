@@ -1,7 +1,7 @@
 import { scriptAdherenceVisible } from "./script-adherence/visibility";
 
 const ADMIN_DESTINATIONS = [
-  { name: "TrainingTube", href: "/manager/training-clips", group: "sales", navLabel: "TrainingTube", scope: "manager" },
+  { name: "TrainingTube", href: "/manager/trainingtube", group: "sales", navLabel: "TrainingTube", scope: "manager" },
   { name: "Call 2 Rep Tracker", href: "/manager/call2-duration", group: "sales", navLabel: "Call 2 Rep Tracker", scope: "manager" },
   { name: "Sales Script Adherence · Pilot", href: "/manager/script-adherence", group: "sales", navLabel: "Script Adherence", scope: "manager" },
   { name: "AI Coaching Rep Usage", href: "/manager/usage", group: "coaching", navLabel: "Rep Usage", scope: "manager" },
