@@ -46,7 +46,7 @@ export default async function TrainingClips({ searchParams }: {
   const pageLink = (n: number) => "?" + new URLSearchParams({ period, page: String(n), ...(rep ? { rep } : {}) });
   return <main className="mx-auto max-w-screen-2xl space-y-5 px-4 py-6 sm:px-8">
     <header className="flex flex-wrap items-center justify-between gap-4">
-      <div><h1 className="text-2xl font-semibold">Training Clips</h1>
+      <div><h1 className="text-2xl font-semibold">TrainingTube</h1>
         <p className="text-sm text-muted-foreground">{report ? "Call 2 · " + report.report_date : "Call 2"}</p></div>
       <a className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700" href={report?.sheet_url ?? liveSheet}><Sheet aria-hidden="true" className="size-4" />Open companion Sheet<ArrowUpRight aria-hidden="true" className="size-4" /></a>
     </header>
