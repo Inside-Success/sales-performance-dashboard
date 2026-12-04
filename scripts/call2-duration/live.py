@@ -394,6 +394,8 @@ def run():
         new_failures = []
         for source, backfill in sources:
             prior = db.execute("SELECT status FROM call2_tracker_intake WHERE source=%s", (source,)).fetchone()
+            already_alerted = bool(prior and prior[0] in ("retry", "reconcile"))
+            quiet_retry_used = bool(prior and prior[0] == "retry_502")
             diagnostic = ""
             try:
                 status = process(db, source, start.timestamp(), backfill=backfill)
@@ -418,20 +420,22 @@ def run():
                     stage = next((note for note in getattr(error, "__notes__", [])
                                   if note in ("playback page", "playback metadata", "media download", "source reader")), "provider")
                     diagnostic = f"{stage} HTTP {error.code}"
+                    if stage == "source reader" and error.code == 502 and not (already_alerted or quiet_retry_used):
+                        status = "retry_502"
                     if error.code in (401, 403) and stage in ("source reader", "provider"):
                         raise RuntimeError(f"Tracker access failed (HTTP {error.code})") from None
                 elif isinstance(error, RecordingError):
                     diagnostic = str(error)
-            if status in ("retry", "reconcile"):
-                if not prior or prior[0] not in ("retry", "reconcile"):
+            if status in ("retry", "retry_502", "reconcile"):
+                if status != "retry_502" and not already_alerted:
                     new_failures.append(source)
                 print("Unresolved source", source, status, diagnostic, flush=True)
 
             db.execute("""INSERT INTO call2_tracker_intake(source,status,sequence_checked,retry_at) VALUES(%s,%s,true,
                 CASE WHEN %s THEN now()+interval '1 day' WHEN %s THEN now()+interval '2 hours' WHEN %s THEN now() END)
-                ON CONFLICT(source) DO UPDATE SET attempts=CASE WHEN call2_tracker_intake.status NOT IN ('retry','reconcile') AND excluded.status='retry' THEN 1 ELSE call2_tracker_intake.attempts+1 END,status=excluded.status,sequence_checked=true,
-                retry_at=CASE WHEN excluded.status IN ('tail_review','recording_missing') OR call2_tracker_intake.status NOT IN ('retry','reconcile') OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
-                (source, status, status == "recording_missing", status == "retry", status == "tail_review"))
+                ON CONFLICT(source) DO UPDATE SET attempts=CASE WHEN call2_tracker_intake.status NOT IN ('retry','retry_502','reconcile') AND excluded.status IN ('retry','retry_502') THEN 1 ELSE call2_tracker_intake.attempts+1 END,status=excluded.status,sequence_checked=true,
+                retry_at=CASE WHEN excluded.status IN ('tail_review','recording_missing') OR call2_tracker_intake.status NOT IN ('retry','retry_502','reconcile') OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
+                (source, status, status == "recording_missing", status in ("retry", "retry_502"), status == "tail_review"))
             counts[status] += 1
         print("Tracker sweep", dict(counts), flush=True)
         if new_failures:

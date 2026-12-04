@@ -221,3 +221,17 @@ still log the source ID and safe diagnostic. A resolved source can alert again.
 Database failures and reader/provider credential failures still fail the job.
 For exhausted incidents, inspect call2_tracker_intake where status is retry or
 reconcile and retry_at is null. Requeue only after investigating the source.
+
+### Source-reader 502 grace retry (December 4)
+
+The first source-reader HTTP 502 for a call starts a quiet incident. Its intake
+row is saved as `retry_502` and is due again in two hours, for both new calls
+and backfills. If the next attempt succeeds, ordinary eligibility and publication
+rules apply. If it raises another retryable error or needs receipt reconciliation,
+the run fails for notification and lists the source. Further retries of that
+incident stay quiet. Several calls escalating in one sweep share one Actions
+notification. The existing retry limit and exhausted-incident lookup still apply.
+
+This grace period is specific to a 502 returned by the source reader. Database
+and credential failures still fail the job immediately, including during a
+quiet retry. Other newly unresolved errors keep their existing alert behavior.
