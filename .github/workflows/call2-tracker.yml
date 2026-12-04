@@ -1,4 +1,4 @@
-name: Call 2 tracker
+name: Quitter Clock
 on:
   schedule:
     - cron: '17,47 * * * *'
