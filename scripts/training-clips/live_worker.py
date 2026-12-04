@@ -181,8 +181,8 @@ def handle(task):
             source_digest = hashlib.sha256(
                 json.dumps(source["call"]["entries"], sort_keys=True).encode()
             ).hexdigest()
-            receipt, status = db.execute(
-                "SELECT receipt,status FROM training_clip_live WHERE occurrence=%s",
+            (receipt,) = db.execute(
+                "SELECT receipt FROM training_clip_live WHERE occurrence=%s",
                 (uid,),
             ).fetchone()
             if not receipt:
@@ -224,14 +224,20 @@ def handle(task):
                 ):
                     (p / folder).mkdir()
                     (p / folder / "call.json").write_text(json.dumps(data))
-                report, ledger = prepare(p / "inputs", p / "results", "", "")
+                report, _ = prepare(p / "inputs", p / "results", "", "")
                 decision = "privacy_hold"
                 if report["picks"]:
                     (pick,) = report["picks"]
                     f = render(source, result, p)
-                    publisher.store_video(db, pick["id"], f)
-                    publisher.store_poster(db, pick["id"], f)
-                    decision = "published"
+                    with db.transaction():
+                        publisher.store_video(db, pick["id"], f)
+                        publisher.store_poster(db, pick["id"], f)
+                        db.execute(
+                            """UPDATE training_clip_live SET status='ready',pick=%s,detail=NULL,
+                          retry_at=NULL,alerted_at=NULL,updated_at=now() WHERE occurrence=%s""",
+                            (Jsonb(pick), uid),
+                        )
+                    return
             db.execute(
                 "UPDATE training_clip_live SET status=%s,pick=%s,detail=NULL,retry_at=NULL,updated_at=now() WHERE occurrence=%s",
                 (decision, Jsonb(pick) if pick else None, uid),
@@ -249,7 +255,7 @@ def sync_sheet(db):
     picks = [
         r[0]
         for r in db.execute(
-            "SELECT pick FROM training_clip_live WHERE status='published' ORDER BY started_at DESC,occurrence"
+            "SELECT pick FROM training_clip_live WHERE status IN ('ready','published') ORDER BY started_at DESC,pick->>'id'"
         )
     ]
 
@@ -276,6 +282,12 @@ def sync_sheet(db):
         bridge("sheetWrite", {"values": values})
         if bridge("sheetRead", {}).get("values") != values:
             raise ValueError("Sheet readback failed")
+    if picks:
+        db.execute(
+            """UPDATE training_clip_live SET status='published',updated_at=now()
+          WHERE status='ready' AND pick->>'id'=ANY(%s)""",
+            ([p["id"] for p in picks],),
+        )
     print("Verified Sheet links:", len(picks), flush=True)
 
 
@@ -303,8 +315,9 @@ def main():
             flush=True,
         )
         if db.execute(
-            "SELECT EXISTS(SELECT 1 FROM training_clip_live WHERE status IN ('claimed','payment_hold') OR (status='retry' AND attempts>=2))"
-        ).fetchone()[0]:
+            """UPDATE training_clip_live SET alerted_at=now() WHERE alerted_at IS NULL AND
+          (status IN ('claimed','payment_hold') OR (status='retry' AND attempts>=2)) RETURNING occurrence"""
+        ).fetchall():
             raise RuntimeError("Review outstanding operational holds")
 
 

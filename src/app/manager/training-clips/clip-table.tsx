@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 export type TrainingPick = {
-  id: string; rep: string; show: string; topic: string; moment: string[];
+  id: string; report?: string; rep: string; show: string; topic: string; moment: string[];
   date: string; duration: string; range: string;
 };
 
@@ -26,7 +26,8 @@ export default function ClipTable({ picks, rep, initialClip, reportDate, period,
       {picks.slice(0, limit).map(p => {
         const open = selected === p.id;
         const query = new URLSearchParams();
-        if (reportDate) query.set("report", reportDate);
+        const pinnedReport = reportDate ?? p.report;
+        if (pinnedReport) query.set("report", pinnedReport);
         if (!reportDate && period) query.set("period", period);
         if (!reportDate && page && page > 1) query.set("page", String(page));
         if (rep) query.set("rep", rep);
