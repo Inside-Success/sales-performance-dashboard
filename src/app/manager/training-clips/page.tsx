@@ -8,7 +8,8 @@ export default async function TrainingClips({ searchParams }: {
   searchParams: Promise<{ rep?: string; clip?: string; report?: string; period?: string; page?: string }>;
 }) {
   await requireRepScoringAdmin();
-  const { rep, clip, report: date, period: rawPeriod, page: rawPage } = await searchParams;
+  const { rep: rawRep, clip, report: date, period: rawPeriod, page: rawPage } = await searchParams;
+  const rep = typeof rawRep === "string" && rawRep.trim() || undefined;
   const periods = { today: "Today", yesterday: "Yesterday", week: "Last 7 days", all: "All" };
   const period = rawPeriod && Object.hasOwn(periods, rawPeriod) ? rawPeriod as keyof typeof periods : "week";
   const page = Math.min(100000, Math.max(1, Number.parseInt(rawPage ?? "1", 10) || 1));
@@ -48,7 +49,7 @@ export default async function TrainingClips({ searchParams }: {
         <p className="text-sm text-muted-foreground">{report ? "Call 2 · " + report.report_date : "Call 2"}</p></div>
       <a className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700" href={report?.sheet_url ?? liveSheet}><Sheet aria-hidden="true" className="size-4" />Open companion Sheet<ArrowUpRight aria-hidden="true" className="size-4" /></a>
     </header>
-    <form className="flex flex-wrap items-center gap-3">
+    <form action="/manager/training-clips" className="flex flex-wrap items-center gap-3">
       <label htmlFor="period" className="text-sm font-medium">Call date</label>
       <select className="min-h-11 rounded-md border bg-card px-3" id="period" name="period" defaultValue={period}>
         {Object.entries(periods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
