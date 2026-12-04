@@ -5,7 +5,7 @@ import { calls, clock, PAGE_SIZE, timeWithCast } from "./data";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Call 2 Rep Tracker | Magic Mike",
+  title: "Quitter Clock | Magic Mike",
   robots: { index: false, follow: false },
 };
 
@@ -60,7 +60,7 @@ export default async function CallTiming({
       <div className="mx-auto max-w-4xl space-y-5 px-4 py-8 sm:px-8">
         <header>
           <h1 className="text-3xl font-extrabold text-slate-950">
-            Call 2 Rep Tracker
+            Quitter Clock
           </h1>
           <p className="mt-2 text-slate-600">
             How long each rep stayed on the call after the first clear objection from the guest side.

@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/auth";
 import { isRepScoringAdmin } from "@/lib/rep-scoring/admin-allowlist";
-import type { Cue } from "@/app/manager/call2-duration/data";
+import type { Cue } from "@/app/manager/quitter-clock/data";
 
 const reply = (body: object, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });

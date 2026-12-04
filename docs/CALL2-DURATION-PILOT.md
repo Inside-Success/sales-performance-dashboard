@@ -1,6 +1,6 @@
-# Call 2 Rep Tracker
+# Quitter Clock
 
-The admin directory links to `/manager/call2-duration`. The manager allowlist protects the layout and the data reader. Reps and FAQ-only admins receive no tracker navigation or results. The page reads saved results. Filtering and viewing source links make no model requests.
+The admin directory links to `/manager/quitter-clock`. Bookmarks to `/manager/call2-duration` redirect permanently and retain their filters. The manager allowlist protects the layout and the data reader. Reps and FAQ-only admins receive no tracker navigation or results. The page reads saved results. Filtering and viewing source links make no model requests.
 
 ## Live tracking
 
@@ -8,7 +8,7 @@ The production workflow `.github/workflows/call2-tracker.yml` runs twice hourly 
 
 The job uses its own OpenAI project key, a limited database login, and three header-authenticated n8n source readers (Airtable history and the two Zoom accounts). Existing coaching workflows run independently. Its repository secrets are CALL2_DATABASE_URL, CALL2_READERS and CALL2_DURATION_OPENAI_API_KEY. The job emits aggregate counts and exception classes. Keep provider receipts and source data private. Install `psycopg[binary]==3.2.13` for the live worker. Apply `migrations/20261125_call2_tracker.sql` before enabling it. The launch timestamp persists through redeployments.
 
-Intake matches an exact source record and transcript link, checks an identified cast speaker and overlapping rep and cast sessions, and rejects evidence of a previous second call. Incomplete or ambiguous sources cannot create dashboard marks. Source failures retry up to eight times after the first attempt. Uncertain provider submissions require receipt reconciliation. Saved receipts allow publication to resume without a second paid request. Pilot rows and manual corrections are insert-protected by occurrence. Operations can inspect `call2_tracker_intake` for status and retry time and `call2_tracker_requests` for provider receipts. Historical sources are accepted only through an explicitly populated backfill queue and require an exact prior attended Call 1 with the same rep and cast. Disable the Call 2 tracker Actions workflow to pause future processing while keeping all published results visible.
+Intake matches an exact source record and transcript link, checks an identified cast speaker and overlapping rep and cast sessions, and rejects evidence of a previous second call. Incomplete or ambiguous sources cannot create dashboard marks. Source failures retry up to eight times after the first attempt. Uncertain provider submissions require receipt reconciliation. Saved receipts allow publication to resume without a second paid request. Pilot rows and manual corrections are insert-protected by occurrence. Operations can inspect `call2_tracker_intake` for status and retry time and `call2_tracker_requests` for provider receipts. Historical sources are accepted only through an explicitly populated backfill queue and require an exact prior attended Call 1 with the same rep and cast. Disable the Quitter Clock Actions workflow to pause future processing while keeping all published results visible.
 
 ## Reading a call
 

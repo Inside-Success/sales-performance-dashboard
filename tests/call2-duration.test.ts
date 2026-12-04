@@ -9,8 +9,8 @@ vi.mock("@/lib/rep-scoring/access", () => ({
   requireRepScoringAdmin: mocks.auth,
 }));
 vi.mock("@neondatabase/serverless", () => ({ neon: () => mocks.query }));
-import Page from "@/app/manager/call2-duration/page";
-import { calls } from "@/app/manager/call2-duration/data";
+import Page from "@/app/manager/quitter-clock/page";
+import { calls } from "@/app/manager/quitter-clock/data";
 
 const db = new PGlite();
 const cue = { id: 2, at: 180, playback: 170, text: "I want to think it over." };
