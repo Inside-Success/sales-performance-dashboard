@@ -7,8 +7,9 @@ const evidence = (question: string, scope: Plan['scopes'][number] = 'main_istv')
 describe('November 10 source changes', () => {
  it('retrieves the current ordinary Call 1 pricing boundary', () => {
   const text=evidence('Should I price check a financially unqualified reality applicant on the first call?', 'reality');
-  expect(text).toContain('do not mention cost or money on ordinary Call 1');
-  expect(text).toContain('true one-call close');
+  expect(text).toContain('reserve the premium license presentation and exact package pricing for Call 2');
+  expect(text).toContain('specific game-show pivot');
+  expect(text).toContain('premium one-call close remains exceptional');
  });
  it('distinguishes weekend booked-call confirmation from random Sunday dialing', () => {
   const text=evidence('Can I call Monday bookings on Sunday to confirm them?');

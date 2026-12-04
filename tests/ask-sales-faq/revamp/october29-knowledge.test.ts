@@ -8,7 +8,7 @@ describe('October 29 source refresh', () => {
  it('retrieves changed Call 1 order without preserving the old imperative', () => {
   const text=evidence('Which reality video do I play first?', 'reality');
   expect(text).toContain('one combined Call 1 video');
-  expect(text).toContain('before the main audition questions');
+  expect(text).toContain('after the fit questions if continuing with that offer');
   expect(text).not.toContain('Play the show-specific video at the end of the call');
  });
  it('keeps a real outbound Call distinct from the two Contact fields and protects opt-outs', () => {
