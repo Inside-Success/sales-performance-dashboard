@@ -29,7 +29,7 @@ it("opens the exact video selected by the companion Sheet", async () => {
 });
 it("filters the same report to one rep", async () => {
   sql.mockResolvedValue([{ picks, report_date: "2026-11-25", sheet_url: "https://example.org" }]);
-  render(await TrainingClips({ searchParams: Promise.resolve({ rep: "Rae" }) }));
+  render(await TrainingClips({ searchParams: Promise.resolve({ rep: "Rae", report: "2026-11-25" }) }));
   expect(screen.getByText("Topic Rae")).toBeTruthy();
   expect(screen.queryByText("Topic Jay")).toBeNull();
 });
@@ -44,4 +44,11 @@ it("keeps a deep link beyond the first group visible without opening other video
   expect(container.querySelectorAll("li[id]")).toHaveLength(35);
   expect(document.activeElement).toBe(document.getElementById("item-28")?.querySelector("a"));
   expect(screen.queryByRole("button", { name: "Show more clips" })).toBeNull();
+});
+
+it("defaults to the last seven call dates and preserves the rep on the next page", async () => {
+  sql.mockResolvedValue([{ picks, total: 31, reps: ["Rae"] }]);
+  render(await TrainingClips({ searchParams: Promise.resolve({ rep: "Rae" }) }));
+  expect((screen.getByLabelText("Call date") as HTMLSelectElement).value).toBe("week");
+  expect(screen.getByRole("link", { name: /More clips/ }).getAttribute("href")).toBe("?period=week&page=2&rep=Rae");
 });

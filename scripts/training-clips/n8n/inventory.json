@@ -1,0 +1,86 @@
+{
+  "name": "Training Clips live \u00b7 inventory",
+  "nodes": [
+    {
+      "id": "f9bb2b3d-df0b-4a53-8a58-ab8858ab4792",
+      "name": "Pilot request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "training-clips-inventory",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Training Clips live internal"
+        }
+      }
+    },
+    {
+      "id": "a9a3bcd3-8912-51fd-9ea3-a0b0443d5dbb",
+      "name": "inventory",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        -320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.airtable.com/v0/appNIvRt5uouRrcZ6/tblD1VHKC49agh9QZ",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "airtableTokenApi",
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filterByFormula",
+              "value": "AND({Call #}='Call 2+',{Meeting Start Date}>='2026-11-30T05:00:00Z')"
+            },
+            {
+              "name": "pageSize",
+              "value": "100"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $json.body.offset || '' }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "airtableTokenApi": {
+          "name": "Inside Success inventory reader"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pilot request": {
+      "main": [
+        [
+          {
+            "node": "inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionOrder": "v1"
+  }
+}

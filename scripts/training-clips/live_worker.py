@@ -1,0 +1,312 @@
+"""Hourly Training Clips intake, bounded playback and verified Sheet delivery."""
+
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import urllib.request
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+DIR = Path(__file__).resolve().parent
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+model = load("training_model", DIR / "review.py")
+prepare = load("clip_report", DIR / "prepare-report.py").prepare
+publisher = load("clip_publish", DIR / "publish.py")
+sys.path.insert(0, str(DIR.parent / "call2-duration"))
+from review import timestamp
+from live import recording_for
+from normalize import entries, seconds
+from stream_clip import render
+
+HEADER = ["Rep", "Show", "Topic", "Training moment", "Call date / clip"]
+HOME = "https://magicmike.insidesuccess.ai/manager/training-clips"
+START = datetime.fromisoformat("2026-11-30T00:00:00-05:00")
+
+
+def connect():
+    return psycopg.connect(os.environ["TRAINING_CLIPS_DATABASE_URL"], autocommit=True)
+
+
+def bridge(tag, body):
+    cfg = json.loads(os.environ["TRAINING_CLIPS_BRIDGE"])
+    req = urllib.request.Request(
+        cfg[tag],
+        json.dumps(body).encode(),
+        {"X-Training-Access": cfg["key"], "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=100) as response:
+        return json.load(response)
+
+
+def eligible(tags):
+    # An accepted main occurrence can appear in its own sequence of recording segments.
+    return "intro" in tags or (
+        "duration" in tags and not tags.intersection({"segment", "excluded"})
+    )
+
+
+def discover(db):
+    proofs = defaultdict(set)
+    for key, kind in db.execute("SELECT * FROM training_clip_tracker_evidence"):
+        proofs[key].add(kind)
+    rows, conflicts, offsets, inventory = {}, set(), set(), set()
+    offset = ""
+    while True:
+        page = bridge("inventory", {"offset": offset})
+        for record in page["records"]:
+            row = record["fields"]
+            uid = row.get("Zoom Meeting UUID")
+            if not uid or datetime.fromisoformat(row["Meeting Start Date"]) < START:
+                continue
+            inventory.add(uid)
+            tags = proofs[hashlib.sha256(uid.encode()).hexdigest()[:24]]
+            if not eligible(tags):
+                continue
+            if (
+                not row.get("Recording File ID")
+                or row.get("Processing Status") != "Processed"
+            ):
+                continue
+            if (
+                uid in rows
+                and rows[uid]["Recording File ID"] != row["Recording File ID"]
+            ):
+                conflicts.add(uid)
+            rows[uid] = dict(row, source_id=record["id"])
+        offset = page.get("offset")
+        if not offset:
+            break
+        if offset in offsets:
+            raise ValueError("Repeated inventory page")
+        offsets.add(offset)
+    with db.transaction(), db.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO training_clip_live(occurrence,source_id,file_id,started_at)
+          VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+            [
+                (uid, r["source_id"], r["Recording File ID"], r["Meeting Start Date"])
+                for uid, r in rows.items()
+            ],
+        )
+        cur.executemany(
+            """UPDATE training_clip_live SET status='source_hold',detail='Conflicting recording'
+          WHERE occurrence=%s AND (file_id<>%s OR %s) AND status<>'published'""",
+            [
+                (uid, r["Recording File ID"], uid in conflicts)
+                for uid, r in rows.items()
+            ],
+        )
+    print(
+        "Classified occurrences:",
+        len(inventory),
+        "with tracker proof:",
+        len(rows),
+        "conflicting files:",
+        len(conflicts),
+        flush=True,
+    )
+    return rows
+
+
+def source_for(row):
+    zoom = recording_for(row)
+    uid, fid = row["Zoom Meeting UUID"], row["Recording File ID"]
+    if zoom["uuid"] != uid:
+        raise ValueError("Zoom identity mismatch")
+    transcript = next(
+        f for f in zoom["files"] if f["id"] == fid and f["type"] == "TRANSCRIPT"
+    )
+    bounds = (transcript["start"], transcript["end"])
+    videos = [
+        f
+        for f in zoom["files"]
+        if f["type"] == "MP4" and (f["start"], f["end"]) == bounds
+    ]
+    video = next(
+        iter(
+            sorted(
+                videos,
+                key=lambda f: (
+                    f.get("kind") != "shared_screen_with_speaker_view",
+                    f["id"],
+                ),
+            )
+        )
+    )
+    es = entries(zoom["transcript"])
+    duration = seconds(bounds[1]) - seconds(bounds[0])
+    if not es or any(
+        not 0 <= timestamp(e["start"]) <= timestamp(e["end"]) <= duration + 1
+        for e in es
+    ):
+        raise ValueError("Invalid transcript timestamps")
+    return dict(
+        video=video,
+        title=row.get("Meeting Title", ""),
+        call=dict(
+            uuid=uid,
+            date=row["Meeting Start Date"],
+            entries=es,
+            rep=row["Rep Name"],
+            cast=row.get("Client Name", ""),
+            show=row.get("Show Name", ""),
+            recording=video["url"],
+            recordingStart=seconds(bounds[0]),
+        ),
+    )
+
+
+def handle(task):
+    uid, row = task
+    with connect() as db, tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        try:
+            source = source_for(row)
+            source_digest = hashlib.sha256(
+                json.dumps(source["call"]["entries"], sort_keys=True).encode()
+            ).hexdigest()
+            receipt, status = db.execute(
+                "SELECT receipt,status FROM training_clip_live WHERE occurrence=%s",
+                (uid,),
+            ).fetchone()
+            if not receipt:
+                if not db.execute(
+                    """UPDATE training_clip_live SET status='claimed',updated_at=now()
+                   WHERE occurrence=%s AND status IN ('queued','retry') AND receipt IS NULL RETURNING occurrence""",
+                    (uid,),
+                ).fetchone():
+                    return
+                receipt = model.review(
+                    source, "gpt-6-luna", p, os.environ["TRAINING_CLIPS_OPENAI_API_KEY"]
+                )
+                receipt["training_source_digest"] = source_digest
+                db.execute(
+                    "UPDATE training_clip_live SET receipt=%s,status='reviewed' WHERE occurrence=%s",
+                    (Jsonb(receipt), uid),
+                )
+            if receipt.get("training_source_digest", source_digest) != source_digest:
+                db.execute(
+                    "UPDATE training_clip_live SET status='source_hold',detail='Transcript changed' WHERE occurrence=%s",
+                    (uid,),
+                )
+                return
+            result = model.result(receipt, source["call"])
+            decision = "no_clip"
+            pick = None
+            if result["candidate"]:
+                try:
+                    model.validate_topic(result["topic"], source)
+                except ValueError:
+                    db.execute(
+                        "UPDATE training_clip_live SET status='headline_hold' WHERE occurrence=%s",
+                        (uid,),
+                    )
+                    return
+                for folder, data in (
+                    ("inputs", source),
+                    ("results", {"result": result}),
+                ):
+                    (p / folder).mkdir()
+                    (p / folder / "call.json").write_text(json.dumps(data))
+                report, ledger = prepare(p / "inputs", p / "results", "", "")
+                decision = "privacy_hold"
+                if report["picks"]:
+                    (pick,) = report["picks"]
+                    f = render(source, result, p)
+                    publisher.store_video(db, pick["id"], f)
+                    publisher.store_poster(db, pick["id"], f)
+                    decision = "published"
+            db.execute(
+                "UPDATE training_clip_live SET status=%s,pick=%s,detail=NULL,retry_at=NULL,updated_at=now() WHERE occurrence=%s",
+                (decision, Jsonb(pick) if pick else None, uid),
+            )
+        except Exception as exc:
+            db.execute(
+                """UPDATE training_clip_live SET status=CASE WHEN status='claimed' THEN 'payment_hold' ELSE 'retry' END,
+              attempts=attempts+1, retry_at=now()+interval '1 hour',detail=%s,updated_at=now() WHERE occurrence=%s""",
+                (type(exc).__name__ + ": " + str(getattr(exc, "code", "")), uid),
+            )
+            print("Held or retry:", type(exc).__name__, flush=True)
+
+
+def sync_sheet(db):
+    picks = [
+        r[0]
+        for r in db.execute(
+            "SELECT pick FROM training_clip_live WHERE status='published' ORDER BY started_at DESC,occurrence"
+        )
+    ]
+
+    def literal(s):
+        return "'" + s if s and s[0] in "=+-@'" else s
+
+    values = [HEADER]
+    for p in picks:
+        topic = p["topic"].replace('"', '""')
+        link = HOME + "?clip=" + p["id"] + "#" + p["id"]
+        values.append(
+            [
+                literal(p["rep"]),
+                literal(p["show"]),
+                f'=HYPERLINK("{link}","{topic}")',
+                literal("\n".join("• " + s for s in p["moment"])),
+                p["date"] + "\n(" + p["duration"] + ") " + p["range"],
+            ]
+        )
+    current = bridge("sheetRead", {}).get("values", [])
+    if current != values:
+        if len(current) > len(values):
+            raise ValueError("Sheet has unexpected extra rows")
+        bridge("sheetWrite", {"values": values})
+        if bridge("sheetRead", {}).get("values") != values:
+            raise ValueError("Sheet readback failed")
+    print("Verified Sheet links:", len(picks), flush=True)
+
+
+def main():
+    os.umask(0o077)
+    with connect() as db:
+        if not db.execute("SELECT pg_try_advisory_lock(7449302241)").fetchone()[0]:
+            print("Worker already active")
+            return
+        rows = discover(db)
+        due = db.execute(
+            """SELECT occurrence FROM training_clip_live WHERE
+          status IN ('queued','retry','reviewed') AND (retry_at IS NULL OR retry_at<=now()) ORDER BY started_at"""
+        ).fetchall()
+        tasks = [(u, rows[u]) for u, in due if u in rows]
+        print("Verified inventory:", len(rows), "due:", len(tasks), flush=True)
+        with ThreadPoolExecutor(6) as pool:
+            list(pool.map(handle, tasks))
+        sync_sheet(db)
+        print(
+            "Review states:",
+            db.execute(
+                "SELECT status,count(*) FROM training_clip_live GROUP BY status"
+            ).fetchall(),
+            flush=True,
+        )
+        if db.execute(
+            "SELECT EXISTS(SELECT 1 FROM training_clip_live WHERE status IN ('claimed','payment_hold') OR (status='retry' AND attempts>=2))"
+        ).fetchone()[0]:
+            raise RuntimeError("Review outstanding operational holds")
+
+
+if __name__ == "__main__":
+    main()
