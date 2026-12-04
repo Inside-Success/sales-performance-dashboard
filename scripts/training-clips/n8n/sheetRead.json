@@ -1,0 +1,69 @@
+{
+  "name": "Training Clips live \u00b7 sheetRead",
+  "nodes": [
+    {
+      "id": "f9bb2b3d-df0b-4a53-8a58-ab8858ab4792",
+      "name": "Pilot request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "training-clips-sheetRead",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Training Clips live internal"
+        }
+      }
+    },
+    {
+      "id": "3dc9844d-a3db-568e-9678-96cf88e87d36",
+      "name": "sheetRead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        -485
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1HzwfdMigbI1fRqPyq-Su6RqxXsOgdrPG-GAFI0BmrCQ/values/Live!A1:E?valueRenderOption=FORMULA",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Inside Success Sheets writer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pilot request": {
+      "main": [
+        [
+          {
+            "node": "sheetRead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionOrder": "v1"
+  }
+}

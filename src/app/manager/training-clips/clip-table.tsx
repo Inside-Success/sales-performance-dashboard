@@ -11,8 +11,8 @@ export type TrainingPick = {
 
 const batchSize = 20;
 
-export default function ClipTable({ picks, rep, initialClip, reportDate }: {
-  picks: TrainingPick[]; rep?: string; initialClip?: string; reportDate?: string;
+export default function ClipTable({ picks, rep, initialClip, reportDate, period, page }: {
+  picks: TrainingPick[]; rep?: string; initialClip?: string; reportDate?: string; period?: string; page?: number;
 }) {
   const [selected, setSelected] = useState(initialClip);
   const [limit, setLimit] = useState(Math.max(batchSize, 1 + picks.findIndex(p => p.id === initialClip)));
@@ -27,6 +27,8 @@ export default function ClipTable({ picks, rep, initialClip, reportDate }: {
         const open = selected === p.id;
         const query = new URLSearchParams();
         if (reportDate) query.set("report", reportDate);
+        if (!reportDate && period) query.set("period", period);
+        if (!reportDate && page && page > 1) query.set("page", String(page));
         if (rep) query.set("rep", rep);
         query.set("clip", p.id);
         const notes = open || p.moment.length < 3 ? p.moment : [p.moment[0], p.moment[p.moment.length - 1]];
@@ -39,6 +41,7 @@ export default function ClipTable({ picks, rep, initialClip, reportDate }: {
                 e.preventDefault();
                 const url = new URL(e.currentTarget.href);
                 if (open) { url.searchParams.delete("clip"); url.hash = ""; }
+                if (open && !reportDate && initialClip === p.id && picks.length === 1) { window.location.assign(url); return; }
                 flushSync(() => setSelected(open ? undefined : p.id));
                 window.history.replaceState(window.history.state, "", url);
                 // Start within the click gesture. Native controls remain available if the browser blocks playback.

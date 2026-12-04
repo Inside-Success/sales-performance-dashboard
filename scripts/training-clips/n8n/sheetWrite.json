@@ -1,0 +1,72 @@
+{
+  "name": "Training Clips live \u00b7 sheetWrite",
+  "nodes": [
+    {
+      "id": "f9bb2b3d-df0b-4a53-8a58-ab8858ab4792",
+      "name": "Pilot request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "training-clips-sheetWrite",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Training Clips live internal"
+        }
+      }
+    },
+    {
+      "id": "1e56607c-85ff-5517-aa36-fe97279e9493",
+      "name": "sheetWrite",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        505
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1HzwfdMigbI1fRqPyq-Su6RqxXsOgdrPG-GAFI0BmrCQ/values/Live!A1:E?valueInputOption=USER_ENTERED",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {values:$json.body.values} }}"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Inside Success Sheets writer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Pilot request": {
+      "main": [
+        [
+          {
+            "node": "sheetWrite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionOrder": "v1"
+  }
+}

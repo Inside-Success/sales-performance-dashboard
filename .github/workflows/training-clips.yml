@@ -1,0 +1,29 @@
+name: Training Clips
+on:
+  schedule:
+    - cron: '39 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: training-clips-live
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'psycopg[binary]==3.2.13'
+      - name: Install media tools
+        run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - run: python scripts/training-clips/live_worker.py
+        env:
+          CALL2_READERS: ${{ secrets.CALL2_READERS }}
+          TRAINING_CLIPS_DATABASE_URL: ${{ secrets.TRAINING_CLIPS_DATABASE_URL }}
+          TRAINING_CLIPS_BRIDGE: ${{ secrets.TRAINING_CLIPS_BRIDGE }}
+          TRAINING_CLIPS_OPENAI_API_KEY: ${{ secrets.TRAINING_CLIPS_OPENAI_API_KEY }}
