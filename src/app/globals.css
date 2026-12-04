@@ -432,7 +432,7 @@ body:has(nav[aria-label="Admin pages"]) {
 
 /* The FAQ fills the space below the actual header, including wrapped admin links. */
 body:has(> .faq-chat-page) {
-  height: 100dvh;
+  height: var(--faq-visible-height, 100dvh);
   min-height: 0;
 }
 

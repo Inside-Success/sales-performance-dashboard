@@ -216,6 +216,26 @@ export function AskSalesFaqChat() {
   );
 
   useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    // Some mobile keyboards shrink only the visual viewport. Preserve pinch zoom.
+    function fitKeyboard() {
+      if (viewport && viewport.scale === 1 && viewport.height < window.innerHeight - 1) {
+        document.body.style.setProperty("--faq-visible-height", `${viewport.height}px`);
+      } else {
+        document.body.style.removeProperty("--faq-visible-height");
+      }
+    }
+    fitKeyboard();
+    viewport.addEventListener("resize", fitKeyboard);
+    return () => {
+      viewport.removeEventListener("resize", fitKeyboard);
+      document.body.style.removeProperty("--faq-visible-height");
+    };
+  }, []);
+
+  useEffect(() => {
     const pane = scrollRef.current;
     if (pane && followLatest.current) pane.scrollTop = pane.scrollHeight;
   }, [messages, isLoading, error, queuedQuestions.length, queuePaused]);
