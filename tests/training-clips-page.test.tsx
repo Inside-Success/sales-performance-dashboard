@@ -52,3 +52,10 @@ it("defaults to the last seven call dates and preserves the rep on the next page
   expect((screen.getByLabelText("Call date") as HTMLSelectElement).value).toBe("week");
   expect(screen.getByRole("link", { name: /More clips/ }).getAttribute("href")).toBe("?period=week&page=2&rep=Rae");
 });
+
+it("treats the All reps form value as an unfiltered database query", async () => {
+  sql.mockResolvedValue([{ picks, reps: [], total: 2 }]);
+  render(await TrainingClips({ searchParams: Promise.resolve({ period: "all", rep: "" }) }));
+  expect(sql.mock.calls.at(-1)?.slice(1)).not.toContain("");
+  expect(screen.getByText("2 clips")).toBeTruthy();
+});
