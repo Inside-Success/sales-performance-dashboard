@@ -1,4 +1,4 @@
-name: Training Clips
+name: TrainingTube
 on:
   schedule:
     - cron: '39 * * * *'

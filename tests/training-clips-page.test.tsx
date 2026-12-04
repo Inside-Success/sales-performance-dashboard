@@ -12,6 +12,7 @@ const picks = ["Rae", "Jay"].map((rep, i) => ({ id: "clip-" + i, rep, topic: "To
 it("opens the exact video selected by the companion Sheet", async () => {
   sql.mockResolvedValue([{ picks, report_date: "2026-11-25", sheet_url: "https://example.org" }]);
   const { container } = render(await TrainingClips({ searchParams: Promise.resolve({ clip: "clip-1" }) }));
+  expect(screen.getByRole("heading", { level: 1, name: "TrainingTube" })).toBeTruthy();
   expect(guard).toHaveBeenCalledOnce();
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   const links = screen.getAllByRole("link", { name: /Topic/ });

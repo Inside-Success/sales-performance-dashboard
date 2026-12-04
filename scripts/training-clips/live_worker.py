@@ -1,4 +1,4 @@
-"""Hourly Training Clips intake, bounded playback and verified Sheet delivery."""
+"""Hourly TrainingTube intake, bounded playback and verified Sheet delivery."""
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
