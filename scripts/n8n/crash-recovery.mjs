@@ -53,6 +53,33 @@ export function planMissing(e, receipts, now = new Date().toISOString()) {
   }
   return out;
 }
+// Crashed n8n executions may retain node names while stripping every item body.
+export function planOwnedCalls(execution, receipts, lookup) {
+  if (String(execution.id) !== lookup?.owner || !Array.isArray(lookup.sources) ||
+      lookup.sources.some(id => !/^rec[A-Za-z0-9]{14}$/.test(id))) {
+    throw Error('Invalid durable source lookup');
+  }
+  const plan = planMissing(execution, receipts);
+  const runs = execution.data?.resultData?.runData || {};
+  const writeStarted = Boolean(runs['Create a record']?.length);
+  const seen = new Set(receipts.map(row => row.source_id));
+  for (const source of new Set(lookup.sources)) {
+    if (seen.has(source)) continue;
+    let row = plan.find(item => item.source_id === source);
+    if (!row) {
+      row = {source_id:source, execution_id:String(execution.id), status:'queued',
+        message:'Terminal owner matched durable source claim. Verify source and existing reports before recovery.',
+        attempts:0, report_id:'', updated_at:new Date().toISOString(), draft:null};
+      plan.push(row);
+    }
+    if (writeStarted) {
+      row.status = 'needs_review';
+      row.message = 'A business write started in the failed execution. Reconcile existing artifacts before replay.';
+      row.draft = null;
+    }
+  }
+  return plan;
+}
 export function staleClaims(rows, now=Date.now()) {
   const eligible = rows.filter(r=>r.status==='processing' && /^\d+$/.test(String(r.execution_id)) &&
     Number.isFinite(Date.parse(r.updated_at)) && now-Date.parse(r.updated_at)>25*60*1000)
