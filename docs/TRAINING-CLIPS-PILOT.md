@@ -10,6 +10,12 @@ Apply `migrations/20261204_training_clips_live.sql` after the pilot migrations. 
 
 A database lock serializes backfill, manual runs and scheduled runs. One row per Zoom occurrence records the file ID, claim and paid response. A run can resume rendering or Sheet delivery without paying again. A provider request with an uncertain outcome stays held for reconciliation. Media and its poster are staged atomically. New clips appear in the library after the matching Sheet rows have been read back. Technical failures retry after one hour and a repeated failure raises one incident until recovery. No-clip decisions and privacy or name holds stay private. Check the job’s inventory, status and Sheet readback counts on each sweep. Estimate inference cost from retained prompt, cached and completion token counters. Disabling the TrainingTube Action pauses intake while published links continue to work.
 
+## Call 2 inventory page recovery
+
+During the [December 5 inventory failure](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47485033018), the inventory bridge returned HTTP 502 before the worker queued or reviewed any calls. The [following run](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47490410134) found zero due and verified all 227 Sheet links.
+
+The worker retries the exact failed page using its current offset. Earlier pages remain in memory, and processing waits until the last page succeeds. Temporary failures use the same bounded delays and provider cooldown handling as Sheet sync. A permanent error or exhausted budget fails the GitHub refresh job so the existing failure notification can fire. The next scheduled run scans from the beginning using the existing occurrence IDs and paid receipts. To check recovery, compare the next run’s verified inventory, due count and Sheet link count.
+
 ## Sheet sync recovery
 
 On December 4 at 17:42 UTC, the [hourly worker](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47389522908) received HTTP 502 on its initial Live tab read. Five clips had already finished review and rendering. The [next run](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47400435478) verified 208 Sheet links and published all five at 18:45:11 UTC using their original 17:41 UTC Luna receipts. Only three newly due calls entered review on that run. A sixth call from the failed run remained on headline hold.

@@ -75,7 +75,7 @@ def discover(db):
     rows, conflicts, offsets, inventory = {}, set(), set(), set()
     offset = ""
     while True:
-        page = bridge("inventory", {"offset": offset})
+        page = with_bridge_retries("Inventory page", bridge, "inventory", {"offset": offset})
         for record in page["records"]:
             row = record["fields"]
             uid = row.get("Zoom Meeting UUID")
@@ -294,7 +294,7 @@ def sync_sheet(db):
                 p["date"] + "\n(" + p["duration"] + ") " + p["range"],
             ]
         )
-    reconcile_sheet(db, values, {p["id"] for p in picks})
+    with_bridge_retries("Sheet sync", reconcile_sheet, db, values, {p["id"] for p in picks})
     if picks:
         db.execute(
             """UPDATE training_clip_live SET status='published',updated_at=now()
@@ -304,51 +304,23 @@ def sync_sheet(db):
     print("Verified Sheet links:", len(picks), flush=True)
 
 
-def transient_sheet_error(exc):
+def transient_bridge_error(exc):
     if isinstance(exc, urllib.error.HTTPError):
         return exc.code in {408, 429, 500, 502, 503, 504}
     if isinstance(exc, urllib.error.URLError):
-        return transient_sheet_error(exc.reason)
+        return transient_bridge_error(exc.reason)
     if isinstance(exc, socket.gaierror):
         return exc.errno == socket.EAI_AGAIN
     return isinstance(exc, (TimeoutError, ConnectionError, http.client.IncompleteRead))
 
 
-def reconcile_sheet(db, values, pick_ids):
-    # Re-read the tab on every attempt. A timed-out PUT may have succeeded.
+def with_bridge_retries(operation, fn, *args):
     delays = (5, 20, 60)
     for attempt in range(len(delays) + 1):
         try:
-            snapshot = bridge("sheetRead", {})
-            current = snapshot.get("values")
-            if current is None and snapshot.get("range", "").startswith("Live!A1:E"):
-                current = []  # Google omits values for an empty range.
-            if not isinstance(current, list):
-                raise ValueError("Invalid Live Sheet response")
-            if current == values:
-                return
-            withdrawn = {
-                row[0]
-                for row in db.execute(
-                    "SELECT pick->>'id' FROM training_clip_live WHERE status='withdrawn' AND pick IS NOT NULL"
-                )
-            }
-            allowed = withdrawn | pick_ids
-            for old in current[1:]:
-                match = re.search(
-                    r"[?&]clip=([0-9a-f-]{36})#", old[2] if len(old) > 2 else ""
-                )
-                if not match or match[1] not in allowed:
-                    raise ValueError("Unexpected row in the generated Live tab")
-            padding = [
-                [""] * len(HEADER) for _ in range(max(0, len(current) - len(values)))
-            ]
-            bridge("sheetWrite", {"values": values + padding})
-            if bridge("sheetRead", {}).get("values") != values:
-                raise ValueError("Sheet readback failed")
-            return
+            return fn(*args)
         except (OSError, http.client.HTTPException) as exc:
-            if attempt == len(delays) or not transient_sheet_error(exc):
+            if attempt == len(delays) or not transient_bridge_error(exc):
                 raise
             delay = delays[attempt]
             if isinstance(exc, urllib.error.HTTPError):
@@ -359,8 +331,39 @@ def reconcile_sheet(db, values, pick_ids):
                     if int(hint) > 120:
                         raise
                     delay = max(delay, int(hint))
-            print(f"Transient Sheet sync failure; retrying in {delay}s", flush=True)
+            print(f"Transient {operation} failure; retrying in {delay}s", flush=True)
             time.sleep(delay)
+
+
+def reconcile_sheet(db, values, pick_ids):
+    # Re-read the tab on every attempt. A timed-out PUT may have succeeded.
+    snapshot = bridge("sheetRead", {})
+    current = snapshot.get("values")
+    if current is None and snapshot.get("range", "").startswith("Live!A1:E"):
+        current = []  # Google omits values for an empty range.
+    if not isinstance(current, list):
+        raise ValueError("Invalid Live Sheet response")
+    if current == values:
+        return
+    withdrawn = {
+        row[0]
+        for row in db.execute(
+            "SELECT pick->>'id' FROM training_clip_live WHERE status='withdrawn' AND pick IS NOT NULL"
+        )
+    }
+    allowed = withdrawn | pick_ids
+    for old in current[1:]:
+        match = re.search(
+            r"[?&]clip=([0-9a-f-]{36})#", old[2] if len(old) > 2 else ""
+        )
+        if not match or match[1] not in allowed:
+            raise ValueError("Unexpected row in the generated Live tab")
+    padding = [
+        [""] * len(HEADER) for _ in range(max(0, len(current) - len(values)))
+    ]
+    bridge("sheetWrite", {"values": values + padding})
+    if bridge("sheetRead", {}).get("values") != values:
+        raise ValueError("Sheet readback failed")
 
 
 def main():
