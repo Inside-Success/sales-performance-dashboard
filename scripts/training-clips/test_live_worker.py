@@ -120,3 +120,83 @@ class SheetRecoveryTests(unittest.TestCase):
         self.sync()
         self.sleep.assert_called_once_with(42)
         self.assertTrue(self.published())
+
+
+class InventoryRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.calls = ["first", "cached", "last"]
+        self.db = MagicMock()
+        self.db.__enter__.return_value = self.db
+        self.enterContext(patch.object(live_worker, "connect", return_value=self.db))
+        self.enterContext(patch.dict(live_worker.os.environ, {"TRAINING_CLIPS_OPENAI_API_KEY": "test"}))
+        self.sleep = self.enterContext(patch.object(live_worker.time, "sleep"))
+        self.bridge = self.enterContext(patch.object(live_worker, "bridge"))
+        self.sync = self.enterContext(patch.object(live_worker, "sync_sheet"))
+        self.enterContext(patch.object(live_worker, "source_for", side_effect=lambda row: {
+            "call": {"uuid": row["Zoom Meeting UUID"], "entries": []}
+        }))
+        self.review = self.enterContext(patch.object(live_worker.model, "review", side_effect=lambda *args: {}))
+        self.result = self.enterContext(patch.object(live_worker.model, "result", return_value={"candidate": False}))
+        self.db.execute.side_effect = self.query
+
+    def query(self, sql, args=()):
+        cursor = MagicMock()
+        cursor.fetchall.return_value = []
+        if "pg_try_advisory_lock" in sql:
+            cursor.fetchone.return_value = (True,)
+        elif "SELECT * FROM training_clip_tracker_evidence" in sql:
+            return [(live_worker.hashlib.sha256(uid.encode()).hexdigest()[:24], "intro")
+                    for uid in self.calls]
+        elif "SELECT occurrence FROM" in sql:
+            cursor.fetchall.return_value = [(uid,) for uid in self.calls]
+        elif "SELECT receipt FROM" in sql:
+            cursor.fetchone.return_value = ({"id": "saved"} if args == ("cached",) else None,)
+        elif "SET status='claimed'" in sql:
+            cursor.fetchone.return_value = args
+        return cursor
+
+    @staticmethod
+    def page(ids, offset=None):
+        records = [
+            {"id": uid, "fields": {"Zoom Meeting UUID": uid, "Recording File ID": uid,
+                                   "Processing Status": "Processed",
+                                   "Meeting Start Date": "2026-12-05T12:00:00+00:00"}}
+            for uid in ids
+        ]
+        return {"records": records, "offset": offset}
+
+    def offsets(self):
+        return [c.args[1]["offset"] for c in self.bridge.call_args_list]
+
+    def test_middle_page_recovers_with_all_calls_and_single_paid_reviews(self):
+        self.bridge.side_effect = [
+            self.page(["first"], "p2"), HTTPError("masked", 502, "test", {}, None),
+            self.page(["first", "cached"], "p3"), self.page(["last"]),
+        ]
+        live_worker.main()
+        self.assertEqual(self.offsets(), ["", "p2", "p2", "p3"])
+        inserts = self.db.cursor.return_value.__enter__.return_value.executemany.call_args_list[0]
+        self.assertCountEqual([row[0] for row in inserts.args[1]], self.calls)
+        self.assertCountEqual([c.args[1]["uuid"] for c in self.result.call_args_list], self.calls)
+        self.assertCountEqual([c.args[0]["call"]["uuid"] for c in self.review.call_args_list],
+                              ["first", "last"])
+        self.sync.assert_called_once_with(self.db)
+
+    def test_exhaustion_fails_job_before_intake_or_paid_work(self):
+        failure = HTTPError("masked", 502, "test", {}, None)
+        self.bridge.side_effect = [self.page(["first"], "p2")] + [failure] * 4
+        with self.assertRaises(HTTPError) as raised:
+            live_worker.main()
+        self.assertIs(raised.exception, failure)
+        self.assertEqual(self.offsets(), ["", "p2", "p2", "p2", "p2"])
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [5, 20, 60])
+        self.db.transaction.assert_not_called()
+        self.review.assert_not_called()
+        self.sync.assert_not_called()
+
+    def test_access_denied_fails_immediately(self):
+        self.bridge.side_effect = HTTPError("masked", 403, "test", {}, None)
+        with self.assertRaises(HTTPError):
+            live_worker.main()
+        self.sleep.assert_not_called()
+        self.review.assert_not_called()
