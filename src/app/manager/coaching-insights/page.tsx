@@ -7,17 +7,36 @@ import { summarizeCoachingInsights } from "@/lib/coaching-insights";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "AI Coaching Objection Library | Magic Mike Bot", robots: { index: false, follow: false } };
-export default async function CoachingInsightsPage({ searchParams }: { searchParams: Promise<{ days?: string; rep?: string; type?: string }> }) {
+export default async function CoachingInsightsPage({ searchParams }: { searchParams: Promise<{ days?: string; rep?: string; type?: string; group?: string; page?: string }> }) {
   await requireRepScoringAdmin();
   const params = await searchParams;
   const days = [7,30,90].includes(Number(params.days)) ? Number(params.days) : 30;
   const type = params.type === "manual" ? "manual" : "official";
-  let calls: Awaited<ReturnType<typeof getCoachingInsightCalls>> = [];
+  let result: Awaited<ReturnType<typeof getCoachingInsightCalls>> = {calls:[],reps:[]};
   let unavailable = false;
-  try { calls = await getCoachingInsightCalls(days,type); } catch { unavailable = true; }
-  const reps = [...new Map(calls.map(c => [c.rep_slug,c.rep_name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
-  const selected = params.rep ? calls.filter(c => c.rep_slug === params.rep) : calls;
-  const data = summarizeCoachingInsights(selected);
+  try { result = await getCoachingInsightCalls(days,type,params.rep); }
+  catch (error) {
+    console.error("coaching-insights load failed", {days,type,error: error instanceof Error ? error.name : "unknown",
+      code: error && typeof error === "object" && "code" in error ? error.code : undefined});
+    unavailable = true;
+  }
+  const { reps } = result;
+  const data = summarizeCoachingInsights(result.calls);
+  function evidencePage(group: string, count: number) {
+    const pages = Math.max(1,Math.ceil(count/20));
+    const page = group === params.group ? Math.max(1,Math.min(pages,Math.trunc(Number(params.page)) || 1)) : 1;
+    const href = (p:number) => {
+      const query = new URLSearchParams({days:String(days),type,group,page:String(p)});
+      if (params.rep) query.set("rep",params.rep);
+      return `?${query}#${group}`;
+    };
+    return {start:(page-1)*20,end:page*20,open:group === params.group,nav:pages > 1 ?
+      <nav aria-label="Matching calls" className="mt-3 flex gap-4 text-sm">
+        {page > 1 && <Link prefetch={false} href={href(page-1)}>Previous calls</Link>}
+        <span>Page {page} of {pages}</span>
+        {page < pages && <Link prefetch={false} href={href(page+1)}>Next calls</Link>}
+      </nav> : null};
+  }
   return <main className="magic-page"><div className="mx-auto max-w-6xl space-y-6 px-5 pb-16 pt-8 sm:px-8">
     <header className="magic-card magic-hero p-6 md:p-8">
       <div className="magic-kicker"><Target className="size-4" aria-hidden="true" />Manager coaching</div>
@@ -36,11 +55,11 @@ export default async function CoachingInsightsPage({ searchParams }: { searchPar
       <p className="mt-2 text-sm leading-6 text-slate-600">{data.enhanced.total} reports · {data.enhanced.objections} distinct objections · {data.enhanced.noObjections} calls with no objections identified{data.enhanced.limited ? ` · ${data.enhanced.limited} calls with limited evidence` : ""}</p>
       {data.enhanced.coverageUnassessed ? <p className="mt-2 text-sm leading-6 text-slate-600">{data.enhanced.coverageUnassessed} newer reports contribute the concerns they identified. They are not used to infer that other concerns were absent.</p> : null}
       <p className="mt-2 text-sm leading-6 text-slate-500">Each category counts a call once; a call can contain several categories. Handling and resolution are separate. These figures do not establish why a deal closed.</p>
-      {data.enhanced.total ? <div className="mt-4 space-y-3">{data.enhanced.categories.map(row=><details key={row.key} className="rounded-xl border border-slate-200 p-4">
+      {data.enhanced.total ? <div className="mt-4 space-y-3">{data.enhanced.categories.map(row=>{const group="enhanced-"+row.key; const evidence=evidencePage(group,row.calls.length); return <details id={group} open={evidence.open} key={row.key} className="rounded-xl border border-slate-200 p-4">
         <summary className="cursor-pointer font-semibold text-slate-900">{row.label}<span className="mt-1 block text-sm font-normal text-slate-600">{row.calls.length} of {data.enhanced.total} calls ({Math.round(row.calls.length/data.enhanced.total*100)}%) · {row.objections} objections</span></summary>
         <p className="mt-3 text-sm leading-6 text-slate-600">Handling: {row.handledWell} well · {row.needsImprovement} could improve · {row.handlingUnclear} insufficient evidence.<br/>Resolution: {row.resolved} resolved · {row.partlyResolved} partly resolved · {row.unresolved} unresolved · {row.resolutionUnclear} unclear.</p>
-        <ul className="mt-4 max-h-96 space-y-3 overflow-y-auto">{row.calls.map(({call,evidence})=><li key={call.report_type+call.id} className="border-t border-slate-100 pt-3"><Link className="font-semibold text-red-700 hover:underline" href={call.report_type==='official'?`/call/${call.id}`:`/self-report/${call.id}`}>{call.rep_name} · {call.client_name||'Call report'}</Link><p className="mt-1 text-sm leading-6 text-slate-600">{evidence}</p></li>)}</ul>
-      </details>)}</div> : <p className="mt-4 text-sm text-slate-600">No Enhanced reports in this selection yet. Earlier reports remain available below.</p>}
+        <ul className="mt-4 max-h-96 space-y-3 overflow-y-auto">{row.calls.slice(evidence.start,evidence.end).map(({call,evidence})=><li key={call.report_type+call.id} className="border-t border-slate-100 pt-3"><Link className="font-semibold text-red-700 hover:underline" href={call.report_type==='official'?`/call/${call.id}`:`/self-report/${call.id}`}>{call.rep_name} · {call.client_name||'Call report'}</Link><p className="mt-1 text-sm leading-6 text-slate-600">{evidence}</p></li>)}</ul>{evidence.nav}
+      </details>})}</div> : <p className="mt-4 text-sm text-slate-600">No Enhanced reports in this selection yet. Earlier reports remain available below.</p>}
     </section>
     <details className="magic-card p-5"><summary className="cursor-pointer text-lg font-semibold">Legacy report themes · {data.total} reports</summary><div className="mt-5 space-y-5">
     <div className="grid gap-4 sm:grid-cols-3">{[[data.total,"Completed coaching reports"],[data.withImprovements,"Reports with coaching actions"],[data.topics.length,"Concern themes mentioned"]].map(([value,label])=><div className="magic-card p-5" key={label}><p className="text-sm font-medium text-slate-600">{label}</p><p className="mt-2 text-3xl font-bold tabular-nums text-slate-950">{value}</p></div>)}</div>

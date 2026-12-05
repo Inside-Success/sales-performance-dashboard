@@ -10,6 +10,7 @@ export type InsightCall = {
   call_date: string | null; one_line_verdict: string | null; what_to_improve: unknown;
   objections_surfaced: unknown; source_payload: unknown; source_id: string | null;
   report_type: "official" | "manual";
+  projection?: InsightProjection;
 };
 const themes = [
   { key: "budget", label: "Budget & cash timing", pattern: /\b(budget|afford|funds|cash|financ\w*|money|paycheck|pay cheque)\b/i },
@@ -41,22 +42,38 @@ export function concernMatches(value: string, pattern: RegExp) {
     return pattern.test(cleaned);
   });
 }
+type Concern = {category: string; concern: string; handling: string; resolution: string};
+export type InsightProjection =
+  | { kind: "enhanced"; evidence_quality: string; objections: Concern[] }
+  | { kind: "legacy"; structured: boolean; blockers: string[]; improvements: string[] };
+
+export function projectInsight(call: Pick<InsightCall, "source_id" | "report_type" | "source_payload" | "objections_surfaced" | "what_to_improve">): InsightProjection {
+  const loaded = readFoundations(call.source_payload, call.source_id || "", call.report_type);
+  if (loaded) {
+    const { objections } = loaded.report as { objections: (Concern & {handling: "sound" | "needs_work" | "uncertain"})[] };
+    const labels = { sound: "handled_well", needs_work: "could_be_handled_better", uncertain: "not_enough_evidence" };
+    return { kind: "enhanced", evidence_quality: "unassessed",
+      objections: objections.map(({ category, concern, handling, resolution }) =>
+        ({ category, concern, handling: labels[handling], resolution })) };
+  }
+  const report = readObjectionCoaching(call.source_payload, call.source_id);
+  if (report) return { kind: "enhanced", evidence_quality: report.evidence_quality,
+    objections: report.objections.map(({ category, concern, handling, resolution }) =>
+      ({ category, concern, handling, resolution })) };
+  const reviewed = readReviewedCoaching(call.source_payload, call.source_id);
+  return { kind: "legacy", structured: Boolean(reviewed),
+    blockers: reviewed ? reviewed.blockers.map(x => x.observation) : strings(call.objections_surfaced).filter(substantive),
+    improvements: reviewed ? reviewed.improvements.map(x => x.observation + " " + x.better_action)
+      : groupRecentImprovements(call.what_to_improve).filter(substantive).map(text =>
+        text.split('\n').filter(line => !/^\s*(?:Possible effect|Why it matters):/i.test(line)).join(' ')) };
+}
+
 export function summarizeCoachingInsights(calls: InsightCall[]) {
   const bySource = new Map<string,InsightCall>();
   for(const call of calls){const key=call.report_type+":"+(call.source_id||call.id);if(!bySource.has(key))bySource.set(key,call);}
-  const unique = [...bySource.values()];
-  const enhanced = unique.flatMap(call=>{
-    const loaded=readFoundations(call.source_payload,call.source_id||"",call.report_type);
-    if(loaded){
-      // Explicit projection of observed concerns only. V3 has no absence/coverage verdict.
-      const r=loaded.report as {objections:{category:string;concern:string;handling:"sound"|"needs_work"|"uncertain";resolution:string}[]};
-      return [{call,report:{evidence_quality:"unassessed",objections:r.objections.map(o=>({...o,handling:({sound:"handled_well",needs_work:"could_be_handled_better",uncertain:"not_enough_evidence"} as const)[o.handling]}))}}];
-    }
-    const report=readObjectionCoaching(call.source_payload,call.source_id);
-    return report?[{call,report}]:[];
-  });
-  const enhancedIds=new Set(enhanced.map(x=>x.call));
-  calls=unique.filter(call=>!enhancedIds.has(call));
+  const unique = [...bySource.values()].map(call => ({call, report: call.projection ?? projectInsight(call)}));
+  const enhanced = unique.flatMap(({call,report}) => report.kind === "enhanced" ? [{call,report}] : []);
+  const legacy = unique.flatMap(({call,report}) => report.kind === "legacy" ? [{call,report}] : []);
   const categories=Object.entries(OBJECTION_CATEGORIES).map(([key,label])=>{
     const matching=enhanced.flatMap(({call,report})=>{const objections=report.objections.filter(o=>o.category===key);return objections.length?[{call,evidence:objections.map(o=>o.concern).join(" "),objections}]:[];});
     const objections=matching.flatMap(x=>x.objections);
@@ -72,11 +89,9 @@ export function summarizeCoachingInsights(calls: InsightCall[]) {
   const topicRows = themes.map(t => ({ key: t.key, label: t.label, calls: [] as { call: InsightCall; evidence: string }[] }));
   const trainingRows = training.map(t => ({ key: t.key, label: t.label, calls: [] as { call: InsightCall; evidence: string }[] }));
   let structured = 0, withImprovements = 0;
-  for (const call of calls) {
-    const reviewed = readReviewedCoaching(call.source_payload, call.source_id);
-    if (reviewed) structured++;
-    const blockers = reviewed ? reviewed.blockers.map(x => x.observation) : strings(call.objections_surfaced).filter(substantive);
-    const improvements = reviewed ? reviewed.improvements.map(x => x.observation + " " + x.better_action) : groupRecentImprovements(call.what_to_improve).filter(substantive).map(text=>text.split('\n').filter(line=>!/^\s*(?:Possible effect|Why it matters):/i.test(line)).join(' '));
+  for (const {call, report} of legacy) {
+    if (report.structured) structured++;
+    const {blockers, improvements} = report;
     if (improvements.length) withImprovements++;
     for (const [definitions, rows, observations] of [[themes, topicRows, blockers], [training, trainingRows, improvements]] as const) {
       definitions.forEach((topic, index) => {
@@ -85,13 +100,12 @@ export function summarizeCoachingInsights(calls: InsightCall[]) {
       });
     }
   }
-  const unmatched = calls.flatMap(call => {
-    const reviewed=readReviewedCoaching(call.source_payload,call.source_id);
-    const observations=reviewed ? reviewed.blockers.map(x=>x.observation) : strings(call.objections_surfaced).filter(substantive);
+  const unmatched = legacy.flatMap(({call, report}) => {
+    const observations = report.blockers;
     return observations.length && !themes.some(theme=>observations.some(text=>concernMatches(text,theme.pattern))) ? [{call,evidence:completeCoachingText(coachingEvidence(observations.join(' ')).text)}] : [];
   });
   if(unmatched.length)topicRows.push({key:'other',label:'Other reported concerns',calls:unmatched});
-  return { total: calls.length, structured, withImprovements, unmatchedConcerns:unmatched.length,
+  return { total: legacy.length, structured, withImprovements, unmatchedConcerns:unmatched.length,
     enhanced:{total:enhanced.length,objections:enhanced.reduce((n,x)=>n+x.report.objections.length,0),
       noObjections:enhanced.filter(x=>x.report.evidence_quality==='sufficient'&&!x.report.objections.length).length,
       coverageUnassessed:enhanced.filter(x=>x.report.evidence_quality==='unassessed').length,
