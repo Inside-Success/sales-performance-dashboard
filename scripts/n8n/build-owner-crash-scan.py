@@ -19,6 +19,24 @@ def build(scanner, official):
     assert previous['main'][0][0]['node'] == 'Read Completion Receipts'
     patched['connections'][lookup['name']] = previous
     patched['connections']['Read Failed Execution'] = {'main': [[{'node': lookup['name'], 'type': 'main', 'index': 0}]]}
+    scope = {'name':'Scope Delivery Lookup', 'id':str(uuid.uuid4()), 'type':'n8n-nodes-base.code',
+             'typeVersion':2, 'position':[lookup['position'][0]+180,lookup['position'][1]],
+             'parameters':{'jsCode':"""const lookup=$input.first().json;
+const e=$('Read Failed Execution').first(0,$runIndex).json;
+if(lookup.owner!==String(e.id)||!Array.isArray(lookup.sources))throw Error('Invalid owner response');
+const rows=e.data?.resultData?.runData?.['Normalize Airtable Row']||[];
+const ids=new Set(lookup.sources);
+for(const row of rows)for(const item of row.data?.main?.[0]||[]){
+ const id=item.json?.['Source Airtable Record ID'];if(id)ids.add(id);
+}
+return [...(ids.size?ids:['no-source-in-execution'])].map(source_id=>({json:{source_id}}));"""}}
+    patched['nodes'].append(scope)
+    patched['connections'][lookup['name']]={'main':[[{'node':scope['name'],'type':'main','index':0}]]}
+    patched['connections'][scope['name']]=previous
+    receipts=next(n for n in patched['nodes'] if n['name']=='Read Completion Receipts')
+    receipts['alwaysOutputData']=True
+    receipts['parameters'].update(matchType='allConditions',filters={'conditions':[{
+        'keyName':'source_id','condition':'eq','keyValue':'={{ $json.source_id }}'}]})
     lib = pathlib.Path(__file__).with_name('crash-recovery.mjs').read_text().replace('export ', '')
     code = planner['parameters']['jsCode']
     tail = code[code.index("const e=$('Read Failed Execution').first"):]
