@@ -226,7 +226,7 @@ function advanceInternal(s,response){
   });
   }catch(error){
    if(!q.bound||s.lengthSelectionRetried||error.message!=='Replacement uses words outside its original field')throw error;
-   return fieldLengthRequest({...s,lengthSelectionRetried:true},'Your prior selection introduced or reordered words. Start each replacement from its own exact original and delete words only. ');
+   return fieldLengthRequest({...s,request:q.request,lengthSelectionRetried:true},'Your prior selection introduced or reordered words. Start each replacement from its own exact original and delete words only. ');
   }
   const {lengthRecovery,...rest}=s;
   const prior={...rest,request:{...s.request,stage:q.request.stage},lengthRepair:{...s.lengthRepair,attempt:1}};
