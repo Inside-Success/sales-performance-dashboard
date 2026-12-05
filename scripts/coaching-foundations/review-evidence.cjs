@@ -32,7 +32,15 @@ function evidenceQuote(ref,index,blocks){
  const first=index.get(ref.start),last=index.get(ref.end??ref.start);
  if(!first||!last||first.block!==last.block||last.index<first.index||last.index-first.index>3)
   throw Error('Evidence must select up to four ordered contiguous spans in one block');
- return quote({id:first.block.id,text:first.block.text.slice(first.start,last.end)},blocks);
+ let start=first.start,end=last.end;
+ // Preserve a short source selection verbatim, with adjacent context from the same block.
+ if(first===last && end-start<12){
+  const previous=index.get(first.block.id+':'+first.index);
+  const next=index.get(first.block.id+':'+(first.index+2));
+  if(previous)start=previous.start;
+  else if(next)end=next.end;
+ }
+ return quote({id:first.block.id,text:first.block.text.slice(start,end)},blocks);
 }
 
 function evidenceRows(value){

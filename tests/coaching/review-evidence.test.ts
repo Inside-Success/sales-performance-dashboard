@@ -95,3 +95,10 @@ it('retains separate verified excerpts for a compound finding and refuses unsupp
   expect(()=>evidence.corroborate(source,raw,issues,singles,invalid,false)).toThrow();
  }
 });
+
+it('keeps a short selected sentence with the same speaker’s adjacent words',()=>{
+ const blocks=[{id:'T0001',text:'Buyer: I need to confirm the schedule. I can.'}];
+ const state={channel:'official',call:{blocks},prepared:{blocks,sourceHash:digest(blocks)}};
+ const {refs}=evidence.transcript(state);
+ expect(evidence.evidenceQuote({start:'T0001:2'},refs,blocks)).toEqual({id:'T0001',text:blocks[0].text});
+});
