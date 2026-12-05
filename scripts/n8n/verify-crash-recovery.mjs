@@ -48,3 +48,13 @@ assert.equal(ops.length,5);
 assert.equal(ops[1].updates['parameters.options'].response.response.fullResponse,true);
 assert.ok(ops[4].updates['parameters.filters'].conditions.some(c=>c.keyName==='execution_id'));
 console.log('Recovery lookup regressions passed: missing vs unavailable, exact identity, active owners, fair selection, owner-specific close.');
+
+const {planOwnedCalls} = await import('./crash-recovery.mjs');
+const durableId='rec0123456789ABCD';
+const stripped={...e,data:{resultData:{runData:{'Normalize Airtable Row':run([{}])}}}};
+const ownerLookup={owner:e.id,sources:[durableId,durableId]};
+assert.deepEqual(planOwnedCalls(stripped,[],ownerLookup).map(r=>[r.source_id,r.status]),[[durableId,'queued']]);
+assert.equal(planOwnedCalls(stripped,[{source_id:durableId}],ownerLookup).length,0);
+assert.throws(()=>planOwnedCalls(stripped,[],{...ownerLookup,owner:'another'}));
+stripped.data.resultData.runData['Create a record']=run([{}]);
+assert.equal(planOwnedCalls(stripped,[],ownerLookup)[0].status,'needs_review');

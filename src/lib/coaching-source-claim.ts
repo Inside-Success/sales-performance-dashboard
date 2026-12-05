@@ -11,6 +11,13 @@ export async function ensureSourceClaims() {
     status text not null, updated_at timestamptz not null default now())`).then(() => undefined).catch(error => { schema = undefined; throw error; });
   await schema;
 }
+export async function runningSourcesForOwner(owner: string) {
+  const rows = await sql().query(`select distinct c.source_id from coaching_source_claims c
+    where c.owner=$1 and c.status='running' and not exists (
+      select 1 from performance_calls p where p.scorecard_key=c.identity
+      or p.source_payload->>'source_airtable_record_id'=c.source_id)`, [owner]);
+  return rows.map(row => row.source_id as string);
+}
 export async function claimSource(sourceId:string, identity:string, owner:string, recovery=false, previousOwner?:string) {
   await ensureSourceClaims();
   const existing = await sql().query(`select id,call_status from performance_calls where scorecard_key=$1
