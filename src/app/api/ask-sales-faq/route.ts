@@ -1,3 +1,5 @@
+import { dashboardReviewEnabled } from "@/lib/ask-sales-faq/revamp/private-worker";
+import { reviewDashboardAnswer } from "@/lib/ask-sales-faq/revamp/dashboard-review";
 import { createHash, randomUUID } from "crypto";
 import { after, NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -18,7 +20,7 @@ import {
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 450;
 
 const MAX_INBOUND_MESSAGES = 200;
 const MAX_RUNTIME_MESSAGES = 10;
@@ -165,8 +167,11 @@ export async function POST(request: NextRequest) {
 
     // Revamp receives the latest question separately; history contains prior turns.
     // Preserve the legacy full-message contract for rollback runtimes.
-    const result = await runSelectedAskSalesFaq(lastMessage.content,
+    let result = await runSelectedAskSalesFaq(lastMessage.content,
       selectedAskSalesFaqRuntimeVersion() === "revamp" ? messages.slice(0, -1) : messages);
+    if (selectedAskSalesFaqRuntimeVersion() === "revamp" && dashboardReviewEnabled()) {
+      result = await reviewDashboardAnswer(result, messages.slice(0,-1));
+    }
     if(result.errorClass && result.runtimeMetadata?.pipelineVersion === "revamp") {
       // Correlate HTTP-200 fallback answers without logging questions, answers or keys.
       console.warn("Ask Sales FAQ answer failed", {

@@ -3,6 +3,8 @@ import { runAskSalesFaq } from "@/lib/ask-sales-faq/runtime";
 import { runAskSalesFaqV3 } from "@/lib/ask-sales-faq/v3/runtime";
 import { runAskSalesFaqV514Production } from "@/lib/ask-sales-faq/v5-14/production";
 
+import { privateDashboardKnowledge } from "./revamp/private-knowledge";
+import { dashboardReviewEnabled } from "./revamp/private-worker";
 import { runAskSalesRevamp } from "@/lib/ask-sales-faq/revamp/runtime";
 
 export function selectedAskSalesFaqRuntimeVersion() {
@@ -20,6 +22,9 @@ export function runSelectedAskSalesFaq(question: string, messages: AskSalesFaqCh
   // through to another runtime after retrieval, generation, or validation.
   // V3 is the operational rollback target; V2 remains explicit-only.
   const selected = selectedAskSalesFaqRuntimeVersion();
+  if (selected === "revamp" && dashboardReviewEnabled()) {
+    return privateDashboardKnowledge().then(options => runAskSalesRevamp(question, messages, options));
+  }
   if (selected === "revamp") return runAskSalesRevamp(question, messages);
   if (selected === "v5.14") return runAskSalesFaqV514Production(question, messages);
   if (selected === "v2") return runAskSalesFaq(question, messages);

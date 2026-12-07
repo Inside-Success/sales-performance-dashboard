@@ -1,17 +1,23 @@
 import React from "react";
+import { privateDashboardKnowledge } from "@/lib/ask-sales-faq/revamp/private-knowledge";
+import { dashboardReviewEnabled } from "@/lib/ask-sales-faq/revamp/private-worker";
 import Link from "next/link";
 import publication from "@/lib/ask-sales-faq/admin/knowledge-publication.json";
 import { REVAMP_KNOWLEDGE_VERSION } from "@/lib/ask-sales-faq/revamp/knowledge";
 import type { ReactNode } from "react";
 import type { Filters } from "@/lib/ask-sales-faq/admin/filters";
 import { filterQuery } from "@/lib/ask-sales-faq/admin/filters";
-export function AdminLayout({
+export async function AdminLayout({
   active,
   children,
 }: {
   active: "conversations" | "usage";
   children: ReactNode;
 }) {
+  const privateRelease = dashboardReviewEnabled() && process.env.ASK_SALES_FAQ_RUNTIME_VERSION === "revamp";
+  const activeDate = privateRelease
+    ? await privateDashboardKnowledge().then(k => k.reviewDate).catch(() => null)
+    : publication.knowledgeVersion === REVAMP_KNOWLEDGE_VERSION ? publication.publishedDateMiami : null;
   return (
     <main className="min-h-[calc(100dvh-72px)] bg-slate-50 px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -58,8 +64,8 @@ export function AdminLayout({
         {children}
         <footer className="border-t pt-4 text-xs leading-6 text-slate-500">
           Knowledge last updated:{" "}
-          {publication.knowledgeVersion === REVAMP_KNOWLEDGE_VERSION
-            ? `${publication.publishedDateMiami} (Miami date)`
+          {activeDate
+            ? `${activeDate} (Miami date)`
             : "publication date not recorded for this version"}
           . Admin access only. Knowledge updates are handled through the weekly
           review process; these pages do not publish chatbot knowledge.

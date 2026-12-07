@@ -1835,7 +1835,7 @@ function FeedbackControls({
 function LoadingAnswer() {
   const [takingLonger, setTakingLonger] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setTakingLonger(true), 20000);
+    const timer = window.setTimeout(() => setTakingLonger(true), 60000);
     return () => window.clearTimeout(timer);
   }, []);
   return (
@@ -1845,7 +1845,7 @@ function LoadingAnswer() {
       </span>
       <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-500 shadow-sm">
         <Loader2 className="size-4 animate-spin text-[#DC2626]" />
-        {takingLonger ? "Taking longer than usual. Still working on your answer…" : "Checking approved FAQ context"}
+        {takingLonger ? "This is taking longer than usual. Your answer should be ready shortly." : "Checking the sales sources. Most answers are ready within a minute."}
       </div>
     </div>
   );
