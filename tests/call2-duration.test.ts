@@ -79,8 +79,8 @@ it("renders saved timing and source links without review or playback controls", 
     "Rep’s next reply",
     "What would you like to think through?",
     "Call outcome",
-    "1 of 1",
-    "Median rep time after an objection",
+    "1 measured call",
+    "All-time median",
   ])
     expect(html).toContain(item);
   for (const removed of [
@@ -96,7 +96,7 @@ it("renders saved timing and source links without review or playback controls", 
     expect(html).not.toContain(removed);
   expect(html).not.toContain("<details");
   expect(html).toContain("https://docs.google.com/document/d/sample-doc/edit");
-  expect(html.indexOf("Team overview")).toBeLessThan(
+  expect(html.indexOf("Daily averages")).toBeLessThan(
     html.indexOf("Cast member"),
   );
 });
@@ -111,7 +111,7 @@ it("shows only a verified recording and respects a saved no-pullback decision", 
   );
   expect(html).toContain("Watch Zoom recording");
   expect(html).toContain(sample.recording);
-  expect(html).toContain("0 of 1");
+  expect(html).toContain("0 measured calls");
   expect(html).not.toContain("Open transcript");
 });
 
@@ -143,11 +143,11 @@ it("shows a rep median only at ten measured calls, including zero-second measure
   const render = () => Page({ searchParams: Promise.resolve({ rep }) }).then(renderToStaticMarkup);
   const nine = await render();
   expect(nine).toContain("Building sample");
-  expect(nine).toContain("9 of 11");
+  expect(nine).toContain("9 measured calls");
   await insert(9, rep, "[[10,180]]");
   const ten = await render();
   expect(ten).not.toContain("Building sample");
-  expect(ten).toContain("10 of 12");
+  expect(ten).toContain("10 measured calls");
   expect((await calls(rep)).median).toBe(0);
   expect((await calls(rep, 2)).total).toBe(12);
   expect((await calls(rep, 2)).rows).toHaveLength(0);

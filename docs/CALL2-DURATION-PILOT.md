@@ -245,3 +245,9 @@ The headline weights each measured call equally. Zero seconds counts, and days
 without measurements are blank. Individual reps need ten measured calls within
 the selected range. The overview median and cards cover the entire rep selection.
 The chart reads saved results in the existing dashboard query.
+
+Select a daily bar or use the date selector to see the day's average and call
+count. The chart initially selects the most recent measured day. Empty dates
+show “No measured calls.” Day selection stays in the browser and only changes
+the chart detail. The all-time median now appears inside the chart card and
+retains the original rep sample requirement. The separate overview was removed.

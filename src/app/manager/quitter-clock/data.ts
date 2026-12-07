@@ -60,10 +60,6 @@ export async function calls(rep = "", page = 1, days = 30) {
   FROM durations`;
   return view as { daily: { day: string; count: number; seconds: number }[]; total: number; measured: number; median: number | null; reps: string[]; rows: PilotCall[] };
 }
-export function clock(seconds: number) {
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-}
-
 export function timeWithCast(row: PilotCall) {
   const cue = (row.review ?? row.summary).signal;
   if (!cue || !row.shared_intervals?.length) return null;
