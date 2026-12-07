@@ -157,10 +157,24 @@ it("shows a rep median only at ten measured calls, including zero-second measure
 });
 
 it("attributes a shared-device objection to the guest side", async () => {
-  mocks.query.mockResolvedValueOnce([{ rows: [{ occurrence: "shared", summary: { ...sample, guestChannel: true },
+  mocks.query.mockResolvedValueOnce([{ daily: [], rows: [{ occurrence: "shared", summary: { ...sample, guestChannel: true },
     shared_intervals: [[0, 420]], review: null }], reps: [sample.rep], total: 1, measured: 1, median: 240 }]);
   const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
   expect(html).toContain("First clear objection from the guest side");
   expect(html).not.toContain("Cast member’s first clear objection");
   expect(html).toContain("4:00");
+});
+it("buckets a call just before Miami midnight by its local day", async () => {
+  const rep = "Midnight";
+  await db.query(`insert into call2_duration_pilot (occurrence,digest,started_at,summary,cast_cues,shared_intervals)
+    values ('midnight','test',(((now() at time zone 'America/New_York')::date - 6)::timestamp
+      - interval '1 minute') at time zone 'America/New_York', $1, '[]','[[0,240]]')`,
+    [JSON.stringify({ ...sample, rep })]);
+  for (const range of [7, 30, 90]) {
+    const { daily, measured } = await calls(rep, 1, range);
+    expect(measured).toBe(1);
+    expect(daily).toHaveLength(range);
+    expect(daily.filter(d => d.count)).toHaveLength(range === 7 ? 0 : 1);
+    if (range > 7) expect(daily[range - 8]).toMatchObject({ seconds: 60, count: 1 });
+  }
 });
