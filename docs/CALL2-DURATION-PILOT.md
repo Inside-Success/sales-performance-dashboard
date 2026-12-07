@@ -235,3 +235,13 @@ notification. The existing retry limit and exhausted-incident lookup still apply
 This grace period is specific to a 502 returned by the source reader. Database
 and credential failures still fail the job immediately, including during a
 quiet retry. Other newly unresolved errors keep their existing alert behavior.
+
+### Daily average chart
+
+The chart defaults to 30 Miami calendar days including today. Its 7, 30 and
+90 day links preserve the selected rep and card page. Each bar uses the mean
+verified shared time after the reviewed objection for calls starting that day.
+The headline weights each measured call equally. Zero seconds counts, and days
+without measurements are blank. Individual reps need ten measured calls within
+the selected range. The overview median and cards cover the entire rep selection.
+The chart reads saved results in the existing dashboard query.

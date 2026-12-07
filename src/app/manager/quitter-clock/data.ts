@@ -27,7 +27,7 @@ export type PilotCall = {
 };
 export const PAGE_SIZE = 40;
 
-export async function calls(rep = "", page = 1) {
+export async function calls(rep = "", page = 1, days = 30) {
   await requireRepScoringAdmin();
   const sql = neon(process.env.DATABASE_URL!);
   const [view] = await sql`WITH selected AS (
@@ -35,9 +35,15 @@ export async function calls(rep = "", page = 1) {
       shared_intervals FROM call2_duration_pilot
     WHERE exclusion_reason IS NULL AND (${rep} = '' OR summary->>'rep' = ${rep})
   ), durations AS (
-    SELECT CASE WHEN at IS NOT NULL AND jsonb_array_length(shared_intervals) > 0 THEN
+    SELECT (started_at AT TIME ZONE 'America/New_York')::date AS day, CASE WHEN at IS NOT NULL AND jsonb_array_length(shared_intervals) > 0 THEN
       (SELECT sum(greatest(0, (span->>1)::int - greatest((span->>0)::int, at::int)))
        FROM jsonb_array_elements(shared_intervals) span) END AS seconds FROM selected
+  ), daily AS (
+    SELECT (now() AT TIME ZONE 'America/New_York')::date - offset_days AS day,
+      count(seconds)::int AS count, coalesce(sum(seconds),0)::float8 AS seconds
+    FROM generate_series(0, ${days}::int - 1) offset_days
+    LEFT JOIN durations ON day = (now() AT TIME ZONE 'America/New_York')::date - offset_days
+    GROUP BY offset_days
   ), cards AS (
     SELECT p.shared_intervals, p.occurrence, p.transcript_doc_id, p.verified_recording_url,
       p.summary, p.review, p.started_at,
@@ -48,10 +54,11 @@ export async function calls(rep = "", page = 1) {
   )
   SELECT count(*)::int AS total, count(seconds)::int AS measured,
     round((percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds))::numeric)::int AS median,
+    (SELECT jsonb_agg(daily ORDER BY day) FROM daily) AS daily,
     ARRAY(SELECT DISTINCT summary->>'rep' FROM call2_duration_pilot WHERE exclusion_reason IS NULL ORDER BY 1) AS reps,
     COALESCE((SELECT jsonb_agg(cards ORDER BY started_at DESC, occurrence) FROM cards),'[]'::jsonb) AS rows
   FROM durations`;
-  return view as { total: number; measured: number; median: number | null; reps: string[]; rows: PilotCall[] };
+  return view as { daily: { day: string; count: number; seconds: number }[]; total: number; measured: number; median: number | null; reps: string[]; rows: PilotCall[] };
 }
 export function clock(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");

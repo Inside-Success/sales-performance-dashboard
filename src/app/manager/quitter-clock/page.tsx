@@ -1,4 +1,5 @@
 import { TranscriptEvidence } from "@/components/dashboard/transcript-evidence";
+import { DailyChart } from "./daily-chart";
 import React from "react";
 import type { Metadata } from "next";
 import { calls, clock, PAGE_SIZE, timeWithCast } from "./data";
@@ -46,15 +47,17 @@ export default async function CallTiming({
   searchParams,
 }: {
   searchParams: Promise<{
+    days?: string;
     rep?: string;
     page?: string;
   }>;
 }) {
   const query = await searchParams;
   const page = /^\d{1,6}$/.test(query.page ?? "") ? Math.max(1, Number(query.page)) : 1;
-  const { rows, reps, total, measured, median } = await calls(query.rep, page);
+  const days = query.days === "7" ? 7 : query.days === "90" ? 90 : 30;
+  const { daily, rows, reps, total, measured, median } = await calls(query.rep, page, days);
   const building = Boolean(query.rep) && measured < 10;
-  const pageHref = (n: number) => "?" + new URLSearchParams({ rep: query.rep ?? "", page: String(n) });
+  const pageHref = (n: number) => "?" + new URLSearchParams({ rep: query.rep ?? "", page: String(n), days: String(days) });
   return (
     <main className="magic-page">
       <div className="mx-auto max-w-4xl space-y-5 px-4 py-8 sm:px-8">
@@ -67,6 +70,7 @@ export default async function CallTiming({
           </p>
         </header>
         <form className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="days" value={days} />
           <label htmlFor="rep">Rep</label>
           <select
             id="rep"
@@ -83,6 +87,7 @@ export default async function CallTiming({
             Apply
           </button>
         </form>
+        <DailyChart daily={daily} days={days} rep={query.rep ?? ""} page={page} />
         <section
           aria-label="Call overview"
           className="magic-card space-y-4 p-5"
