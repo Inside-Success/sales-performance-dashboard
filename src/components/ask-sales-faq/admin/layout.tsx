@@ -7,7 +7,7 @@ import { REVAMP_KNOWLEDGE_VERSION } from "@/lib/ask-sales-faq/revamp/knowledge";
 import type { ReactNode } from "react";
 import type { Filters } from "@/lib/ask-sales-faq/admin/filters";
 import { filterQuery } from "@/lib/ask-sales-faq/admin/filters";
-export async function AdminLayout({
+export function AdminLayout({
   active,
   children,
 }: {
@@ -15,9 +15,7 @@ export async function AdminLayout({
   children: ReactNode;
 }) {
   const privateRelease = dashboardReviewEnabled() && process.env.ASK_SALES_FAQ_RUNTIME_VERSION === "revamp";
-  const activeDate = privateRelease
-    ? await privateDashboardKnowledge().then(k => k.reviewDate).catch(() => null)
-    : publication.knowledgeVersion === REVAMP_KNOWLEDGE_VERSION ? publication.publishedDateMiami : null;
+  const activeDate = publication.knowledgeVersion === REVAMP_KNOWLEDGE_VERSION ? publication.publishedDateMiami : null;
   return (
     <main className="min-h-[calc(100dvh-72px)] bg-slate-50 px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -64,7 +62,7 @@ export async function AdminLayout({
         {children}
         <footer className="border-t pt-4 text-xs leading-6 text-slate-500">
           Knowledge last updated:{" "}
-          {activeDate
+          {privateRelease ? <PrivatePublicationDate /> : activeDate
             ? `${activeDate} (Miami date)`
             : "publication date not recorded for this version"}
           . Admin access only. Knowledge updates are handled through the weekly
@@ -74,6 +72,11 @@ export async function AdminLayout({
     </main>
   );
 }
+async function PrivatePublicationDate() {
+  const date = await privateDashboardKnowledge().then(k => k.reviewDate).catch(() => null);
+  return date ? date + " (Miami date)" : "publication date unavailable";
+}
+
 export function DateFilters({
   f,
   usage = false,
