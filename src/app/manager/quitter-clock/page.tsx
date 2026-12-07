@@ -1,8 +1,9 @@
 import { TranscriptEvidence } from "@/components/dashboard/transcript-evidence";
+import { clock } from "./clock";
 import { DailyChart } from "./daily-chart";
 import React from "react";
 import type { Metadata } from "next";
-import { calls, clock, PAGE_SIZE, timeWithCast } from "./data";
+import { calls, PAGE_SIZE, timeWithCast } from "./data";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -87,30 +88,8 @@ export default async function CallTiming({
             Apply
           </button>
         </form>
-        <DailyChart daily={daily} days={days} rep={query.rep ?? ""} page={page} />
-        <section
-          aria-label="Call overview"
-          className="magic-card space-y-4 p-5"
-        >
-          <h2 className="text-xl font-bold">
-            {query.rep || "Team overview"} · {total}{" "}
-            {total === 1 ? "call" : "calls"}
-          </h2>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            {[
-              ["Median rep time after an objection", building ? "Building sample" : median === null ? "—" : clock(median)],
-              ["Calls with a measured objection", measured + " of " + total],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm text-slate-600">{label}</dt>
-                <dd className="text-2xl font-bold tabular-nums">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="text-sm text-slate-600">
-            {building ? "The median appears after 10 calls with a measured objection." : "Rep time starts at the first clear objection and counts only the time the rep and guest were connected on Zoom."}
-          </p>
-        </section>
+        <DailyChart key={JSON.stringify([query.rep, days])} daily={daily} days={days} rep={query.rep ?? ""} page={page}
+          medianLabel={building ? "Building sample" : median === null ? "—" : clock(median)} />
         {rows.length === 0 && <p>No calls on this page.</p>}
         {rows.map((row) => {
           const s = row.summary;
