@@ -48,6 +48,7 @@ export type AskSalesFaqStructuredAnswer = {
 };
 
 export type AskSalesFaqRuntimeMetadata = {
+  dashboardReview?: { status: string };
   pipelineVersion?: "v2" | "v3" | "v5.14" | "revamp";
   knowledgeVersion?: string;
   providerAttempts?: Array<{

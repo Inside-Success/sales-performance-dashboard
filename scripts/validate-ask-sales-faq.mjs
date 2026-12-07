@@ -569,7 +569,7 @@ if (missingFiles.length === 0) {
       chatRoute.includes("MAX_RUNTIME_MESSAGE_CHARS = 2000") &&
       chatRoute.includes("function normalizeRuntimeMessages") &&
       chatRoute.includes("const messages = normalizeRuntimeMessages(payload.messages)") &&
-      chatRoute.includes("export const maxDuration = 120"),
+      chatRoute.includes("export const maxDuration = 450"),
     "server accepts old/full-chat clients but trims to a safe runtime window and allows longer model calls",
   );
 
