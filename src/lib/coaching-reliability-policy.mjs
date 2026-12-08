@@ -43,8 +43,14 @@ export function failureDecision(message, checkpoints=[], attempt=0, now=Date.now
   // Prefer the original typed cause. Never search transcript/meeting numbers for HTTP codes.
   if (['401','403'].includes(httpCode) || /\brefusal\b|invalid source|source mismatch|ownership changed|uncertain|partial delivery|report write detected/i.test(msg)) return {kind:'safety_hold',retryable:false};
   const incomplete=checkpoints.filter(c=>['running','failed'].includes(c.status)).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))[0];
-  if (/Error executing workflow|checkpoint deferred|task request timed out/i.test(msg) && incomplete) {
-    if (incomplete.status==='running') return {kind:'checkpoint_incomplete',stage:incomplete.stage,retryable:true,retryAt:Math.max(now+60000,Date.parse(incomplete.lease_until)||now+300000)};
+  if (/Error executing workflow|checkpoint deferred|task request timed out|uncertain_provider_outcome/i.test(msg) && incomplete) {
+    if (incomplete.status==='running') {
+      const leaseUntil=Date.parse(incomplete.lease_until);
+      if (!Number.isFinite(leaseUntil) || leaseUntil<=now) {
+        return {kind:'provider_outcome_unknown',stage:incomplete.stage,retryable:false};
+      }
+      return {kind:'checkpoint_incomplete',stage:incomplete.stage,retryable:true,retryAt:Math.max(now+60000,leaseUntil)};
+    }
     const cause=failureDecision(incomplete.last_error,[],attempt,now);
     return {...cause,stage:incomplete.stage,retryAt:Math.max(now+60000,Date.parse(incomplete.next_attempt_at)||now+300000)};
   }
