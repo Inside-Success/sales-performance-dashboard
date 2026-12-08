@@ -33,11 +33,11 @@ describe('incident retry causes',()=>{
   });
   it.each(['HTTP 503 Service Unavailable','429 - rate limited','Task request timed out','JSON parse failed','checkpoint unavailable'])('recognizes actual temporary cause %s',msg=>expect(failureDecision(msg).retryable).toBe(true));
   it.each(['HTTP 401 Unauthorized','403 - Forbidden','refusal','Report write detected; delivery uncertain','Source mismatch'])('holds unsafe retry %s',msg=>expect(failureDecision(msg).retryable).toBe(false));
-  it('retains child stage and respects active leases, then retries an expired lease',()=>{
+  it('retains child stage and respects active leases, then holds an expired lease with an unknown outcome',()=>{
     const now=Date.parse('2026-10-18T14:10:00Z');
     const checkpoint={status:'running',stage:'call2_sonnet5_audit',updated_at:new Date(now).toISOString(),lease_until:new Date(now+150000).toISOString()};
     expect(failureDecision('Error executing workflow with item at index 0',[checkpoint],1,now)).toMatchObject({kind:'checkpoint_incomplete',stage:'call2_sonnet5_audit',retryable:true,retryAt:now+150000});
-    expect(failureDecision('Error executing workflow with item at index 0',[checkpoint],1,now+200000).retryAt).toBe(now+260000);
+    expect(failureDecision('Error executing workflow with item at index 0',[checkpoint],1,now+200000)).toMatchObject({kind:'provider_outcome_unknown',stage:'call2_sonnet5_audit',retryable:false});
   });
   it('uses a persisted child error but never treats an unknown error as permission to replay',()=>{
     expect(failureDecision('Error executing workflow with item at index 0',[{status:'failed',stage:'audit',last_error:'HTTP 503 Service Unavailable',updated_at:'2026-10-18',next_attempt_at:'2026-10-19'}],1).retryable).toBe(true);
