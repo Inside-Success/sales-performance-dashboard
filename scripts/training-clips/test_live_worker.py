@@ -17,8 +17,9 @@ class TrackerEvidenceTests(unittest.TestCase):
     def test_secondary_segment_does_not_create_a_second_clip(self):
         self.assertFalse(eligible({"segment", "duration"}))
 
-    def test_duration_proof_can_resolve_uncertainty_but_not_an_exclusion(self):
-        self.assertTrue(eligible({"duration", "unclear"}))
+    def test_duration_proof_cannot_substitute_for_appointment_confirmation(self):
+        self.assertFalse(eligible({"duration", "unclear"}))
+        self.assertFalse(eligible({"duration"}))
         self.assertFalse(eligible({"duration", "excluded"}))
         self.assertFalse(eligible({"unclear"}))
 
@@ -113,6 +114,28 @@ class SheetRecoveryTests(unittest.TestCase):
                 self.sync()
         self.sleep.assert_not_called()
         self.assertFalse(self.published())
+
+    def test_removes_known_eligibility_hold_from_sheet(self):
+        self.sync()
+        previous_row = self.sheet[1]
+        self.steps.clear()
+        self.db.execute.side_effect = lambda sql, *args: (
+            [(self.pick["id"],)] if "status IN ('withdrawn','eligibility_hold')" in sql else []
+        )
+        original_bridge = live_worker.bridge
+
+        def bridge(tag, body):
+            response = original_bridge(tag, body)
+            if tag == "sheetWrite":
+                self.assertEqual(body["values"][-1], [""] * 5)
+                self.sheet = self.sheet[:1]  # Sheets omits the cleared trailing row.
+            return response
+
+        with patch.object(live_worker, "bridge", bridge):
+            self.sync()
+        self.assertIn(self.pick["id"], previous_row[2])
+        self.assertEqual(self.sheet, [live_worker.HEADER])
+        self.assertEqual(self.steps, ["sheetRead", "sheetWrite", "sheetRead"])
 
     def test_rate_limit_respects_retry_after(self):
         error = HTTPError("masked", 429, "test", {"Retry-After": "42"}, None)

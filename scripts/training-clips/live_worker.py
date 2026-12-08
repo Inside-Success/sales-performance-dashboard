@@ -1,6 +1,6 @@
 """Hourly TrainingTube intake, bounded playback and verified Sheet delivery."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import hashlib
@@ -60,12 +60,8 @@ def bridge(tag, body):
 
 
 def eligible(tags):
-    # An accepted main occurrence can appear in its own sequence of recording segments.
-    if "withdrawn" in tags:
-        return False
-    return "intro" in tags or (
-        "duration" in tags and not tags.intersection({"segment", "excluded"})
-    )
+    # The Money Minute owns appointment order. Duration measures the conversation.
+    return "intro" in tags and "withdrawn" not in tags
 
 
 def discover(db):
@@ -266,8 +262,36 @@ def apply_withdrawals(db):
     )
 
 
+def reconcile_eligibility(db):
+    # Keep the paid receipt, clip and media so an approval restores the same link.
+    changes = list(db.execute("""
+        WITH clip_eligibility AS (
+          SELECT l.occurrence, EXISTS (
+            SELECT 1 FROM training_clip_tracker_evidence e
+            WHERE e.proof='intro'
+              AND e.occurrence_hash=left(encode(sha256(convert_to(l.occurrence,'UTF8')),'hex'),24)
+          ) AS confirmed
+          FROM training_clip_live l
+          WHERE l.status IN ('ready','published','eligibility_hold')
+        )
+        UPDATE training_clip_live l
+        SET status=CASE WHEN e.confirmed THEN 'ready' ELSE 'eligibility_hold' END,
+            detail=CASE WHEN e.confirmed THEN NULL ELSE 'Awaiting Money Minute appointment confirmation' END,
+            updated_at=now()
+        FROM clip_eligibility e
+        WHERE l.occurrence=e.occurrence AND (
+          (l.status='eligibility_hold' AND e.confirmed) OR
+          (l.status IN ('ready','published') AND NOT e.confirmed)
+        )
+        RETURNING l.status
+    """))
+    if changes:
+        print("Clip eligibility changes:", dict(Counter(status for status, in changes)), flush=True)
+
+
 def sync_sheet(db):
     apply_withdrawals(db)
+    reconcile_eligibility(db)
     picks = [
         r[0]
         for r in db.execute(
@@ -348,7 +372,7 @@ def reconcile_sheet(db, values, pick_ids):
     withdrawn = {
         row[0]
         for row in db.execute(
-            "SELECT pick->>'id' FROM training_clip_live WHERE status='withdrawn' AND pick IS NOT NULL"
+            "SELECT pick->>'id' FROM training_clip_live WHERE status IN ('withdrawn','eligibility_hold') AND pick IS NOT NULL"
         )
     }
     allowed = withdrawn | pick_ids
