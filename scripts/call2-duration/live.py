@@ -49,10 +49,22 @@ def source_read(tag, body):
     return value
 
 
+def rep_sessions(row, sessions, rep=None):
+    name = (rep or row["Rep Name"]).strip().casefold()
+    email = (row.get("Rep Email") or "").strip().casefold()
+    matches = []
+    for participant in sessions:
+        display = participant["name"].strip().casefold()
+        account = (participant.get("email") or "").strip().casefold()
+        if display == name and account and email and account != email:
+            raise IdentityHold("Conflicting rep account")
+        if (name and display == name) or (email and email == account):
+            matches.append(participant)
+    return matches
+
+
 def shared_intervals(c, sessions, row):
-    reps = [p for p in sessions if p["name"].strip().casefold() == c["rep"].strip().casefold() or (
-        p.get("email") and p["email"].lower() == (row.get("Rep Email") or "").lower()
-    )]
+    reps = rep_sessions(row, sessions, c["rep"])
     cast_labels = {name.strip().casefold() for name in c["castSpeakers"]}
     if not reps or any(p["name"].strip().casefold() in cast_labels for p in reps):
         raise IdentityHold("Rep identity unavailable or overlaps cast")
@@ -235,6 +247,44 @@ def booked_return(row, history, es):
     return bool(booking and tomorrow and speech(cues, name))
 
 
+def verified_handoff(row, prior, es, rep_labels):
+    """Corroborate an apparent cross-rep return using the preceding recording."""
+    if len(prior) != 1:
+        return False
+    previous = next(iter(prior.values()))
+    name = row["Client Name"].strip().casefold()
+    if (previous.get("Call #") != "Call 1" or len(name.split()) < 2
+            or previous.get("Rep Name") == row["Rep Name"]
+            or not all(previous.get(key) for key in ("Automation Key", "Recording File ID"))
+            or not all((item.get("Meeting Title") or "").split(" - ", 1)[0].strip().casefold() == name
+                       for item in (row, previous))
+            or not 0 < seconds(row["Meeting Start Date"]) - seconds(previous["Meeting Start Date"]) <= 86400):
+        return False
+    if not any(e["speaker"].strip().casefold() in rep_labels and re.search(
+            r"\b(?:avoid|schedule|book)(?: scheduling| booking)? (?:a |the )?third (?:call|interview|audition)\b",
+            e["text"], re.I) for e in es):
+        return False
+    try:
+        earlier = recording_for(previous)
+    except RecordingMissing:
+        return False
+    if (earlier.get("uuid") != previous["Zoom Meeting UUID"] or not any(
+            f["id"] == previous["Recording File ID"] and f["type"] == "TRANSCRIPT" for f in earlier["files"])):
+        raise Reconcile("Prior handoff recording mismatch")
+    attendees = {p["name"].strip().casefold() for p in earlier["sessions"]}
+    speakers = {e["speaker"].strip().casefold() for e in entries(earlier.get("transcript") or "")}
+    if name not in attendees & speakers:
+        return False
+    # A source may list a scheduled owner different from the rep who actually spoke.
+    # A genuine rep change also needs the same guest account on both bookings.
+    prior_email = (previous.get("Client Email") or "").strip().casefold()
+    current_email = (row.get("Client Email") or "").strip().casefold()
+    prior_rep = (previous.get("Rep Name") or "").strip().casefold()
+    return bool(rep_labels & attendees & speakers or (
+        current_email and current_email == prior_email and prior_rep in attendees & speakers
+    ))
+
+
 def verified_input(row, history, zoom, outcome, require_history=False, *, sequence_verified=False):
     name = (row.get("Client Name") or "").strip()
     prior = {f.get("Zoom Meeting UUID"): f for record in history.get("records", [])
@@ -249,12 +299,14 @@ def verified_input(row, history, zoom, outcome, require_history=False, *, sequen
         raise ValueError("Wrong recording occurrence")
     if not es or not zoom["sessions"]:
         raise ValueError("Missing transcript or attendance")
-    second = next((e["text"] for e in es[:110] if e["speaker"] == row["Rep Name"] and
-                   re.search(r"\b(?:welcome (?:back )?to|this is|we(?: are|.re) here for) (?:the |your |our )?second (?:call|interview|audition)\b", e["text"], re.I)), None)
+    rep_labels = {p["name"].strip().casefold() for p in rep_sessions(row, zoom["sessions"])}
+    rep_turns = [e for e in es if e["speaker"].strip().casefold() in rep_labels]
+    second = next((e["text"] for e in es[:110] if e["speaker"].strip().casefold() in rep_labels and
+                   re.search(r"\b(?:(?:welcome (?:back )?to|this is|we(?: are|.re) here for) (?:the |your |our )?second (?:call|interview|audition)|on this second (?:call|interview|audition) here)\b", e["text"], re.I)), None)
     if not sequence_verified and not require_history and len(prior) <= 1:
-        sequence_verified = spoken_sequence(es, row["Rep Name"], name)
+        sequence_verified = any(spoken_sequence(es, speaker, name.casefold()) for speaker in {e["speaker"] for e in rep_turns})
     if not sequence_verified and not confirmed_history(row, history) and (require_history or not second):
-        sequence_verified = booked_return(row, history, es)
+        sequence_verified = (not require_history and verified_handoff(row, prior, es, rep_labels)) or booked_return(row, history, es)
         if not sequence_verified:
             raise Ineligible("Second call unconfirmed")
     speakers = {e["speaker"] for e in es if e["speaker"].strip().casefold() == name.casefold()}

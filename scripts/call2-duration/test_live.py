@@ -283,3 +283,33 @@ class LiveTrackerTest(unittest.TestCase):
         ]:
             with self.subTest(r=r, ss=ss, ee=ee), self.assertRaises(IdentityHold):
                 guest_channel(r, ss, ee)
+
+    def test_apparent_handoff_checks_prior_recording_and_rejects_namesakes(self):
+        from live import verified_handoff
+
+        booking = {"Client Name": "Pat Example", "Meeting Title": "Pat Example - Followup"}
+        previous = dict(booking, **{"Rep Name": "Assigned Rep", "Call #": "Call 1",
+                        "Zoom Meeting UUID": "first", "Recording File ID": "captions",
+                        "Automation Key": "source", "Meeting Start Date": "2026-12-07T16:00:00Z"})
+        row = dict(booking, **{"Rep Name": "Actual Rep", "Meeting Start Date": "2026-12-07T20:00:00Z"})
+        cues = [{"speaker": "Actual Rep", "text": "We're trying to avoid scheduling a third call."}]
+        recording = {
+            "uuid": "first", "files": [{"id": "captions", "type": "TRANSCRIPT"}],
+            "sessions": [{"name": "Actual Rep"}, {"name": "Pat Example"}],
+            "transcript": "00:01.000 --> 00:02.000\nActual Rep: Hello.\n\n00:02.000 --> 00:03.000\nPat Example: Hi.",
+        }
+        with patch("live.recording_for", return_value=recording):
+            self.assertTrue(verified_handoff(row, {"first": previous}, cues, {"actual rep"}))
+            self.assertFalse(verified_handoff(row, {"first": previous}, cues, {"unrelated"}))
+            self.assertFalse(verified_handoff(dict(row, **{"Meeting Title": "Other Guest - Followup"}),
+                                              {"first": previous}, cues, {"actual rep"}))
+            self.assertFalse(verified_handoff(row, {"first": previous, "other": previous}, cues, {"actual rep"}))
+
+    def test_rep_alias_requires_matching_account_email(self):
+        from live import rep_sessions
+
+        row = {"Rep Name": "Assigned Rep", "Rep Email": "rep@example.org"}
+        verified = {"name": "Display Alias", "email": "REP@example.org"}
+        self.assertEqual(rep_sessions(row, [verified, {"name": "Unverified Alias"}]), [verified])
+        with self.assertRaises(IdentityHold):
+            rep_sessions(row, [{"name": "Assigned Rep", "email": "other@example.org"}])
