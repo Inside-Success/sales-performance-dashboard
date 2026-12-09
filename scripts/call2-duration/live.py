@@ -84,7 +84,7 @@ def shared_intervals(c, sessions, row):
     return merged, {p["name"] for p in reps} | {c["rep"]}
 
 
-def guest_channel(row, sessions, es):
+def guest_channel(row, sessions, es, *, history=None):
     """Verify the prospect side of a two-endpoint meeting, without naming its voice."""
     def label(value):
         return (value or "").strip().casefold()
@@ -137,10 +137,36 @@ def guest_channel(row, sessions, es):
             for i, (a, b) in enumerate(zip(es[:80], es[1:81]))
             if device and len(guests) == 1 and "end" in a and "start" in b
         )
-        if not (title_matches and greeted and (guest_confirmation or answered)):
+        short_name_verified = (
+            not (guest_confirmation or answered) and greeted and guest == full.split()[0]
+            and label(row.get("Meeting Title")).split(" - ", 1)[0] == full
+            and confirmed_history(row, history)
+            and verified_prior_guest(row, history, full)
+        )
+        if not (title_matches and greeted and (guest_confirmation or answered or short_name_verified)):
             raise IdentityHold("Guest channel has insufficient corroboration")
     return ({e["speaker"] for e in es if label(e["speaker"]) == guest},
             {p["name"] for p in guests})
+
+
+def verified_prior_guest(row, history, name):
+    previous = next(record["fields"] for record in history["records"]
+                    if record["fields"]["Meeting Start Date"] < row["Meeting Start Date"]
+                    and record["fields"].get("Zoom Meeting UUID") != row["Zoom Meeting UUID"])
+    if not all(previous.get(key) for key in ("Automation Key", "Recording File ID")):
+        return False
+    try:
+        earlier = recording_for(previous)
+    except RecordingMissing:
+        return False
+    if (earlier.get("uuid") != previous["Zoom Meeting UUID"] or not any(
+            f["id"] == previous["Recording File ID"] and f["type"] == "TRANSCRIPT" for f in earlier["files"])):
+        raise Reconcile("Prior guest recording mismatch")
+    speakers = {e["speaker"].strip().casefold() for e in entries(earlier.get("transcript") or "")}
+    attendees = {p["name"].strip().casefold() for p in earlier["sessions"]}
+    return name in attendees & speakers and any(
+        p["name"].strip().casefold() in speakers for p in rep_sessions(previous, earlier["sessions"])
+    )
 
 
 def spoken_sequence(es, rep, guest):
@@ -317,7 +343,7 @@ def verified_input(row, history, zoom, outcome, require_history=False, *, sequen
         raise IdentityHold("Cast display name shared by different accounts")
     channel_only = not speakers and not participants
     if channel_only and name and name.casefold() != row["Rep Name"].strip().casefold():
-        speakers, participants = guest_channel(row, zoom["sessions"], es)
+        speakers, participants = guest_channel(row, zoom["sessions"], es, history=history)
     if not name or not speakers or (not channel_only and len(speakers) != 1) or not participants or name.casefold() == row["Rep Name"].strip().casefold():
         raise IdentityHold("Cast identity unavailable")
     c = normalize(row, zoom, second, sorted(speakers), sorted(participants), name, history, tail_check=verify_silence, sequence_verified=sequence_verified, shared_bounds=shared_intervals)
