@@ -69,6 +69,7 @@ def discover(db):
     for key, kind in db.execute("SELECT * FROM training_clip_tracker_evidence"):
         proofs[key].add(kind)
     rows, conflicts, offsets, inventory = {}, set(), set(), set()
+    awaiting_confirmation = set()
     offset = ""
     while True:
         page = with_bridge_retries("Inventory page", bridge, "inventory", {"offset": offset})
@@ -78,13 +79,16 @@ def discover(db):
             if not uid or datetime.fromisoformat(row["Meeting Start Date"]) < START:
                 continue
             inventory.add(uid)
-            tags = proofs[hashlib.sha256(uid.encode()).hexdigest()[:24]]
-            if not eligible(tags):
-                continue
             if (
                 not row.get("Recording File ID")
                 or row.get("Processing Status") != "Processed"
             ):
+                continue
+            occurrence_hash = hashlib.sha256(uid.encode()).hexdigest()[:24]
+            tags = proofs[occurrence_hash]
+            if not eligible(tags):
+                if "duration" in tags and not tags.intersection({"withdrawn", "segment", "excluded"}):
+                    awaiting_confirmation.add(occurrence_hash)
                 continue
             if (
                 uid in rows
@@ -124,6 +128,9 @@ def discover(db):
         len(conflicts),
         flush=True,
     )
+    print("Awaiting Money Minute confirmation:", len(awaiting_confirmation), flush=True)
+    if awaiting_confirmation:
+        print("Pending appointment references:", ", ".join(sorted(awaiting_confirmation)), flush=True)
     return rows
 
 

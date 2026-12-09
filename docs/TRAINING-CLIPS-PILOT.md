@@ -16,6 +16,10 @@ The December 7 Eastern audit found 11 TrainingTube clips and 10 Money Minute row
 
 New TrainingTube reviews require an exact, non-withdrawn Money Minute publication receipt. An existing rendered clip without that confirmation moves to an eligibility hold. The worker retains its Luna receipt, clip ID and media, and removes the held clip from the library and generated Live tab. It restores the same clip after confirmation and exact Sheet readback. The dashboard count is published clips for the selected period and rep. The Money Minute counts appointments, including those that yield no usable clip. Compare the same Eastern dates and occurrence identities when auditing delivery.
 
+### Appointment coverage checks
+
+The hourly log includes a deduplicated count and hashed occurrence references for processed recordings with duration proof that still await Money Minute confirmation. Match these references to the Money Minute scan ledger and verify the actual prior appointment and recording before recovery. A verified rep booking and substantive licensing return can justify a dated, exact-source Money Minute review when earlier-room evidence is incomplete. Preserve unresolved paid claims until an exact provider outcome is available.
+
 ## Call 2 inventory page recovery
 
 During the [December 5 inventory failure](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47485033018), the inventory bridge returned HTTP 502 before the worker queued or reviewed any calls. The [following run](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47490410134) found zero due and verified all 227 Sheet links.
