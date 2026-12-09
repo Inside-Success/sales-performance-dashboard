@@ -251,3 +251,17 @@ count. The chart initially selects the most recent measured day. Empty dates
 show “No measured calls.” Day selection stays in the browser and only changes
 the chart detail. The all-time median now appears inside the chart card and
 retains the original rep sample requirement. The separate overview was removed.
+
+### Rep display names and apparent handoffs
+
+Match a rep's alternate Zoom label through their exact assigned account email.
+Only transcript turns that match a verified rep session can establish a spoken
+second-call cue. A conflicting email on the matching display name remains a hold.
+
+When the prior Call 1 lists a different rep, require a single attended prior
+occurrence within 24 hours, the exact guest name on both bookings, a live rep
+reference to an upcoming third call, and the prior Zoom transcript and
+attendance. The same actual rep may appear on both recordings. A true rep
+change additionally needs matching guest account details on both source bookings
+and the earlier rep's participation in the earlier recording. All normal
+recording coverage and shared-attendance checks still apply.
