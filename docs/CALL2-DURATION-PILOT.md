@@ -265,3 +265,8 @@ attendance. The same actual rep may appear on both recordings. A true rep
 change additionally needs matching guest account details on both source bookings
 and the earlier rep's participation in the earlier recording. All normal
 recording coverage and shared-attendance checks still apply.
+
+A first-name-only guest label may also pass when the two live channels are
+unambiguous, the rep greets that exact first name, the booking matches the
+full guest name, and the same rep's single prior Call 1 has that full name in
+both Zoom attendance and live speech. Conflicting accounts still block recovery.
