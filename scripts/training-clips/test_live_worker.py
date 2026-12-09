@@ -205,6 +205,29 @@ class InventoryRecoveryTests(unittest.TestCase):
                               ["first", "last"])
         self.sync.assert_called_once_with(self.db)
 
+    def test_pending_appointment_is_visible_without_a_paid_review(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        pending = live_worker.hashlib.sha256(b"pending").hexdigest()[:24]
+        query = self.db.execute.side_effect
+
+        def execute(sql, args=()):
+            result = query(sql, args)
+            if "SELECT * FROM training_clip_tracker_evidence" in sql:
+                return result + [(pending, "duration")]
+            return result
+
+        self.db.execute.side_effect = execute
+        self.bridge.side_effect = [self.page(self.calls + ["pending"], "p2"),
+                                   self.page(["pending"])]
+        output = StringIO()
+        with redirect_stdout(output):
+            live_worker.main()
+        self.assertIn("Awaiting Money Minute confirmation: 1", output.getvalue())
+        self.assertIn(pending, output.getvalue())
+        self.assertCountEqual([c.args[1]["uuid"] for c in self.result.call_args_list], self.calls)
+
     def test_exhaustion_fails_job_before_intake_or_paid_work(self):
         failure = HTTPError("masked", 502, "test", {}, None)
         self.bridge.side_effect = [self.page(["first"], "p2")] + [failure] * 4
