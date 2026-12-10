@@ -63,7 +63,8 @@ export async function discoverReadyRecordings({ account, groupId, get, from, unt
     else fault('closer_identity_missing');
   }
 
-  for (const [host, member] of hosts) {
+  async function discoverHost([host, member]) {
+    const ready = [];
     let meetings;
     try {
       meetings = await pages(get, `/users/${encodeURIComponent(host)}/recordings`, {
@@ -72,7 +73,7 @@ export async function discoverReadyRecordings({ account, groupId, get, from, unt
       }, 'meetings');
     } catch {
       fault('closer_recording_listing_failed');
-      continue;
+      return ready;
     }
     for (const meeting of meetings) {
       const startsAt = meeting.start_time || meeting.recording_start;
@@ -94,12 +95,21 @@ export async function discoverReadyRecordings({ account, groupId, get, from, unt
         const uuid = text(meeting.uuid);
         const downloadUrl = text(transcriptFile.download_url || transcriptFile.file_url || transcriptFile.url);
         if (!file || !uuid || !downloadUrl) { fault('incomplete_ready_transcript'); continue; }
-        result.recordings.push({
+        ready.push({
           account, uuid, file, ready: true, closer: true, onlyReadyFile: uniqueFiles.size === 1,
           startsAt, legacyWriteKey, meeting, transcriptFile,
         });
       }
     }
+    return ready;
+  }
+  const scheduledHosts = [...hosts];
+  // Bound concurrent Zoom calls so the larger workspace can finish within
+  // one Code node task without issuing one burst for the whole roster.
+  const parallelHosts = 6;
+  for (let offset = 0; offset < scheduledHosts.length; offset += parallelHosts) {
+    const groups = await Promise.all(scheduledHosts.slice(offset, offset + parallelHosts).map(discoverHost));
+    result.recordings.push(...groups.flat());
   }
   return result;
 }

@@ -35,6 +35,16 @@ export function buildCandidate({intake,recovery,releaseAt,claimOrigin,enableDisc
   if(!/^https:\/\/[a-z0-9.-]+$/i.test(claimOrigin))throw Error('Claim endpoint origin must be HTTPS');
   const target=editing(intake);
   const repair=editing(recovery);
+  const oldPendingKey = "const pending='zoom-pending:'+want['Automation Key'].slice(5,-(want['Recording File ID'].length+1));";
+  const correctedPendingKey = `const occurrenceSuffix=':'+want['Zoom Meeting UUID']+':'+want['Recording File ID'];
+ const account=want['Automation Key']==='zoom'+occurrenceSuffix?'nTC8wAG7SsijjSRAP3IOng':
+  want['Automation Key'].slice(5,-occurrenceSuffix.length);
+ const pending='zoom-pending:'+account+':'+want['Zoom Meeting UUID'];`;
+  for (const n of repair.workflow.nodes) {
+    if (n.parameters.jsCode?.includes(oldPendingKey)) {
+      n.parameters.jsCode=n.parameters.jsCode.replace(oldPendingKey,correctedPendingKey);
+    }
+  }
   const auth=target.node('Claim Classifier Input');
   const code=target.node('MM Checkpoint Airtable Update');
   const conditional=target.node('Create New Transcript?');
@@ -66,9 +76,10 @@ return source.map((item,i)=>{
 return $input.all().flatMap((item,i)=>{
   const base=$(${JSON.stringify(init.name)}).itemMatching(i).json;
   const status=item.json.status;
-  if(status==='held'||status==='retry_preflight')throw Error('Airtable occurrence is held pending exact receipt reconciliation');
-  if(!['write','settled','superseded'].includes(status))throw Error('Unknown Airtable claim status');
-  if(status==='settled' && ${type==='Repair'}) return [{json:{...base.raw,__write:false},pairedItem:{item:i}}];
+  if(!['write','settled','superseded','held','retry_preflight'].includes(status))throw Error('Unknown Airtable claim status');
+  // The repair lane must run its independent verification even when another
+  // writer holds the occurrence. That lane owns the original retry event.
+  if(status!=='write' && ${type==='Repair'}) return [{json:{...base.raw,__write:false},pairedItem:{item:i}}];
   if(status!=='write')return [];
   return [{json:{...base.raw,__write:true},pairedItem:{item:i}}];
 });`});
@@ -100,6 +111,9 @@ return $input.all().map((item,i)=>{
 
   guard(target,'Create Airtable Record','Create');
   guard(target,'Update Airtable Record','Update');
+  const ignore=target.node('Mark Ignored Reconciliation Pending Row').parameters.columns.value;
+  if(!String(ignore['AI Confidence']).includes('cleanupAiConfidence'))throw Error('Ignored-row confidence mapping drifted');
+  ignore['AI Confidence']="={{ ['high','medium','low'].includes($json.cleanupAiConfidence) ? $json.cleanupAiConfidence : 'low' }}";
   guard(target,'Mark Ignored Reconciliation Pending Row','Reject');
   guard(repair,'Apply Saved Intake Update','Repair');
 
@@ -134,7 +148,8 @@ const found=await discoverReadyRecordings({account:cfg.zoomAccountId,groupId:cfg
   from:cfg.windowStartAt,until:cfg.windowEndAt});
 if(!found.complete)throw Error('Zoom forward inventory was incomplete');
 const items=[];
-for(const recording of found.recordings){
+for(const recording of found.recordings.sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt)
+  || a.uuid.localeCompare(b.uuid) || a.file.localeCompare(b.file))){
   const ready=makeReadyIntakeItem({baseline:{...cfg,accountQualified:${Boolean(suffix)}},recording,token});
   items.push({json:{...ready,__mmForwardDiscovery:true},pairedItem:{item:0}});
 }

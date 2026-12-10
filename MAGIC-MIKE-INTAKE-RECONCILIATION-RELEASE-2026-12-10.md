@@ -2,7 +2,7 @@
 
 ## Release status
 
-Draft. The current production Zoom intake `qMQYNQtQbRZWjtG2` remains on published version `317e1c4c-2b55-4544-a9ee-7ac1feacec1f`. Its two Zoom webhooks, hourly trigger, Sonnet 4.6 node and classification prompt remain live. No production database migration, workflow publish, recording replay, or no-show alert change was made.
+Validated candidate pending production cutover. At the initial baseline, the production Zoom intake `qMQYNQtQbRZWjtG2` remains on published version `317e1c4c-2b55-4544-a9ee-7ac1feacec1f`. Its two Zoom webhooks, hourly trigger, Sonnet 4.6 node and classification prompt remain live. The results below distinguish rehearsal evidence from production receipts.
 
 The [provider rehearsal](MAGIC-MIKE-INTAKE-PROVIDER-REHEARSAL-2026-12-10.md) independently confirmed nine Airtable rows and nine Google Docs. It exercised a local n8n integration with an isolated provider bridge. This branch adds a separate release candidate wired against the published graph shapes. Compile and PostgreSQL tests on that candidate do not establish that its native n8n node pairing and credentials work against the actual writer and recovery paths.
 
@@ -26,3 +26,9 @@ The no-show implementation and model experiments are outside this release. The r
 ## Reproduction
 
 Run `node --test scripts/intake-reconciliation-release/*.test.mjs` and run `node scripts/intake-reconciliation-release/claim.pg.mjs` separately with the isolated dependencies from the provider rehearsal. `MAGIC_MIKE_RELEASE_BASELINES` points to the private snapshots of the intake and repair graphs. The command-line graph builder deliberately uses an invalid endpoint and leaves forward discovery off. Never commit generated snapshots. Run the dashboard unit tests `tests/coaching/intake-airtable-claim.test.ts` and `tests/coaching/intake-update-recovery.test.ts`.
+
+## Native rehearsal passed
+
+The n8n 2.50.9 sandbox ran the exported writer slices, their original Airtable nodes, and the existing repair verification against a dedicated Airtable table. A PostgreSQL instance ran the release SQL and the claim API checked the real sandbox Airtable rows. The final bidirectional race run checked six scenarios across 18 n8n execution receipts. Verified the earlier and later race winner, a pending-row promotion, a lost acknowledgement, a cached repair and replay, and the ignored-placeholder update. The exact Zoom inventory Code node paginated a simulated two-page roster. Model outputs and Zoom recordings used synthetic fixtures. No rep no-show output path was part of this rehearsal.
+
+The rehearsal exposed two live-shape edge cases. The main workspace stores its pending key with the account ID even though its final key omits it. Blank AI confidence is invalid for the ignored-row single select. The candidate derives the correct pending key for repair and maps missing confidence to the existing low value. The final full-graph validators returned zero errors and zero invalid connections.
