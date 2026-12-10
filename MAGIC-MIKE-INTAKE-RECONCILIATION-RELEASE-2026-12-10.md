@@ -14,6 +14,10 @@ The production API published both saved workflow updates directly. The active gr
 
 Production webhook `2285950` created one Airtable row. Repeat webhook `2285951` read the same provider record, received the existing settled claim, and ran zero Airtable write nodes. Drive metadata independently verified a transcript document from production webhook `2285970`.
 
+The first [production hourly execution](https://insidesuccess.app.n8n.cloud/workflow/qMQYNQtQbRZWjtG2/executions/2286640) completed at 12:00:41 a.m. Pakistan time on December 11. Both Zoom workspace inventories completed. Each returned one ready recording, and each exact Airtable precheck independently read the same completed row that its production webhook had written. Inside Success matched webhook `2286238` and Legacy Makers matched webhook `2286253`. The hourly execution skipped both recordings and ran zero Airtable writes. The existing repair schedule also completed successfully after cutover. Its actual repair mutation and replay were verified against the isolated Airtable base.
+
+Production confirmed the natural webhook-first overlap. The simultaneous race and timer-first order were forced in the isolated n8n instance.
+
 ## Why this is a coordinated change
 
 The existing Airtable create node retries; a successful create with a lost acknowledgement can therefore create twice. The bounded repair workflow patches Airtable separately. Early exact-key searches are necessary but can become stale. A final create selected before a pending-row write completes can still append a second row after that write unless it checks again under the shared claim.
@@ -26,7 +30,7 @@ Forward discovery reuses Closer group membership, Zoom OAuth, and the existing A
 
 - Before changing the graph again, capture the active input, intake repair and coaching versions. Use the published node connections and provider receipts as the comparison baseline.
 - If activation must be reverted, restore the exact prior intake and repair graphs. The prior published versions were `317e1c4c-2b55-4544-a9ee-7ac1feacec1f` and `2b84d256-6a47-421f-9bc6-f2430e900ba5`. Reapply the saved graph if the API creates a new version on update. Leave settled claim rows in PostgreSQL. A record already committed to Airtable remains authoritative.
-- Check the first natural hourly run for both Zoom inventories, exact precheck results and native writer receipts. A successful workflow run alone cannot prove delivery or the absence of duplicates. If a provider acknowledgement is missing, use exact readback before retrying. The report distinguishes a naturally co-occurring case from the deterministic race proven in the sandbox.
+- Monitor both Zoom inventories, the number and age of deferred eligible recordings, and Airtable writer receipts on future hourly runs. If settlement is missing, use exact Airtable readback before retrying. An unresolved write stays held when the provider result is ambiguous.
 - The no-show alert logic and alternative classification models are outside this release.
 
 ## Reproduction
@@ -35,7 +39,7 @@ Run `node --test scripts/intake-reconciliation-release/*.test.mjs` and run `node
 
 ## Native rehearsal passed
 
-The n8n 2.50.9 sandbox ran the exported writer slices, their original Airtable nodes, and the existing repair verification against a dedicated Airtable table. A PostgreSQL instance ran the release SQL and the claim API checked the real sandbox Airtable rows. The final bidirectional race run checked six scenarios across 18 n8n execution receipts. Verified the earlier and later race winner, a pending-row promotion, a lost acknowledgement, a cached repair and replay, and the ignored-placeholder update. The exact Zoom inventory Code node paginated a simulated two-page roster. Model outputs and Zoom recordings used synthetic fixtures. No rep no-show output path was part of this rehearsal.
+The n8n 2.50.9 sandbox ran the exported writer slices, their original Airtable nodes, and the existing repair verification against a dedicated Airtable table. A PostgreSQL instance ran the release SQL and the claim API checked the real sandbox Airtable rows. The final bidirectional race run checked six scenarios across 18 n8n execution receipts. Verified the earlier and later race winner, a pending-row promotion, an Airtable write whose claim settlement failed, a cached repair and replay, and the ignored-placeholder update. The exact Zoom inventory Code node paginated a simulated two-page roster. Model outputs and Zoom recordings used synthetic fixtures. No rep no-show output path was part of this rehearsal.
 
 The rehearsal exposed two live-shape edge cases. The main workspace stores its pending key with the account ID even though its final key omits it. Blank AI confidence is invalid for the ignored-row single select. The candidate derives the correct pending key for repair and maps missing confidence to the existing low value. The final full-graph validators returned zero errors and zero invalid connections.
 
