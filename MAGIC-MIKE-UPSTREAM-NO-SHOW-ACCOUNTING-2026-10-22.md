@@ -41,3 +41,7 @@ After reconciliation: 142 done claims, zero running claims. AI recovery cost: $0
 ## Rollback
 
 Use `tests/fixtures/upstream-no-show-before.json` to restore only the previous accounting code and remove the one added true-branch connection, then publish and verify. n8n MCP pre-change snapshot 714 also exists. Preserve the historical receipts/claims: they describe verified completed no-shows and must not be deleted or replayed. No application rollback is required.
+
+## December 10 isolated follow-up
+
+The released accounting rules above remain in effect. The [isolated rep no-show verifier](MAGIC-MIKE-INTAKE-RECONCILIATION-ISOLATED-2026-12-10.md#rep-no-show-decision) uses exact booking and room evidence and one booking-level claim across both manager routes. It has no live wiring.
