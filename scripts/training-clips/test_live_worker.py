@@ -246,3 +246,33 @@ class InventoryRecoveryTests(unittest.TestCase):
             live_worker.main()
         self.sleep.assert_not_called()
         self.review.assert_not_called()
+
+
+class ReviewedInventoryTests(unittest.TestCase):
+    def test_only_exact_reviewed_call_one_reaches_intake(self):
+        db = MagicMock()
+        file_id = "1ab00000-0000-0000-0000-000000000000"
+        doc_id = "verified-source-document"
+        proof = f"reviewed:{file_id}:{doc_id}"
+
+        def tags(uid, *kinds):
+            digest = live_worker.hashlib.sha256(uid.encode()).hexdigest()[:24]
+            return [(digest, kind) for kind in kinds]
+
+        db.execute.return_value = (
+            tags("verified", "intro", proof)
+            + tags("wrong-document", "intro", proof)
+            + tags("withdrawn", "intro", "withdrawn", proof)
+        )
+        records = InventoryRecoveryTests.page(
+            ["verified", "wrong-document", "withdrawn", "unverified"]
+        )["records"]
+        for record in records:
+            record["fields"].update({"Call #": "Call 1", "Recording File ID": file_id,
+                                     "Transcript Google Doc ID": doc_id})
+        records[1]["fields"]["Transcript Google Doc ID"] = "different-document"
+        with patch.object(live_worker, "bridge", side_effect=[
+            {"records": []}, {"records": records}
+        ]) as bridge:
+            self.assertEqual(list(live_worker.discover(db)), ["verified"])
+        self.assertEqual(bridge.call_args.args, ("inventory", {"offset": "", "reviewedFiles": [file_id]}))

@@ -64,44 +64,73 @@ def eligible(tags):
     return "intro" in tags and "withdrawn" not in tags
 
 
+def inventory_pages(**scope):
+    offsets = set()
+    offset = ""
+    while True:
+        page = with_bridge_retries("Inventory page", bridge, "inventory", {"offset": offset, **scope})
+        yield from page["records"]
+        offset = page.get("offset")
+        if not offset:
+            return
+        if offset in offsets:
+            raise ValueError("Repeated inventory page")
+        offsets.add(offset)
+
+
 def discover(db):
     proofs = defaultdict(set)
     for key, kind in db.execute("SELECT * FROM training_clip_tracker_evidence"):
         proofs[key].add(kind)
-    rows, conflicts, offsets, inventory = {}, set(), set(), set()
+    rows, conflicts, inventory = {}, set(), set()
     awaiting_confirmation = set()
-    offset = ""
-    while True:
-        page = with_bridge_retries("Inventory page", bridge, "inventory", {"offset": offset})
-        for record in page["records"]:
+    for record in inventory_pages():
+        row = record["fields"]
+        uid = row.get("Zoom Meeting UUID")
+        if not uid or datetime.fromisoformat(row["Meeting Start Date"]) < START:
+            continue
+        inventory.add(uid)
+        if (
+            not row.get("Recording File ID")
+            or row.get("Processing Status") != "Processed"
+        ):
+            continue
+        occurrence_hash = hashlib.sha256(uid.encode()).hexdigest()[:24]
+        tags = proofs[occurrence_hash]
+        if not eligible(tags):
+            if "duration" in tags and not tags.intersection({"withdrawn", "segment", "excluded"}):
+                awaiting_confirmation.add(occurrence_hash)
+            continue
+        if (
+            uid in rows
+            and rows[uid]["Recording File ID"] != row["Recording File ID"]
+        ):
+            conflicts.add(uid)
+        rows[uid] = dict(row, source_id=record["id"])
+    # An operator-confirmed Call 1 enters only by its exact published recording evidence.
+    seen = {hashlib.sha256(uid.encode()).hexdigest()[:24] for uid in rows}
+    matches = {
+        (key, file_id, doc_id)
+        for key, tags in proofs.items() if key not in seen and eligible(tags)
+        for tag in tags if tag.startswith("reviewed:")
+        for _, file_id, doc_id in [tag.split(":", 2)]
+    }
+    files = sorted({file_id for _, file_id, _ in matches})
+    for start in range(0, len(files), 25):
+        for record in inventory_pages(reviewedFiles=files[start:start + 25]):
             row = record["fields"]
             uid = row.get("Zoom Meeting UUID")
-            if not uid or datetime.fromisoformat(row["Meeting Start Date"]) < START:
+            file_id = row.get("Recording File ID")
+            doc_id = row.get("Transcript Google Doc ID")
+            if (not uid or row.get("Call #") != "Call 1" or row.get("Processing Status") != "Processed"
+                    or datetime.fromisoformat(row["Meeting Start Date"]) < START):
                 continue
-            inventory.add(uid)
-            if (
-                not row.get("Recording File ID")
-                or row.get("Processing Status") != "Processed"
-            ):
-                continue
-            occurrence_hash = hashlib.sha256(uid.encode()).hexdigest()[:24]
-            tags = proofs[occurrence_hash]
-            if not eligible(tags):
-                if "duration" in tags and not tags.intersection({"withdrawn", "segment", "excluded"}):
-                    awaiting_confirmation.add(occurrence_hash)
-                continue
-            if (
-                uid in rows
-                and rows[uid]["Recording File ID"] != row["Recording File ID"]
-            ):
-                conflicts.add(uid)
-            rows[uid] = dict(row, source_id=record["id"])
-        offset = page.get("offset")
-        if not offset:
-            break
-        if offset in offsets:
-            raise ValueError("Repeated inventory page")
-        offsets.add(offset)
+            key = hashlib.sha256(uid.encode()).hexdigest()[:24]
+            if (key, file_id, doc_id) in matches:
+                if uid in rows and rows[uid]["Recording File ID"] != file_id:
+                    conflicts.add(uid)
+                inventory.add(uid)
+                rows[uid] = dict(row, source_id=record["id"])
     with db.transaction(), db.cursor() as cur:
         cur.executemany(
             """INSERT INTO training_clip_live(occurrence,source_id,file_id,started_at)

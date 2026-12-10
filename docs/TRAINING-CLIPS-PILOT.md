@@ -16,6 +16,10 @@ The December 7 Eastern audit found 11 TrainingTube clips and 10 Money Minute row
 
 New TrainingTube reviews require an exact, non-withdrawn Money Minute publication receipt. An existing rendered clip without that confirmation moves to an eligibility hold. The worker retains its Luna receipt, clip ID and media, and removes the held clip from the library and generated Live tab. It restores the same clip after confirmation and exact Sheet readback. The dashboard count is published clips for the selected period and rep. The Money Minute counts appointments, including those that yield no usable clip. Compare the same Eastern dates and occurrence identities when auditing delivery.
 
+### Exact reviewed calls with a Call 1 intake label
+
+Apply `migrations/20261210_training_clip_reviewed_intake.sql` and deploy the inventory bridge expression before enabling this worker version. Money Minute’s published exact-source review can qualify a mislabeled Call 1, as in Cristian Turri’s December 9 recording. The worker queries the read-only inventory for only the reviewed recording file IDs absent from ordinary intake. It requires the same Zoom occurrence, transcript file, and transcript document, and checks for withdrawal and processed status before the usual queue and receipt gates. The original intake label stays in Airtable. Ordinary Call 1 records are ineligible.
+
 ### Appointment coverage checks
 
 The hourly log includes a deduplicated count and hashed occurrence references for processed recordings with duration proof that still await Money Minute confirmation. Match these references to the Money Minute scan ledger and verify the actual prior appointment and recording before recovery. A verified rep booking and substantive licensing return can justify a dated, exact-source Money Minute review when earlier-room evidence is incomplete. Preserve unresolved paid claims until an exact provider outcome is available.

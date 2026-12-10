@@ -44,7 +44,7 @@
           "parameters": [
             {
               "name": "filterByFormula",
-              "value": "AND({Call #}='Call 2+',{Meeting Start Date}>='2026-11-30T05:00:00Z')"
+              "value": "={{ (() => {\n  const files = $json.body.reviewedFiles;\n  const cutoff = \"{Meeting Start Date}>='2026-11-30T05:00:00Z'\";\n  if (files === undefined) return \"AND({Call #}='Call 2+',\" + cutoff + \")\";\n  if (!Array.isArray(files) || !files.length || files.length > 25 ||\n      files.some(file => typeof file !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(file))) return \"FALSE()\";\n  const matches = files.map(file => \"{Recording File ID}=\" + JSON.stringify(file));\n  return \"AND({Call #}='Call 1',\" + cutoff + \",OR(\" + matches.join(\",\") + \"))\";\n})() }}"
             },
             {
               "name": "pageSize",
