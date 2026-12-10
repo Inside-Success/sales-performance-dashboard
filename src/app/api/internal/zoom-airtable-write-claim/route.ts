@@ -10,7 +10,13 @@ const source = {
   file: z.string().min(1).max(128).optional(),
   owner: z.string().regex(/^\d+:[A-Za-z0-9_-]{1,80}:\d+$/),
 };
+const candidate = z.object({
+  occurrence: z.string().min(1).max(128).regex(/^[^:]+$/),
+  file: z.string().min(1).max(128).regex(/^[^:]+$/),
+});
+const terminalCategories = new Set(["internal_team_meeting", "training_or_roleplay", "admin_or_ops", "not_sales"]);
 const requestSchema = z.discriminatedUnion("action", [
+  z.object({action:z.literal("discovery"),account:source.account,candidates:z.array(candidate).max(100)}),
   z.object({
     ...source, action: z.literal("reserve"),
     expectedRecordId: z.string().regex(/^rec[A-Za-z0-9]+$/).optional(),
@@ -89,6 +95,17 @@ async function findConfirmedRecord(x: LookupInput) {
     message.startsWith("Waiting for Zoom transcript")) ? id : null;
 }
 
+function isTerminalExclusion(raw: unknown) {
+  let parsed = raw;
+  if (typeof parsed === "string") {
+    try { parsed = JSON.parse(parsed); } catch { return false; }
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+  const output = parsed as Record<string, unknown>;
+  return output.is_sales_call === false && typeof output.decision_category === "string" &&
+    terminalCategories.has(output.decision_category);
+}
+
 export async function POST(request: Request) {
   const secret = Buffer.from(process.env.INGEST_SECRET || "");
   const supplied = Buffer.from(request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "");
@@ -97,7 +114,8 @@ export async function POST(request: Request) {
   }
 
   const result = requestSchema.safeParse(await request.json().catch(() => null));
-  if (!result.success || (result.data.kind === "final") !== Boolean(result.data.file)) {
+  if (!result.success || (result.data.action !== "discovery" &&
+      (result.data.kind === "final") !== Boolean(result.data.file))) {
     return Response.json({ error: "Invalid Airtable effect identity" }, { status: 400 });
   }
   const x = result.data;
@@ -108,6 +126,17 @@ export async function POST(request: Request) {
   if (!url) return Response.json({ error: "Claim store unavailable" }, { status: 503 });
 
   const sql = neon(url);
+  if (x.action === "discovery") {
+    const requested = [...new Set(x.candidates.map(c => x.account === "nTC8wAG7SsijjSRAP3IOng"
+      ? `zoom:${c.occurrence}:${c.file}` : `zoom:${x.account}:${c.occurrence}:${c.file}`))];
+    if (!requested.length) return Response.json({ excluded: [] });
+    const stored = await sql`SELECT DISTINCT ON (automation_key) automation_key, output
+      FROM zoom_intake_classifications
+      WHERE automation_key = ANY(${requested}::text[]) AND output IS NOT NULL
+      ORDER BY automation_key, lease_until DESC, owner_execution DESC`;
+    const excluded = stored.filter(row => isTerminalExclusion(row.output)).map(row => row.automation_key);
+    return Response.json({ excluded });
+  }
   const key = JSON.stringify([x.kind, x.file ?? null]);
   if (x.action === "reserve") {
     const [row] = await sql`SELECT zoom_airtable_reserve(${x.account}, ${x.occurrence}, ${key}, ${x.owner}) AS result`;

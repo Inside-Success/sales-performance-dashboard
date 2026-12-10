@@ -148,13 +148,48 @@ return items;`});
       if(!target.workflow.connections[eligible.name].main[0].some(edge=>edge.node===fetchContext.name)) {
         throw Error('Published reconciliation fan-in drifted');
       }
+      const group=target.add('MM Group Discovery Checks'+suffix,code,{jsCode:`
+const groups = new Map();
+$input.all().forEach((item,i)=>{
+  const raw=item.json;
+  const account=raw.zoomAccountId;
+  if(!account)throw Error('Missing Zoom discovery workspace');
+  const buckets=groups.get(account)??[];
+  if(!buckets.length||buckets.at(-1).length>=100)buckets.push([]);
+  buckets.at(-1).push({raw,index:i});
+  groups.set(account,buckets);
+});
+return [...groups].flatMap(([account,buckets])=>buckets.map(bucket=>({
+  json:{account,items:bucket.map(x=>x.raw),candidates:bucket.map(x=>({
+    occurrence:x.raw.meetingUuid,file:x.raw.recordingFileId,
+  }))},pairedItem:bucket.map(x=>({item:x.index})),
+}))); `});
+      const inspect=addClaim(target,'MM Read Exact Classification Receipts'+suffix,
+        "{action:'discovery',account:$json.account,candidates:$json.candidates}");
       const cap=target.add('MM Bound New Discovery'+suffix,code,{jsCode:`
 let discovered=0;
 return $input.all().flatMap((item,index)=>{
-  if(item.json.__mmForwardDiscovery===true && ++discovered>2)return [];
-  return [{json:item.json,pairedItem:{item:index}}];
+  const excluded=item.json.excluded;
+  if(!Array.isArray(excluded))throw Error('Missing exact discovery receipt list');
+  const original=$(${JSON.stringify(group.name)}).itemMatching(index).json.items;
+  const keys=new Set(original.map(x=>x.automationKey));
+  if(excluded.some(key=>!keys.has(key)))throw Error('Discovery receipt returned outside the expected source batch');
+  const terminal=new Set(excluded);
+  return original.flatMap(raw=>{
+    if(raw.__mmForwardDiscovery===true&&(terminal.has(raw.automationKey)||++discovered>2))return [];
+    return [{json:raw,pairedItem:{item:index}}];
+  });
 });`});
-      target.wire(eligible,cap);
+      const dispatch=target.add('MM Is Forward Discovery'+suffix,conditional,{conditions:{
+        options:{version:3,caseSensitive:true,leftValue:'',typeValidation:'strict'},
+        conditions:[{id:randomUUID(),leftValue:'={{ $json.__mmForwardDiscovery === true }}',rightValue:true,
+          operator:{type:'boolean',operation:'equals'}}],combinator:'and',
+      }});
+      target.wire(eligible,dispatch);
+      target.wire(dispatch,group);
+      target.wire(dispatch,fetchContext,1);
+      target.wire(group,inspect);
+      target.wire(inspect,cap);
       target.wire(cap,fetchContext);
     }
   }

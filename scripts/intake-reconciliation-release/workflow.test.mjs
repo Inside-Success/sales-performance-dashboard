@@ -36,3 +36,14 @@ test('both live graph snapshots compile and preserve AI, triggers, and writer er
     assert.equal(edge(intake,'Schedule Reconciliation').length,edge(graph(live),'Schedule Reconciliation').length+(enableDiscovery?2:0));
   }
 });
+
+test('known terminal results do not spend the forward hourly batch capacity', {skip:!root},()=>{
+  const {intake}=buildCandidate({intake:load('qMQYNQtQbRZWjtG2'),recovery:load('4WXlEbkTrja4AjRa'),
+    claimOrigin:'https://example.invalid',releaseAt:'2026-12-10T00:00:00Z',enableDiscovery:true});
+  const source=['rejected','first','second','deferred'].map(automationKey=>({automationKey,__mmForwardDiscovery:true}));
+  const execute=new Function('$input','$',node(intake,'MM Bound New Discovery').parameters.jsCode);
+  const items=execute({all:()=>[{json:{excluded:['rejected']}}]},()=>({itemMatching:()=>({json:{items:source}})}));
+  assert.deepEqual(items.map(x=>x.json.automationKey),['first','second']);
+  assert.throws(()=>execute({all:()=>[{json:{excluded:['wrong-account-key']}}]},
+    ()=>({itemMatching:()=>({json:{items:source}})})));
+});

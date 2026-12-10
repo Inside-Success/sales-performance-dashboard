@@ -60,6 +60,18 @@ describe("isolated intake write claim", () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 
+  it("returns only a structured terminal exclusion to forward discovery", async () => {
+    query.mockResolvedValueOnce([
+      { automation_key: "zoom:kept:vtt", output: { is_sales_call: true } },
+      { automation_key: "zoom:excluded:vtt", output: '{"is_sales_call":false,"decision_category":"training_or_roleplay"}' },
+      { automation_key: "zoom:ambiguous:vtt", output: { is_sales_call: false } },
+    ]);
+    const result = await POST(request({ action:"discovery", account, candidates:[
+      {occurrence:"kept",file:"vtt"},{occurrence:"excluded",file:"vtt"},{occurrence:"ambiguous",file:"vtt"},
+    ] }));
+    expect(await result.json()).toEqual({ excluded:["zoom:excluded:vtt"] });
+  });
+
   it("keeps the preview route closed to the production database", async () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     expect((await POST(request())).status).toBe(503);
