@@ -13,7 +13,10 @@ function intakeUpdatePatch(payload,record){
  const old=record.fields||{},want=p.fields,before=p.before||{},clean=v=>String(v??'').trim();
  if(record.id!==p.record_id)throw Error('Intake recovery record ID mismatch');
  if(clean(old['Zoom Meeting UUID'])!==clean(want['Zoom Meeting UUID'])||clean(old['Meeting ID'])!==clean(want['Meeting ID']))throw Error('Intake recovery meeting identity conflict');
- const pending='zoom-pending:'+want['Automation Key'].slice(5,-(want['Recording File ID'].length+1));
+ const occurrenceSuffix=':'+want['Zoom Meeting UUID']+':'+want['Recording File ID'];
+ const account=want['Automation Key']==='zoom'+occurrenceSuffix?'nTC8wAG7SsijjSRAP3IOng':
+  want['Automation Key'].slice(5,-occurrenceSuffix.length);
+ const pending='zoom-pending:'+account+':'+want['Zoom Meeting UUID'];
  if(![want['Automation Key'],pending].includes(old['Automation Key']))throw Error('Intake recovery automation key conflict');
  for(const k of ['Recording File ID','Transcript Google Doc ID','Meeting Transcript Link'])if(clean(old[k])&&clean(old[k])!==clean(want[k]))throw Error('Intake recovery document or recording conflict');
  if(clean(old['Call #'])&&old['Call #']!=='Unknown'&&old['Call #']!==want['Call #'])throw Error('Intake recovery call classification conflict');
