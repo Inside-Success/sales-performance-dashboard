@@ -1,4 +1,4 @@
-# Magic Mike reconciliation release candidate
+# Magic Mike reconciliation release
 
 ## Release status
 
@@ -18,9 +18,9 @@ Production webhook `2285950` created one Airtable row. Repeat webhook `2285951` 
 
 The existing Airtable create node retries; a successful create with a lost acknowledgement can therefore create twice. The bounded repair workflow patches Airtable separately. Early exact-key searches are necessary but can become stale. A final create selected before a pending-row write completes can still append a second row after that write unless it checks again under the shared claim.
 
-The candidate uses a durable PostgreSQL claim across the existing create, update, ignored-placeholder, and recovery writes. Keep account-qualified scope for both occurrences and files. Preserve original Airtable key formats. After the claim, read Airtable again and verify the target ID, occurrence and source. A newly discovered pending row invalidates a stale create plan. Only release a claim without a receipt when the workflow has not received permission to dispatch. After dispatch, require an exact Airtable result before settlement. A duplicate execution cannot take over an uncertain claim just because time passed.
+The release uses a durable PostgreSQL claim across the existing create, update, ignored-placeholder, and recovery writes. Keep account-qualified scope for both occurrences and files. Preserve original Airtable key formats. After the claim, read Airtable again and verify the target ID, occurrence and source. A newly discovered pending row invalidates a stale create plan. Only release a claim without a receipt when the workflow has not received permission to dispatch. After dispatch, require an exact Airtable result before settlement. A duplicate execution cannot take over an uncertain claim just because time passed.
 
-The forward discovery draft has a cutover floor and a bounded overlap window. Both workspace branches reuse the Closer membership, OAuth credentials and intake precheck. Preserve the existing pending sweep. Do not enable the forward branch until dry scheduling shows admission fairness for rejected recordings without exact Airtable rows, duplicate pages, ready arrivals across both accounts and temporary provider visibility gaps. The draft checks exact recording-level classification receipts before admission so explicit non-sales exclusions do not consume the per-run cap. A malformed or cross-account result fails closed. Validate prolonged backlog behavior in n8n before cutover.
+Forward discovery reuses Closer group membership, Zoom OAuth, and the existing Airtable precheck in both workspaces. The existing pending sweep still runs. Discovery uses up to 48 hours of overlap with a cutover floor, then admits up to two eligible recordings per workspace on each hourly run, oldest first. Explicit non-sales results with an exact recording-level receipt do not consume the cap. A malformed or cross-account result fails closed. Monitor candidate deferrals and the age of the oldest eligible recording if the cap is reached repeatedly.
 
 ## Rollback and monitoring
 
@@ -38,3 +38,5 @@ Run `node --test scripts/intake-reconciliation-release/*.test.mjs` and run `node
 The n8n 2.50.9 sandbox ran the exported writer slices, their original Airtable nodes, and the existing repair verification against a dedicated Airtable table. A PostgreSQL instance ran the release SQL and the claim API checked the real sandbox Airtable rows. The final bidirectional race run checked six scenarios across 18 n8n execution receipts. Verified the earlier and later race winner, a pending-row promotion, a lost acknowledgement, a cached repair and replay, and the ignored-placeholder update. The exact Zoom inventory Code node paginated a simulated two-page roster. Model outputs and Zoom recordings used synthetic fixtures. No rep no-show output path was part of this rehearsal.
 
 The rehearsal exposed two live-shape edge cases. The main workspace stores its pending key with the account ID even though its final key omits it. Blank AI confidence is invalid for the ignored-row single select. The candidate derives the correct pending key for repair and maps missing confidence to the existing low value. The final full-graph validators returned zero errors and zero invalid connections.
+
+A follow-up native replay added the real scheduled Airtable search and exact precheck nodes to the existing rehearsal. The pending and forward lanes ran in the same scheduled execution, each skipped its own completed Airtable record, and each wrote its own missing source once. The real Airtable readback confirmed one row per occurrence. Both controlled race orders still passed. This replay covered seven cases across 22 n8n execution receipts.

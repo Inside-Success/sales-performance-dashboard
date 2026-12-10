@@ -46,6 +46,7 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
   const claims: Array<{ request: Record<string, string>; response: Record<string, string> }> = [];
   const faulty = new Set<string>();
   const inventoryKeys = new Set<string>();
+  const prechecked = new Map<string, string>();
   const failures: string[] = [];
   let server: ReturnType<typeof createServer> | undefined;
   let n8n: ChildProcess | undefined;
@@ -55,6 +56,7 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
     end: () => Promise<void>;
   } | undefined;
   let scheduled: Record<string, unknown>[] = [];
+  let pendingScheduled: Record<string, unknown>[] = [];
   let hold: { occurrence: string; proceed: Promise<void>; release: () => void } | undefined;
 
   async function until<T>(f: () => T | Promise<T>, name: string, ms = 28000): Promise<NonNullable<T>> {
@@ -106,8 +108,10 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
       try {
         if (req.url === "/fixture") {
           const items = scheduled;
+          const pending = pendingScheduled;
           scheduled = [];
-          res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ items }));
+          pendingScheduled = [];
+          res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ items, pending }));
           return;
         }
         if (req.url?.startsWith("/synthetic-zoom/")) {
@@ -125,6 +129,14 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
               }]};
             })();
           res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(body));
+          return;
+        }
+        if (req.url === "/precheck-receipt") {
+          let raw = "";
+          for await (const chunk of req) raw += chunk;
+          const receipt = JSON.parse(raw);
+          prechecked.set(receipt.key, receipt.record);
+          res.writeHead(200, {"Content-Type": "application/json"}).end('{"ok":true}');
           return;
         }
         if (req.url === "/inventory-receipt") {
@@ -261,7 +273,23 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
       await until(()=>state(hourlyFirst.meetingUuid,"held"),"the webhook reached the timer's in-flight claim");
     } finally { release(); hold=undefined; }
     await until(()=>persisted(hourlyFirst.meetingUuid),"timer-first native Airtable write");
-    expect(await records(hourlyFirst.meetingUuid)).toHaveLength(1);
+    const hourlyFirstRows = await records(hourlyFirst.meetingUuid);
+    expect(hourlyFirstRows).toHaveLength(1);
+
+    const forwardMissing = source("forward-precheck-new");
+    const pendingMissing = source("pending-precheck-new");
+    scheduled = [hourlyFirst, forwardMissing]
+      .map(item => ({...item, source:"reconciliation", __mmForwardDiscovery:true}));
+    pendingScheduled = [fixture, pendingMissing].map(item => ({...item, source:"reconciliation"}));
+    await until(() => prechecked.size === 2, "the two scheduled lanes each read and skipped their completed row");
+    expect(prechecked.get(hourlyFirst.automationKey)).toBe(hourlyFirstRows[0].id);
+    expect(prechecked.get(fixture.automationKey)).toBe(actual[0].id);
+    await until(async () => (await persisted(forwardMissing.meetingUuid)) &&
+      (await persisted(pendingMissing.meetingUuid)), "each scheduled lane writes its own missing source");
+    expect(await records(forwardMissing.meetingUuid)).toHaveLength(1);
+    expect(await records(pendingMissing.meetingUuid)).toHaveLength(1);
+    expect(claims.filter(x => x.request.action === "reserve" &&
+      [fixture.meetingUuid, hourlyFirst.meetingUuid].includes(x.request.occurrence))).toHaveLength(4);
 
     const lost = source("lost-ack");
     faulty.add(lost.meetingUuid);
@@ -316,7 +344,7 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
     const owner = state(fixture.meetingUuid,"held")?.request.owner.split(":")[0];
     expect(executionRows).toContain(owner+"|trigger|success");
     expect(executionRows.filter(x=>x.includes("|webhook|success")).length).toBeGreaterThanOrEqual(5);
-    console.log(JSON.stringify({prefix,exactCases:6,racingOneGrant:true,recoveredLostAck:true,
+    console.log(JSON.stringify({prefix,exactCases:7,bothSchedulePrechecks:true,racingOneGrant:true,recoveredLostAck:true,
       writerKinds:["Create","Update","Repair","Reject"],nativeExecutions:executionRows.length}));
   } finally {
     hold?.release();

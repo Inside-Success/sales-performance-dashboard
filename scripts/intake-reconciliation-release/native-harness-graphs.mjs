@@ -55,7 +55,9 @@ export function nativeGraphs({intake,recovery,origin,base,table,airtableCredenti
     'Update Airtable Record','Create Airtable Record','Prepare Ignored Reconciliation Cleanup','Has Ignored Reconciliation Pending Row?',
     'Mark Ignored Reconciliation Pending Row','Schedule Reconciliation','MM Group Discovery Checks',
     'MM Forward Discovery Context','MM Forward Inventory',
-    'MM Read Exact Classification Receipts','MM Bound New Discovery']);
+    'Prepare Reconciliation Airtable Precheck','Search Reconciliation Existing Airtable',
+    'Attach Reconciliation Precheck Result','Reconciliation Needs Processing?',
+    'MM Is Forward Discovery','MM Read Exact Classification Receipts','MM Bound New Discovery']);
   const repairNodes=new Set(['Read Saved Airtable Update','Read Current Intake Record','Guard Saved Intake Update',
     'Needs Intake Update?','Apply Saved Intake Update','Verify Current Intake Record','Confirm Saved Intake Update']);
   const a=subset(candidates.intake,0,n=>intakeNodes.has(n.name)||n.name.startsWith('MM Reconcile '));
@@ -67,7 +69,15 @@ export function nativeGraphs({intake,recovery,origin,base,table,airtableCredenti
   const flatten=a.add('Unpack Scheduled Items','code',2,{jsCode:'return ($input.first().json.items || []).map(json=>({json}));'});
   a.append('Schedule Reconciliation',get.name);
   a.append(get.name,flatten.name);
-  a.append(flatten.name,'MM Group Discovery Checks');
+  const pending=a.add('Unpack Pending Scheduled Items','code',2,{jsCode:'return ($input.first().json.pending || []).map(json=>({json}));'});
+  a.append(get.name,pending.name);
+  a.append(flatten.name,'Prepare Reconciliation Airtable Precheck');
+  a.append(pending.name,'Prepare Reconciliation Airtable Precheck');
+  a.append('MM Is Forward Discovery','Prepare Airtable Write',1);
+  const skipped=a.add('Observe Completed Precheck','httpRequest',4.2,{method:'POST',url:origin+'/precheck-receipt',
+    sendBody:true,specifyBody:'json',jsonBody:'={{ JSON.stringify({ key:$json.automationKey, record:$json.reconciliationPrecheckRecordId }) }}',
+    options:{timeout:10000}});
+  a.append('Reconciliation Needs Processing?',skipped.name,1);
   a.append('MM Bound New Discovery','Prepare Airtable Write');
   const inventory=a.add('Synthetic Inventory Probe','webhook',2.1,{path:'mm-qa-native-inventory',
     httpMethod:'POST',responseMode:'onReceived',options:{}});
