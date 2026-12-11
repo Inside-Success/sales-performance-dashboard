@@ -24,6 +24,10 @@ Apply `migrations/20261210_training_clip_reviewed_intake.sql` and deploy the inv
 
 The hourly log includes a deduplicated count and hashed occurrence references for processed recordings with duration proof that still await Money Minute confirmation. Match these references to the Money Minute scan ledger and verify the actual prior appointment and recording before recovery. A verified rep booking and substantive licensing return can justify a dated, exact-source Money Minute review when earlier-room evidence is incomplete. Preserve unresolved paid claims until an exact provider outcome is available.
 
+## Runner media tools
+
+The hourly worker uses Ubuntu 24.04 and checks a small H.264/AAC encode before starting intake. If FFmpeg or ffprobe is missing, installation uses Ubuntu’s own package sources with download retries. This avoids the unrelated package repository failure that stopped the December 10 and 11 runs before any calls were queued.
+
 ## Call 2 inventory page recovery
 
 During the [December 5 inventory failure](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47485033018), the inventory bridge returned HTTP 502 before the worker queued or reviewed any calls. The [following run](https://github.com/Inside-Success/sales-performance-dashboard/actions/runs/47490410134) found zero due and verified all 227 Sheet links.
