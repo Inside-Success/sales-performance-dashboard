@@ -41,25 +41,104 @@ def count_reader(label):
         counts[label] += 1
 
 
-def source_read(tag, body):
-    operation = ("airtable_record" if "id" in body else "airtable_history") if tag == "source" else f"zoom_{tag}"
+batch_results = ContextVar("batch_results", default=None)
+BATCH_SIZE = 4
+
+
+def read_key(tag, body):
+    return tag, json.dumps(body, sort_keys=True)
+
+
+def reader_request(tag, body, operation, *, batch=False):
     readers = json.loads(os.environ["CALL2_READERS"])
-    req = urllib.request.Request(readers[tag], json.dumps(body).encode(), {
+    request = urllib.request.Request(readers[tag] + ("-batch-v1" if batch else ""), json.dumps(body).encode(), {
         "Content-Type": "application/json", "X-Tracker-Access": readers["key"],
     })
     count_reader(operation)
     try:
-        with urllib.request.urlopen(req, timeout=70) as response:
-            value = json.load(response)
+        with urllib.request.urlopen(request, timeout=45 if batch else 70) as response:
+            return json.load(response)
     except urllib.error.HTTPError as error:
         count_reader(f"{operation}_http_{error.code}")
         error.add_note("source reader")
         raise
+
+
+def source_read(tag, body):
+    operation = ("airtable_record" if "id" in body else "airtable_history") if tag == "source" else f"zoom_{tag}"
+    cached = batch_results.get()
+    value = cached.get(read_key(tag, body)) if cached is not None else None
+    if value is None:
+        value = reader_request(tag, body, operation)
     if tag in ("legacy", "main") and value == {"problem": "meetings Request failed with status code 404"}:
         raise RecordingMissing("Zoom recording unavailable")
     if not value or "problem" in value:
         raise ValueError("Source unavailable")
     return value
+
+
+def fetch_batch(cache, tag, bodies, operation):
+    requests = list({read_key(tag, body): body for body in bodies}.items())
+    counts = reader_counts.get()
+    if len(requests) < 2 or (counts is not None and counts["batch_fallback"]):
+        return
+    payload = {"requests": [{"index": index, **body} for index, (_, body) in enumerate(requests)]}
+    try:
+        response = reader_request(tag, payload, operation, batch=True)
+        results = response["results"]
+        if (not isinstance(results, list) or len(results) != len(requests)
+                or not all(isinstance(item, dict) and type(item.get("index")) is int for item in results)
+                or {item["index"] for item in results} != set(range(len(requests)))):
+            raise ValueError("Batch does not account for every request")
+        for item in results:
+            value = item.get("value")
+            if not isinstance(value, dict):
+                continue
+            key, body = requests[item["index"]]
+            if tag == "source":
+                valid = isinstance(value.get("records"), list) and "problem" not in value
+                if valid and "id" in body:
+                    valid = all(isinstance(record, dict) and record.get("id") == body["id"] for record in value["records"])
+            else:
+                valid = value == {"problem": "meetings Request failed with status code 404"} or (
+                    value.get("uuid") == body["uuid"] and isinstance(value.get("sessions"), list)
+                    and isinstance(value.get("files"), list)
+                )
+            if valid:
+                cache[key] = value
+    except (OSError, KeyError, TypeError, ValueError):
+        count_reader("batch_fallback")
+
+
+def zoom_request(row):
+    tag = "legacy" if "ELrPkucySZ2nxcs4fpyAaA" in row["Automation Key"] else "main"
+    return tag, {"uuid": row["Zoom Meeting UUID"], "file": row["Recording File ID"]}
+
+
+def history_request(row):
+    return {"name": row["Client Name"], "email": row.get("Client Email")}
+
+
+def preload_batch(db, sources, start):
+    cache = {}
+    fetch_batch(cache, "source", [{"id": source} for source, *_ in sources], "batch_airtable_records")
+    candidates = []
+    for source, backfill, *_ in sources:
+        value = cache.get(read_key("source", {"id": source}))
+        if value is None:
+            continue
+        try:
+            candidate = source_candidate(db, source, start, backfill, value)
+            if not isinstance(candidate, str):
+                candidates.append(candidate[0])
+        except (ValueError, KeyError, TypeError):
+            # The ordinary worker will classify or retry this candidate.
+            continue
+    fetch_batch(cache, "source", [history_request(row) for row in candidates], "batch_airtable_history")
+    zoom_requests = [zoom_request(row) for row in candidates if row.get("Automation Key") and row.get("Recording File ID")]
+    for tag in ("main", "legacy"):
+        fetch_batch(cache, tag, [body for account, body in zoom_requests if account == tag], f"batch_zoom_{tag}")
+    return cache
 
 
 def rep_sessions(row, sessions, rep=None):
@@ -204,8 +283,7 @@ def spoken_sequence(es, rep, guest):
 
 
 def recording_for(row):
-    tag = "legacy" if "ELrPkucySZ2nxcs4fpyAaA" in row["Automation Key"] else "main"
-    request = {"uuid": row["Zoom Meeting UUID"], "file": row["Recording File ID"]}
+    tag, request = zoom_request(row)
     try:
         return source_read(tag, request)
     except RecordingMissing:
@@ -431,9 +509,9 @@ def publish(db, c, shared, reps, doc):
     return "published"
 
 
-def process(db, source, start, *, backfill=False):
+def source_candidate(db, source, start, backfill, value):
     reports = db.execute("SELECT transcript_link,outcome FROM call2_tracker_reports WHERE source=%s AND outcome IS NOT NULL", (source,)).fetchall()
-    records = source_read("source", {"id": source}).get("records", [])
+    records = value.get("records", [])
     if len(records) != 1 or records[0]["id"] != source:
         raise ValueError("Source unavailable")
     row = records[0]["fields"]
@@ -451,13 +529,22 @@ def process(db, source, start, *, backfill=False):
         return "existing"
     if not (row.get("Client Name") or "").strip() or not (row.get("Rep Name") or "").strip():
         raise IdentityHold("Missing cast or rep identity")
-    history = source_read("source", {"name": row["Client Name"], "email": row.get("Client Email")})
+    return row, match[0]
+
+
+def process(db, source, start, *, backfill=False):
+    candidate = source_candidate(db, source, start, backfill, source_read("source", {"id": source}))
+    if isinstance(candidate, str):
+        return candidate
+    row, outcome = candidate
+    uuid = row["Zoom Meeting UUID"]
+    history = source_read("source", history_request(row))
     zoom = recording_for(row)
     receipt = db.execute("SELECT occurrence,file_id FROM call2_tracker_sequence_proofs WHERE source=%s",
                          (source,)).fetchall()
     if receipt and receipt != [(uuid, row["Recording File ID"])]:
         raise Reconcile("Appointment evidence belongs to a different recording")
-    args = verified_input(row, history, zoom, match[0], require_history=backfill,
+    args = verified_input(row, history, zoom, outcome, require_history=backfill,
                           sequence_verified=bool(receipt))
     if previously_verified_appointment(db, row, args[0]):
         return "later_call"
@@ -467,9 +554,11 @@ def process(db, source, start, *, backfill=False):
 def run():
     counts = Counter()
     token = reader_counts.set(counts)
+    batch_token = batch_results.set(None)
     try:
         sweep()
     finally:
+        batch_results.reset(batch_token)
         print("Quitter Clock reader requests", json.dumps(counts, sort_keys=True), flush=True)
         reader_counts.reset(token)
 
@@ -507,7 +596,10 @@ def sweep():
         ORDER BY c.backfill DESC,c.source""", (start,)).fetchall()
         counts = Counter()
         new_failures = []
-        for source, backfill, checked_sequence, checked_report_at in sources:
+        batching = os.environ.get("CALL2_BATCH_READERS") == "1"
+        for index, (source, backfill, checked_sequence, checked_report_at) in enumerate(sources):
+            if batching and index % BATCH_SIZE == 0:
+                batch_results.set(preload_batch(db, sources[index:index + BATCH_SIZE], start.timestamp()))
             prior = db.execute("SELECT status FROM call2_tracker_intake WHERE source=%s", (source,)).fetchone()
             already_alerted = bool(prior and prior[0] in ("retry", "reconcile"))
             quiet_retry_used = bool(prior and prior[0] == "retry_502")

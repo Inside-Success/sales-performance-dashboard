@@ -22,5 +22,6 @@ jobs:
       - run: python scripts/call2-duration/live.py
         env:
           CALL2_DATABASE_URL: ${{ secrets.CALL2_DATABASE_URL }}
+          CALL2_BATCH_READERS: "1"
           CALL2_READERS: ${{ secrets.CALL2_READERS }}
           CALL2_DURATION_OPENAI_API_KEY: ${{ secrets.CALL2_DURATION_OPENAI_API_KEY }}
