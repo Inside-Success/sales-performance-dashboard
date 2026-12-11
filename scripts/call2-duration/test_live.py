@@ -144,7 +144,7 @@ class LiveTrackerTest(unittest.TestCase):
             ), patch("live.process", side_effect=[IdentityHold(), failure or status]):
                 db = connect.return_value.__enter__.return_value
                 db.execute.return_value.fetchone.return_value = (datetime.now(timezone.utc),)
-                db.execute.return_value.fetchall.return_value = [("held", False), ("other", False)]
+                db.execute.return_value.fetchall.return_value = [("held", False, None, None), ("other", False, None, None)]
                 if status in ("retry", "reconcile"):
                     with self.assertRaises(SystemExit) as exit_status:
                         run()
@@ -152,7 +152,7 @@ class LiveTrackerTest(unittest.TestCase):
                 else:
                     run()
                 writes = [args.args[1] for args in db.execute.call_args_list if "INSERT" in args.args[0]]
-                self.assertEqual(writes, [("held", "identity_hold", False, False, False), ("other", status, status == "recording_missing", status == "retry", status == "tail_review")])
+                self.assertEqual(writes, [("held", "identity_hold", None, None, False, False, False), ("other", status, None, None, status == "recording_missing", status == "retry", status == "tail_review")])
 
     def test_only_new_unresolved_sources_alert(self):
         import os
@@ -166,7 +166,7 @@ class LiveTrackerTest(unittest.TestCase):
             with self.subTest(previous=previous, failure=failure), patch.dict(os.environ, CALL2_DATABASE_URL="test"), patch(
                     "psycopg.connect") as connect, patch("live.process", side_effect=failure):
                 db = connect.return_value.__enter__.return_value
-                db.execute.return_value.fetchall.return_value = [("source", False)]
+                db.execute.return_value.fetchall.return_value = [("source", False, None, None)]
                 db.execute.return_value.fetchone.side_effect = [(datetime.now(timezone.utc),),
                                                                (previous,) if previous else None]
                 if alerts:
@@ -196,7 +196,7 @@ class LiveTrackerTest(unittest.TestCase):
                 "os.environ", CALL2_DATABASE_URL="test"
             ), patch("psycopg.connect") as connect, patch("live.process", side_effect=[result]):
                 db = connect.return_value.__enter__.return_value
-                db.execute.return_value.fetchall.return_value = [("source", False)]
+                db.execute.return_value.fetchall.return_value = [("source", False, None, None)]
                 db.execute.return_value.fetchone.side_effect = [
                     (datetime.now(timezone.utc),), (prior,) if prior else None,
                 ]
@@ -206,7 +206,7 @@ class LiveTrackerTest(unittest.TestCase):
                 else:
                     run()
                 writes = [call.args[1] for call in db.execute.call_args_list if "INSERT" in call.args[0]]
-                self.assertEqual(writes, [("source", expected, False, expected in ("retry", "retry_502"), False)])
+                self.assertEqual(writes, [("source", expected, None, None, False, expected in ("retry", "retry_502"), False)])
 
     def test_existing_retry_does_not_hide_another_call_or_reader_auth_failure(self):
         from datetime import datetime, timezone
@@ -219,7 +219,7 @@ class LiveTrackerTest(unittest.TestCase):
             with patch.dict(os.environ, CALL2_DATABASE_URL="test"), patch("psycopg.connect") as connect, patch(
                     "live.process", side_effect=failures):
                 db = connect.return_value.__enter__.return_value
-                db.execute.return_value.fetchall.return_value = [("old", False), ("new", False)]
+                db.execute.return_value.fetchall.return_value = [("old", False, None, None), ("new", False, None, None)]
                 db.execute.return_value.fetchone.side_effect = [(datetime.now(timezone.utc),), ("retry",), None]
                 with self.assertRaises(expected):
                     run()
