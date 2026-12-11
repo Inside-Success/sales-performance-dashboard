@@ -313,3 +313,35 @@ class LiveTrackerTest(unittest.TestCase):
         self.assertEqual(rep_sessions(row, [verified, {"name": "Unverified Alias"}]), [verified])
         with self.assertRaises(IdentityHold):
             rep_sessions(row, [{"name": "Assigned Rep", "email": "other@example.org"}])
+
+    def test_batch_keeps_successful_items_and_falls_back_for_only_the_failed_read(self):
+        from live import batch_results, fetch_batch, source_read
+        bodies = [{"id": "first"}, {"id": "second"}]
+        cache = {}
+        first = {"records": [{"id": "first"}]}
+        second = {"records": [{"id": "second"}]}
+        response = {"results": [{"index": 1, "value": None}, {"index": 0, "value": first}]}
+        with patch("live.reader_request", side_effect=[response, second]) as request:
+            fetch_batch(cache, "source", bodies, "batch_airtable_records")
+            token = batch_results.set(cache)
+            try:
+                self.assertEqual(source_read("source", bodies[0]), first)
+                self.assertEqual(source_read("source", bodies[1]), second)
+            finally:
+                batch_results.reset(token)
+            self.assertEqual(request.call_count, 2)
+            self.assertEqual(request.call_args.args[1], bodies[1])
+
+    def test_batch_rejects_incomplete_duplicate_and_mismatched_results(self):
+        from live import fetch_batch
+        bodies = [{"id": "first"}, {"id": "second"}]
+        wrong = {"records": [{"id": "unrelated"}]}
+        for results in [
+            [None, {"index": 0, "value": wrong}],
+            [{"index": 0, "value": wrong}, {"index": 0, "value": wrong}],
+            [{"index": 0, "value": wrong}, {"index": 1, "value": wrong}],
+        ]:
+            cache = {}
+            with patch("live.reader_request", return_value={"results": results}):
+                fetch_batch(cache, "source", bodies, "batch_airtable_records")
+            self.assertEqual(cache, {})

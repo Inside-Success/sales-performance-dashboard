@@ -295,3 +295,25 @@ configuration and scoped credentials supplied through
 history completeness, recordings, transcripts, disposition, shared intervals
 and saved timing where available. It bypasses model calls and writes. The
 production schedule uses the existing n8n readers.
+
+### Batched n8n reads
+
+The worker groups at most four due calls. It batches Airtable record reads,
+then history for records that pass intake checks, then current Zoom reads
+by owning account. Single requests and conditional prior recordings use
+the existing readers. Batch responses must cover each request exactly once.
+A failed item goes through the ordinary reader and retry path. A failed or
+malformed batch switches the rest of that sweep to individual requests.
+
+The batch readers are dedicated workflow copies that use the existing n8n
+credentials. They retain no execution payloads and use the same webhook
+path as the corresponding individual reader with a `-batch-v1` suffix.
+
+- Airtable `evi3AR2bjPosTxEM`
+- Main Zoom `hWZk5XsIfUbTdBGj`
+- Legacy Zoom `ad7q9xBwi0JaWmhZ`
+
+Set `CALL2_BATCH_READERS` to `0` in the tracker workflow to resume exclusively
+individual reads. Count each `batch_airtable_*` or `batch_zoom_*` request once,
+along with the ordinary reader counts. Fallback and HTTP diagnostics do
+not count as additional requests.
