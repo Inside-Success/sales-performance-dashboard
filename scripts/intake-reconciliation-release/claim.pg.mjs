@@ -29,7 +29,9 @@ before(async()=>{
   await sandbox.initialise();
   await sandbox.start();
   sql=[new Pool(options),new Pool(options)];
-  await sql[0].query(await readFile(new URL('./claim.sql',import.meta.url),'utf8'));
+  for (const file of ['claim.sql','occurrence-fence.sql','../intake-update-recovery/transcript-claims.sql','transcript-occurrence.sql']) {
+    await sql[0].query(await readFile(new URL(file,import.meta.url),'utf8'));
+  }
 });
 after(async()=>{
   await Promise.all(sql?.map(pool=>pool.end())??[]);
@@ -70,4 +72,55 @@ test('lost acknowledgement stays held and cannot contaminate the other Zoom work
   assert.equal((await reserve('uncertain',final,'schedule',1)).status,'held');
   assert.equal((await reserve('uncertain',pending,'schedule',1)).status,'held');
   assert.equal((await reserve('uncertain',final,'legacy-webhook',1,'legacy')).status,'write');
+});
+
+const alternate = JSON.stringify(['final','vtt-b']);
+async function reserveOccurrence(call,key,owner,record=null,doc='document-original',account='main') {
+  return (await sql[0].query('SELECT zoom_airtable_reserve($1,$2,$3,$4,$5,$6) AS result',
+    [account,call,key,owner,record,doc])).rows[0].result;
+}
+
+test('only one transcript variant can reach Airtable before and after settlement',async()=>{
+  const results=await Promise.all(Array.from({length:48},(_,i)=>
+    reserveOccurrence('variants',i%2?final:alternate,'runner'+i)));
+  const winner=results.findIndex(r=>r.status==='write');
+  assert.ok(winner>=0);
+  assert.equal(results.filter(r=>r.status==='write').length,1);
+  const first=winner%2?final:alternate;
+  const second=winner%2?alternate:final;
+  assert.deepEqual(await reserveOccurrence('variants',first,'duplicate',null,'wrong-document'),{
+    status:'held',expectedDocumentId:'document-original',expectedRecordId:null,intentRecorded:true,
+  });
+  assert.equal((await sql[1].query('SELECT zoom_airtable_settle_verified($1,$2,$3,$4,$5,true) AS ok',
+    ['main','variants',first,'receipt-probe','recOriginal'])).rows[0].ok,true);
+  assert.deepEqual(await reserveOccurrence('variants',second,'second-variant'),{status:'superseded',recordId:'recOriginal'});
+  assert.equal((await reserveOccurrence('variants',second,'other-workspace',null,'doc-in-legacy','legacy')).status,'write');
+});
+
+test('promotion must keep the existing Airtable record identity',async()=>{
+  assert.equal((await reserveOccurrence('promotion',pending,'placeholder',null,null)).status,'write');
+  assert.equal(await settle('promotion',pending,'placeholder','recPending'),true);
+  assert.equal((await reserveOccurrence('promotion',final,'schedule',null)).status,'retry_preflight');
+  assert.equal((await reserveOccurrence('promotion',final,'repair','recPending')).status,'write');
+  for(const [id,expected] of [['recWrong',false],['recPending',true]]){
+    const proof=await sql[1].query('SELECT zoom_airtable_settle_verified($1,$2,$3,$4,$5) AS ok',
+      ['main','promotion',final,'repair',id]);
+    assert.equal(proof.rows[0].ok,expected);
+  }
+});
+
+test('a second transcript cannot reserve a second Google Doc for the same occurrence',async()=>{
+  const claimDocument = async (file,owner,account='main',occurrence='effect_%_document',hash='same-hash') => {
+    const key='zoom:'+account+':'+occurrence+':'+file;
+    return (await sql[0].query('SELECT zoom_transcript_reserve_occurrence($1,$2,$3,$4,$5,$6) AS outcome',
+      [account,occurrence,file,key,hash,owner])).rows[0].outcome;
+  };
+  const attempts=await Promise.all([claimDocument('vtta','one'),claimDocument('vttb','two')]);
+  assert.deepEqual(attempts.map(a=>a.status).sort(),['create','superseded']);
+  const file=attempts[0].status==='create'?'vtta':'vttb';
+  assert.equal((await claimDocument(file,'duplicate')).status,'processing');
+  assert.equal((await claimDocument(file,'separate-account','legacy')).status,'create');
+  assert.equal((await claimDocument(file,'separate-uuid','main','effectZZdocument')).status,'create');
+  assert.equal((await claimDocument(file,'different-content','main','effect_%_document','different-hash')).error,
+    'Recording transcript changed');
 });

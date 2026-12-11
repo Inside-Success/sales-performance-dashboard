@@ -5,8 +5,8 @@ import { databaseUrl } from "@/lib/database-connection";
 
 const identity = {
   account: z.string().min(1).max(128),
-  meeting: z.string().min(1).max(128),
-  file: z.string().min(1).max(128),
+  meeting: z.string().min(1).max(128).regex(/^[^:]+$/),
+  file: z.string().min(1).max(128).regex(/^[^:]+$/),
   key: z.string().min(1).max(450),
   hash: z.string().regex(/^[0-9a-f]{64}$/),
   execution: z.string().regex(/^\d+$/),
@@ -64,19 +64,7 @@ export async function POST(request: Request) {
     return rows.length ? Response.json({ status: "ready", document: rows[0].document_id })
       : Response.json({ error: "Transcript ownership conflict" }, { status: 409 });
   }
-  const inserted = await sql`INSERT INTO zoom_transcript_documents
-    (automation_key, transcript_hash, creator_execution) VALUES (${x.key},${x.hash},${x.execution})
-    ON CONFLICT DO NOTHING RETURNING creator_execution`;
-  if (inserted.length) return Response.json({ status: "create" });
-
-  const [prior] = await sql`SELECT transcript_hash,document_id,created_at FROM zoom_transcript_documents
-    WHERE automation_key=${x.key}`;
-  if (!prior || prior.transcript_hash !== x.hash)
-    return Response.json({ error: "Recording transcript changed" }, { status: 409 });
-  if (prior.document_id) return Response.json({ status: "ready", document: prior.document_id });
-  // An expired worker may already have created a real document. Reconcile it
-  // by exact Drive appProperties before granting another create.
-  if (Date.now() - new Date(prior.created_at).getTime() > 600_000)
-    return Response.json({ error: "Unsettled transcript creation requires reconciliation" }, { status: 409 });
-  return Response.json({ status: "processing" });
+  const [row] = await sql`SELECT zoom_transcript_reserve_occurrence(${x.account}, ${x.meeting}, ${x.file},
+    ${x.key}, ${x.hash}, ${x.execution}) AS result`;
+  return Response.json(row.result, { status: row.result?.error ? 409 : 200 });
 }

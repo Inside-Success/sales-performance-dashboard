@@ -29,6 +29,11 @@ describe("isolated intake write claim", () => {
     expect(query).not.toHaveBeenCalled();
   });
 
+  it("cannot authorize a final Airtable write without a document receipt identity", async () => {
+    expect((await POST(request({...base, expectedDocumentId: undefined}))).status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it("releases an undispatched create if a pending row appeared after preflight", async () => {
     query.mockResolvedValueOnce([{ result: { status: "write" } }]).mockResolvedValueOnce([]);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
@@ -50,7 +55,7 @@ describe("isolated intake write claim", () => {
   });
 
   it("requires the exact document link before settling an uncertain final mutation", async () => {
-    query.mockResolvedValueOnce([{ result: { status: "held" } }]);
+    query.mockResolvedValueOnce([{ result: { status: "held", intentRecorded: true, expectedDocumentId: "document-test-id" } }]);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
       records: [{ id: "recA", fields: { "Automation Key": "zoom:occurrence:vtt", "Zoom Meeting UUID": "occurrence",
         "Processing Status": "Processed", "Recording File ID": "vtt", "Transcript Google Doc ID": "document-test-id",
@@ -58,6 +63,39 @@ describe("isolated intake write claim", () => {
     })));
     expect(await (await POST(request())).json()).toEqual({ status: "held" });
     expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("settles a lost confirmation against the original document even if the retry supplies a different one", async () => {
+    query.mockResolvedValueOnce([{ result: { status: "held", intentRecorded: true,
+      expectedRecordId: "recA", expectedDocumentId: "document-test-id" } }]).mockResolvedValueOnce([{ ok: true }]);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+      records: [{ id: "recA", fields: { "Automation Key": "zoom:occurrence:vtt", "Zoom Meeting UUID": "occurrence",
+        "Processing Status": "Processed", "Recording File ID": "vtt", "Transcript Google Doc ID": "document-test-id",
+        "Meeting Transcript Link": "https://docs.google.com/document/d/document-test-id/edit" } }],
+    })));
+    expect(await (await POST(request({...base, expectedDocumentId: "retry-document-id"}))).json())
+      .toEqual({status: "settled", recordId: "recA"});
+    expect(String(query.mock.calls[1][0])).toContain("zoom_airtable_settle_verified");
+  });
+
+  it("blocks a different transcript on a historical row outside the ledger", async () => {
+    query.mockResolvedValueOnce([{ result: { status: "write" } }]).mockResolvedValueOnce([]);
+    const row = { id: "recA", fields: { "Automation Key": "zoom:occurrence:another", "Zoom Meeting UUID": "occurrence",
+      "Processing Status": "Processed", "Recording File ID": "another", "Transcript Google Doc ID": "document-test-id",
+      "Meeting Transcript Link": "https://docs.google.com/document/d/document-test-id/edit" } };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({records:[row]})));
+    expect(await (await POST(request())).json()).toEqual({status: "superseded"});
+  });
+
+  it("holds ambiguous legacy source rows and paginated lookups", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({records:[{id:"recA",fields:{"Zoom Meeting UUID":"occurrence"}}]}))
+      .mockResolvedValueOnce(Response.json({records:[],offset:"unseen-matches"}));
+    vi.stubGlobal("fetch", fetch);
+    query.mockResolvedValueOnce([{result:{status:"write"}}]).mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{result:{status:"write"}}]).mockResolvedValueOnce([]);
+    expect(await (await POST(request())).json()).toEqual({status:"retry_preflight"});
+    expect(await (await POST(request())).json()).toEqual({status:"retry_preflight"});
   });
 
   it("returns only a structured terminal exclusion to forward discovery", async () => {
