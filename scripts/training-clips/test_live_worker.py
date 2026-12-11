@@ -147,6 +147,7 @@ class SheetRecoveryTests(unittest.TestCase):
 
 class InventoryRecoveryTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(live_worker.os.environ, {"TRAINING_CLIPS_INVENTORY_BATCH": "0"}))
         self.calls = ["first", "cached", "last"]
         self.db = MagicMock()
         self.db.__enter__.return_value = self.db
@@ -271,8 +272,21 @@ class ReviewedInventoryTests(unittest.TestCase):
             record["fields"].update({"Call #": "Call 1", "Recording File ID": file_id,
                                      "Transcript Google Doc ID": doc_id})
         records[1]["fields"]["Transcript Google Doc ID"] = "different-document"
-        with patch.object(live_worker, "bridge", side_effect=[
-            {"records": []}, {"records": records}
-        ]) as bridge:
+        with patch.dict(live_worker.os.environ, {"TRAINING_CLIPS_INVENTORY_BATCH": "1"}), patch.object(
+            live_worker, "bridge", side_effect=[
+                {"batch": True, "pages": 1, "records": []},
+                {"batch": True, "pages": 1, "records": records},
+            ],
+        ) as bridge:
             self.assertEqual(list(live_worker.discover(db)), ["verified"])
-        self.assertEqual(bridge.call_args.args, ("inventory", {"offset": "", "reviewedFiles": [file_id]}))
+        self.assertEqual(bridge.call_args.args, ("inventory", {"batch": True, "reviewedGroups": [[file_id]]}))
+
+
+    def test_incomplete_batch_keeps_intake_untouched(self):
+        db = MagicMock()
+        with patch.dict(live_worker.os.environ, {"TRAINING_CLIPS_INVENTORY_BATCH": "1"}), patch.object(
+            live_worker, "bridge", return_value={"records": [], "offset": "next-page"}
+        ):
+            with self.assertRaisesRegex(ValueError, "Incomplete inventory batch"):
+                live_worker.discover(db)
+        db.transaction.assert_not_called()

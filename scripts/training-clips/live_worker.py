@@ -64,11 +64,19 @@ def eligible(tags):
     return "intro" in tags and "withdrawn" not in tags
 
 
-def inventory_pages(**scope):
+def inventory_request(stats, tag, payload):
+    stats["webhook_requests"] += 1
+    return bridge(tag, payload)
+
+
+def inventory_pages(stats, **scope):
     offsets = set()
     offset = ""
     while True:
-        page = with_bridge_retries("Inventory page", bridge, "inventory", {"offset": offset, **scope})
+        page = with_bridge_retries(
+            "Inventory page", inventory_request, stats, "inventory", {"offset": offset, **scope}
+        )
+        stats["airtable_pages"] += 1
         yield from page["records"]
         offset = page.get("offset")
         if not offset:
@@ -78,13 +86,38 @@ def inventory_pages(**scope):
         offsets.add(offset)
 
 
+def inventory_records(stats, batched, reviewed_groups=None):
+    if not batched:
+        if reviewed_groups is None:
+            yield from inventory_pages(stats)
+        else:
+            for files in reviewed_groups:
+                yield from inventory_pages(stats, reviewedFiles=files)
+        return
+    batches = [None] if reviewed_groups is None else [
+        reviewed_groups[i:i + 20] for i in range(0, len(reviewed_groups), 20)
+    ]
+    for groups in batches:
+        scope = {} if groups is None else {"reviewedGroups": groups}
+        result = with_bridge_retries(
+            "Inventory batch", inventory_request, stats, "inventory", {"batch": True, **scope}
+        )
+        if (result.get("batch") is not True or not isinstance(result.get("records"), list)
+                or type(result.get("pages")) is not int or result["pages"] < (len(groups) if groups else 1)):
+            raise ValueError("Incomplete inventory batch")
+        stats["airtable_pages"] += result["pages"]
+        yield from result["records"]
+
+
 def discover(db):
     proofs = defaultdict(set)
     for key, kind in db.execute("SELECT * FROM training_clip_tracker_evidence"):
         proofs[key].add(kind)
     rows, conflicts, inventory = {}, set(), set()
     awaiting_confirmation = set()
-    for record in inventory_pages():
+    stats = Counter()
+    batched = os.environ.get("TRAINING_CLIPS_INVENTORY_BATCH") != "0"
+    for record in inventory_records(stats, batched):
         row = record["fields"]
         uid = row.get("Zoom Meeting UUID")
         if not uid or datetime.fromisoformat(row["Meeting Start Date"]) < START:
@@ -116,21 +149,21 @@ def discover(db):
         for _, file_id, doc_id in [tag.split(":", 2)]
     }
     files = sorted({file_id for _, file_id, _ in matches})
-    for start in range(0, len(files), 25):
-        for record in inventory_pages(reviewedFiles=files[start:start + 25]):
-            row = record["fields"]
-            uid = row.get("Zoom Meeting UUID")
-            file_id = row.get("Recording File ID")
-            doc_id = row.get("Transcript Google Doc ID")
-            if (not uid or row.get("Call #") != "Call 1" or row.get("Processing Status") != "Processed"
-                    or datetime.fromisoformat(row["Meeting Start Date"]) < START):
-                continue
-            key = hashlib.sha256(uid.encode()).hexdigest()[:24]
-            if (key, file_id, doc_id) in matches:
-                if uid in rows and rows[uid]["Recording File ID"] != file_id:
-                    conflicts.add(uid)
-                inventory.add(uid)
-                rows[uid] = dict(row, source_id=record["id"])
+    groups = [files[start:start + 25] for start in range(0, len(files), 25)]
+    for record in inventory_records(stats, batched, groups):
+        row = record["fields"]
+        uid = row.get("Zoom Meeting UUID")
+        file_id = row.get("Recording File ID")
+        doc_id = row.get("Transcript Google Doc ID")
+        if (not uid or row.get("Call #") != "Call 1" or row.get("Processing Status") != "Processed"
+                or datetime.fromisoformat(row["Meeting Start Date"]) < START):
+            continue
+        key = hashlib.sha256(uid.encode()).hexdigest()[:24]
+        if (key, file_id, doc_id) in matches:
+            if uid in rows and rows[uid]["Recording File ID"] != file_id:
+                conflicts.add(uid)
+            inventory.add(uid)
+            rows[uid] = dict(row, source_id=record["id"])
     with db.transaction(), db.cursor() as cur:
         cur.executemany(
             """INSERT INTO training_clip_live(occurrence,source_id,file_id,started_at)
@@ -160,6 +193,11 @@ def discover(db):
     print("Awaiting Money Minute confirmation:", len(awaiting_confirmation), flush=True)
     if awaiting_confirmation:
         print("Pending appointment references:", ", ".join(sorted(awaiting_confirmation)), flush=True)
+    print(
+        "Inventory webhook requests:", stats["webhook_requests"],
+        "Airtable pages:", stats["airtable_pages"],
+        flush=True,
+    )
     return rows
 
 
