@@ -24,6 +24,12 @@ Apply `migrations/20261210_training_clip_reviewed_intake.sql` and deploy the inv
 
 The hourly log includes a deduplicated count and hashed occurrence references for processed recordings with duration proof that still await Money Minute confirmation. Match these references to the Money Minute scan ledger and verify the actual prior appointment and recording before recovery. A verified rep booking and substantive licensing return can justify a dated, exact-source Money Minute review when earlier-room evidence is incomplete. Preserve unresolved paid claims until an exact provider outcome is available.
 
+## Inventory batching
+
+The hourly job reads the ordinary Airtable inventory in one n8n execution. Exact reviewed recording scopes use a second batched request when needed. The bridge keeps the same Airtable filters and walks every offset before returning results. It rejects repeated offsets and incomplete scopes before the worker can queue anything. The worker logs webhook requests and Airtable pages separately. The former one-page response remains available through the same webhook. Set the repository variable `TRAINING_CLIPS_INVENTORY_BATCH` to `0` to restore it on the next run.
+
+The December 12 read-only comparison used the same tracker snapshot with both readers. Results matched across 680 ordinary rows and one exact reviewed row, including all 420 eligible source bindings and the conflict decisions. Both paths read eight Airtable pages. The batch used two n8n executions, down from eight. The six saved executions apply to the measured inventory sweep. Media lookup and Sheet read/write executions are separate.
+
 ## Runner media tools
 
 The hourly worker uses Ubuntu 24.04 and checks a small H.264/AAC encode before starting intake. If FFmpeg or ffprobe is missing, installation uses Ubuntu’s own package sources with download retries. This avoids the unrelated package repository failure that stopped the December 10 and 11 runs before any calls were queued.
