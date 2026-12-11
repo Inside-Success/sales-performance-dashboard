@@ -63,6 +63,10 @@ export function nativeGraphs({intake,recovery,origin,base,table,airtableCredenti
   const a=subset(candidates.intake,0,n=>intakeNodes.has(n.name)||n.name.startsWith('MM Reconcile '));
   const b=subset(candidates.recovery,1,n=>repairNodes.has(n.name)||n.name.startsWith('MM Reconcile '));
 
+  // Keep the inventory probe and the synthetic data dispatch independent.
+  // The probe fixture stops before the document stage and cannot authorize a write.
+  delete a.workflow.connections['MM Forward Inventory'];
+  delete a.workflow.connections['Schedule Reconciliation'];
   // Keep the actual scheduler, while advancing its cadence in the sandbox.
   a.node('Schedule Reconciliation').parameters.rule.interval=[{field:'seconds',secondsInterval:3}];
   const get=a.add('Read Synthetic Zoom Inventory','httpRequest',4.2,{url:origin+'/fixture',options:{timeout:5000}});

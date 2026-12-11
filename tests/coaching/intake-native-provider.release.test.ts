@@ -78,7 +78,9 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
     await pg.initialise();
     await pg.start();
     pool = new Pool(connection);
-    await pool!.query(await readFile("scripts/intake-reconciliation-release/claim.sql", "utf8"));
+    for (const file of ["claim.sql", "occurrence-fence.sql"]) {
+      await pool!.query(await readFile("scripts/intake-reconciliation-release/" + file, "utf8"));
+    }
     await pool!.query("CREATE TABLE zoom_intake_classifications(automation_key text, output jsonb, lease_until timestamptz, owner_execution text)");
     query.mockImplementation(async (strings: TemplateStringsArray, ...values: unknown[]) => {
       const text = strings.map((s, i) => i < values.length ? s + "$" + (i + 1) : s).join("");
@@ -300,6 +302,11 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
     expect(await records(lost.meetingUuid)).toHaveLength(1);
     expect(claims.filter(x=>x.request.occurrence===lost.meetingUuid&&x.response.status==="write")).toHaveLength(1);
 
+    const afterFirst = { ...fixture, recordingFileId: "vtt-2", automationKey: fixture.automationKey.replace(/:vtt$/, ":vtt-2") };
+    await hook(afterFirst);
+    await until(() => state(fixture.meetingUuid, "superseded"), "second transcript held behind settled occurrence");
+    expect((await records(fixture.meetingUuid)).map((row: {id: string}) => row.id)).toEqual([actual[0].id]);
+
     const seed = async (item: ReturnType<typeof source>) => await api("POST","",{fields:{
       "Meeting Title":"Synthetic pending","Meeting ID":item.meetingId,"Zoom Meeting UUID":item.meetingUuid,
       "Automation Key":`zoom-pending:${account}:${item.meetingUuid}`,
@@ -338,11 +345,20 @@ it.skipIf(!testTargets || !dependencyPath || !n8nBinary)("runs the exact native 
     await until(()=>persisted(ignored.meetingUuid,"ignored"),"native ignored placeholder update receipt");
     expect((await records(ignored.meetingUuid)).map((row: { id:string })=>row.id)).toEqual([ignoredRow.id]);
 
+    const owner = state(fixture.meetingUuid,"held")?.request.owner.split(":")[0];
+    if (!owner || !/^\d+$/.test(owner)) throw Error("Missing exact timer race execution");
+    await until(async () => {
+      const {stdout} = await exec("sqlite3", ["-readonly",databaseFile,
+        "SELECT mode,status FROM execution_entity WHERE id=" + owner + ";"]);
+      const [mode,status] = stdout.trim().split("|");
+      if (status === "error" || status === "crashed") {
+        throw Error("Timer race execution " + owner + " ended with " + mode + "/" + status);
+      }
+      return mode === "trigger" && status === "success";
+    }, "native timer race completed");
     const {stdout}=await exec("sqlite3",["-readonly",databaseFile,
       "SELECT id,mode,status FROM execution_entity ORDER BY id;"]);
     const executionRows = stdout.trim().split("\n");
-    const owner = state(fixture.meetingUuid,"held")?.request.owner.split(":")[0];
-    expect(executionRows).toContain(owner+"|trigger|success");
     expect(executionRows.filter(x=>x.includes("|webhook|success")).length).toBeGreaterThanOrEqual(5);
     console.log(JSON.stringify({prefix,exactCases:7,bothSchedulePrechecks:true,racingOneGrant:true,recoveredLostAck:true,
       writerKinds:["Create","Update","Repair","Reject"],nativeExecutions:executionRows.length}));
