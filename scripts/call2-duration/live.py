@@ -7,6 +7,7 @@ import urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from collections import Counter
+from contextvars import ContextVar
 from urllib.parse import urlparse
 
 
@@ -31,15 +32,27 @@ class Reconcile(RuntimeError):
     pass
 
 
+reader_counts = ContextVar("reader_counts", default=None)
+
+
+def count_reader(label):
+    counts = reader_counts.get()
+    if counts is not None:
+        counts[label] += 1
+
+
 def source_read(tag, body):
+    operation = ("airtable_record" if "id" in body else "airtable_history") if tag == "source" else f"zoom_{tag}"
     readers = json.loads(os.environ["CALL2_READERS"])
     req = urllib.request.Request(readers[tag], json.dumps(body).encode(), {
         "Content-Type": "application/json", "X-Tracker-Access": readers["key"],
     })
+    count_reader(operation)
     try:
         with urllib.request.urlopen(req, timeout=70) as response:
             value = json.load(response)
     except urllib.error.HTTPError as error:
+        count_reader(f"{operation}_http_{error.code}")
         error.add_note("source reader")
         raise
     if tag in ("legacy", "main") and value == {"problem": "meetings Request failed with status code 404"}:
@@ -196,6 +209,7 @@ def recording_for(row):
     try:
         return source_read(tag, request)
     except RecordingMissing:
+        count_reader("zoom_account_fallback")
         return source_read("main" if tag == "legacy" else "legacy", request)
 
 
@@ -451,26 +465,49 @@ def process(db, source, start, *, backfill=False):
 
 
 def run():
+    counts = Counter()
+    token = reader_counts.set(counts)
+    try:
+        sweep()
+    finally:
+        print("Quitter Clock reader requests", json.dumps(counts, sort_keys=True), flush=True)
+        reader_counts.reset(token)
+
+
+def sweep():
     import psycopg
     with psycopg.connect(os.environ["CALL2_DATABASE_URL"], autocommit=True) as db:
         start = db.execute("SELECT started_at FROM call2_tracker_start").fetchone()[0]
-        sources = db.execute("""SELECT DISTINCT r.source, false AS backfill FROM call2_tracker_reports r
+        sources = db.execute("""WITH proofs AS (
+          SELECT source, jsonb_agg(jsonb_build_array(occurrence,file_id) ORDER BY occurrence,file_id)::text AS fingerprint
+          FROM call2_tracker_sequence_proofs GROUP BY source
+        ), reports AS (
+          SELECT source,max(created_at) AS latest FROM call2_tracker_reports WHERE outcome IS NOT NULL GROUP BY source
+        ), candidates AS (
+          SELECT DISTINCT r.source, false AS backfill FROM call2_tracker_reports r
           LEFT JOIN call2_tracker_intake i ON i.source=r.source
           WHERE r.created_at >= %s AND r.outcome IS NOT NULL AND
           (i.source IS NULL OR (NOT i.backfill AND
             ((i.status <> 'tail_review' AND i.retry_at <= now()) OR
              (i.status = 'tail_review' AND r.created_at > i.retry_at))))
           UNION (SELECT i.source, i.backfill FROM call2_tracker_intake i
-          WHERE i.status='unconfirmed' AND (NOT i.sequence_checked OR EXISTS (
-            SELECT 1 FROM call2_tracker_sequence_proofs p WHERE p.source=i.source))
-          ORDER BY i.source LIMIT 24)
+          LEFT JOIN proofs p USING(source) LEFT JOIN reports r USING(source)
+          WHERE i.status='unconfirmed' AND (
+            NOT i.sequence_checked OR p.fingerprint IS DISTINCT FROM i.checked_sequence
+            OR r.latest > i.checked_report_at
+            OR (p.fingerprint IS NOT NULL AND i.checked_at < now()-interval '7 days')
+          )
+          ORDER BY i.checked_at NULLS FIRST, i.source LIMIT 24)
           UNION SELECT source, true FROM call2_tracker_intake
           WHERE backfill AND ((status <> 'tail_review' AND retry_at <= now()) OR
             (status = 'tail_review' AND EXISTS (SELECT 1 FROM call2_tracker_reports r
-             WHERE r.source=call2_tracker_intake.source AND r.created_at > retry_at AND r.outcome IS NOT NULL))) ORDER BY backfill DESC, source LIMIT 150""", (start,)).fetchall()
+             WHERE r.source=call2_tracker_intake.source AND r.created_at > retry_at AND r.outcome IS NOT NULL))) ORDER BY backfill DESC, source LIMIT 150
+        ) SELECT c.source,c.backfill,p.fingerprint,r.latest FROM candidates c
+        LEFT JOIN proofs p USING(source) LEFT JOIN reports r USING(source)
+        ORDER BY c.backfill DESC,c.source""", (start,)).fetchall()
         counts = Counter()
         new_failures = []
-        for source, backfill in sources:
+        for source, backfill, checked_sequence, checked_report_at in sources:
             prior = db.execute("SELECT status FROM call2_tracker_intake WHERE source=%s", (source,)).fetchone()
             already_alerted = bool(prior and prior[0] in ("retry", "reconcile"))
             quiet_retry_used = bool(prior and prior[0] == "retry_502")
@@ -509,11 +546,13 @@ def run():
                     new_failures.append(source)
                 print("Unresolved source", source, status, diagnostic, flush=True)
 
-            db.execute("""INSERT INTO call2_tracker_intake(source,status,sequence_checked,retry_at) VALUES(%s,%s,true,
+            db.execute("""INSERT INTO call2_tracker_intake(source,status,sequence_checked,checked_sequence,checked_report_at,checked_at,retry_at)
+                VALUES(%s,%s,true,%s,%s,now(),
                 CASE WHEN %s THEN now()+interval '1 day' WHEN %s THEN now()+interval '2 hours' WHEN %s THEN now() END)
                 ON CONFLICT(source) DO UPDATE SET attempts=CASE WHEN call2_tracker_intake.status NOT IN ('retry','retry_502','reconcile') AND excluded.status IN ('retry','retry_502') THEN 1 ELSE call2_tracker_intake.attempts+1 END,status=excluded.status,sequence_checked=true,
+                checked_sequence=excluded.checked_sequence,checked_report_at=excluded.checked_report_at,checked_at=excluded.checked_at,
                 retry_at=CASE WHEN excluded.status IN ('tail_review','recording_missing') OR call2_tracker_intake.status NOT IN ('retry','retry_502','reconcile') OR call2_tracker_intake.attempts<8 THEN excluded.retry_at END""",
-                (source, status, status == "recording_missing", status in ("retry", "retry_502"), status == "tail_review"))
+                (source, status, checked_sequence, checked_report_at, status == "recording_missing", status in ("retry", "retry_502"), status == "tail_review"))
             counts[status] += 1
         print("Tracker sweep", dict(counts), flush=True)
         if new_failures:

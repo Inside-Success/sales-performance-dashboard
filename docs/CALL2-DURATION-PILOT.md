@@ -270,3 +270,28 @@ A first-name-only guest label may also pass when the two live channels are
 unambiguous, the rep greets that exact first name, the booking matches the
 full guest name, and the same rep's single prior Call 1 has that full name in
 both Zoom attendance and live speech. Conflicting accounts still block recovery.
+
+### Reader usage and rechecking evidence
+
+Each Actions sweep logs the number of requests it made to the Airtable and Zoom
+webhooks. The counts include failed requests and distinguish Zoom account
+fallbacks. Add only the four reader request counts to estimate n8n executions.
+HTTP errors and fallback counts describe requests already counted there.
+The log contains aggregate counts only. Shared n8n reader totals also include
+other callers.
+
+Apply `migrations/20261212_call2_reader_usage.sql` before deploying the worker.
+An unconfirmed call reopens when its sequence proof appears, changes or
+disappears, when a newer report reaches intake, or when an operator clears
+`sequence_checked`. Proof-bearing holds are also due weekly to catch upstream
+changes that lack a receipt. Ordinary retry deadlines, tail holds and the
+30-minute schedule still apply.
+
+`compare_readers.py` is a read-only comparison tool. Use the normal reader
+configuration and scoped credentials supplied through
+`CALL2_DIRECT_AIRTABLE_TABLE`, `CALL2_DIRECT_AIRTABLE_TOKEN`,
+`CALL2_DIRECT_ZOOM_MAIN_TOKEN` and `CALL2_DIRECT_ZOOM_LEGACY_TOKEN`. Use
+`--airtable-only` to test Airtable separately. The tool checks source records,
+history completeness, recordings, transcripts, disposition, shared intervals
+and saved timing where available. It bypasses model calls and writes. The
+production schedule uses the existing n8n readers.
