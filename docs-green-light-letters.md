@@ -12,6 +12,8 @@ Added: 2026-11-18. Requested by Rudy (Slack, 2026-11-16): reps generate their ow
 
 Show buttons: Feature Documentary (`normal`), Next Level CEO (`nlceo`), Reality Show (`reality`), Mansion of Money (`mansion`), Entrepreneurs Island (`island`). No show is pre-selected.
 
+A sixth button, **Game Show**, is a different kind of letter with its own short form. See "Game show letters".
+
 ## How it is built
 
 The page does **not** generate letters itself. It reuses the editors' Green Light V2 n8n workflow (`TfpAYWYtDpOLWo2M`, repo `Inside-Success/green-light-v2-conditional-approval`), which owns the prompts, the letter templates and the Google Doc design. The editors' own dashboard is separate and unchanged.
@@ -26,6 +28,7 @@ The page does **not** generate letters itself. It reuses the editors' Green Ligh
 | Trace log (dashboard database) | `src/lib/green-light/trace-store.ts` |
 | Zoom recording link to transcript | `src/lib/green-light/zoom-call-transcript.ts` |
 | Routes | `src/app/api/green-light/{transcript,generate,status,refine,save}/route.ts` |
+| Game show letters (fixed template, no AI) | `src/lib/green-light/game-show.ts`, `src/app/api/green-light/game-show/route.ts` |
 | Admin-only trace lookup | `src/app/api/green-light/trace/route.ts` |
 | Tests | `tests/green-light/` (inputs and access, letter splitting, Zoom, the trace log, refresh behaviour, and `page-access.test.ts`: the page and every route open for a signed-in rep who is on no admin list) |
 
@@ -54,6 +57,20 @@ Tyler's Loom to the reps says a letter can be generated before Zoom has a transc
 - The activity log records these letters with `input_type` `focus_points`.
 
 What to expect: the four-paragraph letters stay close to what was typed. The five-act story letters written from a two-sentence gist read well but include narrative the AI inferred to connect the acts, so they need the most careful review. Workflow side, rules and test numbers: `n8n/WORKFLOW_CHANGELOG.md` (2026-11-19) in the workflow repo.
+
+## Game show letters (since 2026-12-18)
+
+Requested in Slack on 2026-12-17 (Adedokun, Boris, Luke, Syed): the game show acceptance letter, in two versions, **Standard** and **VIP**. It is a fixed template. The only thing that changes is the name, so there is no AI, no call, no transcript and no review step.
+
+- **On the page:** picking "Game Show" replaces the call details form with two fields: the prospect's full name and the letter type (Standard or VIP; neither is pre-selected, so the wrong one is never sent by default). "Create letter" makes the letter in a few seconds and shows "Download PDF" and "Open Google Doc". One letter at a time; the batch upload exists only on the editors' dashboard.
+- **How it is built:** `src/app/api/green-light/game-show/route.ts` calls a **separate** n8n workflow, "Green Light - Game Show Letters" (`iYDGZ1cmCnEi8K5p`, webhook `green-light-game-show-letters`). That workflow copies a private master Google Doc, fills in the name and saves the copy in the rep's folder under Drive "Reps" (the same folder as the rep's other letters), titled "Game Show VIP x Name" or "Game Show Standard x Name". The AI letter workflow (`TfpAYWYtDpOLWo2M`) is not involved and was not changed. Workflow code, master docs and tests: `n8n/game-show/` and `n8n/WORKFLOW_CHANGELOG.md` in the workflow repo.
+- **Never two letters for one click:** the browser makes one request id per letter (`gameShowRequestId`, kept in `sessionStorage` for 30 minutes per name and type). The route turns it into an id that belongs to the signed-in rep and sends it as `batch_id`; the workflow tags the Google Doc with it and returns the existing letter when the same id comes again. So a retry, a double click or a refresh returns the first letter.
+- **When an answer is lost** (`src/lib/green-light/game-show.ts`): the route never sends the request a second time while the first may still be running. It only asks the workflow whether the letter exists (`action: "verify"`, read only) and returns it once it does. If it still does not know when its time is up, it answers `code: "unknown"` with `retry_after_seconds`, and the page keeps the button off until the first request can no longer be running (the workflow stops itself after 180 seconds). The page does the same after a dropped connection or any answer it does not recognise. Answers that mean "nothing is being made" (`invalid`, `failed`, `off`) do not hold the button.
+- **Name rules** are the workflow's: at most 60 characters and short enough to stay on one line of the letter (a longer name wraps and moves every page). A refused name comes back with the reason and nothing is made.
+- **Logs:** the activity log and the trace log record these letters with `show_type` `gameshow_standard` / `gameshow_vip` and `input_type` `game_show`. Trace rows have no `job_id` (that id is for AI letters) and no letter text (the wording is fixed); the request id is in `detail.request`, and the admin trace page opens them by `?id=`.
+- **Settings:** `GREEN_LIGHT_GAME_SHOW_WEBHOOK_URL` - optional override of the game show workflow address. `GREEN_LIGHT_LETTERS_DISABLED` and the pilot list apply to this route too.
+- **Switching it off:** deactivate the n8n workflow `iYDGZ1cmCnEi8K5p`; the page then says game show letters are switched off and makes nothing. Every other letter keeps working.
+- **Tests:** `tests/green-light/game-show.test.ts` (lost answers, retries, never two requests at once), `game-show-route.test.ts` (the real route and trace SQL: folder from the sign-in, per-rep request id, refusals) and `game-show-page.test.tsx` (the form, the held button, the same request after an error or refresh).
 
 ## Launch
 

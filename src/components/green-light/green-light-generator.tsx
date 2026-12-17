@@ -22,6 +22,7 @@ import {
   otherShowMentions,
   splitLetter,
 } from "@/lib/green-light/letter-sections";
+import { GAME_SHOW_PACKAGES, type GameShowPackage } from "@/lib/green-light/game-show";
 import {
   countContextWords,
   focusPointLines,
@@ -90,9 +91,11 @@ type Stored = { form: FormState; callTranscript: string; drafts: Draft[]; active
 
 class RequestError extends Error {
   code: string;
-  constructor(message: string, code = "") {
+  payload: Record<string, unknown>;
+  constructor(message: string, code = "", payload: Record<string, unknown> = {}) {
     super(message);
     this.code = code;
+    this.payload = payload;
   }
 }
 
@@ -114,7 +117,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok || payload.ok === false) {
     const message = typeof payload.error === "string" && payload.error ? payload.error : `Something went wrong (${response.status}). Try again; if it keeps happening, let Syed know.`;
-    throw new RequestError(message, typeof payload.code === "string" ? payload.code : "");
+    throw new RequestError(message, typeof payload.code === "string" ? payload.code : "", payload);
   }
   return payload as T;
 }
@@ -158,6 +161,8 @@ function Generator() {
   const [formError, setFormError] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [instructions, setInstructions] = useState("");
+  // Game show letters are a fixed template with their own short form: no call, no AI, no review step.
+  const [gameShow, setGameShow] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLElement>(null);
 
@@ -236,7 +241,7 @@ function Generator() {
 
   async function handleGenerate(event: React.FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || gameShow) return;
     const problem = validateForm();
     if (problem) {
       setFormError(problem);
@@ -436,6 +441,7 @@ function Generator() {
     setInstructions("");
     setFormError("");
     setReviewError("");
+    setGameShow(false);
     setStep("details");
     scrollToTop();
   }
@@ -469,12 +475,17 @@ function Generator() {
           <FieldLabel>Show</FieldLabel>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Show">
             {GREEN_LIGHT_SHOWS.map((item) => (
-              <Choice key={item.value} active={form.show === item.value} onClick={() => update("show", item.value)} role="radio">
+              <Choice key={item.value} active={!gameShow && form.show === item.value} onClick={() => { setGameShow(false); update("show", item.value); }} role="radio">
                 {item.label}
               </Choice>
             ))}
+            <Choice active={gameShow} onClick={() => { setGameShow(true); setFormError(""); }} role="radio">
+              Game Show
+            </Choice>
           </div>
 
+          {gameShow ? <GameShowLetter busy={Boolean(busy)} setBusy={setBusy} /> : (
+          <>
           <FieldLabel className="mt-6">Casting call</FieldLabel>
           <div className="grid gap-2 sm:grid-cols-2">
             <ModeButton active={form.inputType === "zoom_link"} icon={<LinkIcon className="size-4" aria-hidden="true" />} label="Zoom recording link" onClick={() => update("inputType", "zoom_link")} />
@@ -580,6 +591,8 @@ function Generator() {
               {twoLetters ? "Generate letters" : "Generate letter"}
             </Button>
           </div>
+          </>
+          )}
         </form>
       ) : null}
 
@@ -709,6 +722,165 @@ function Generator() {
           ) : null}
         </>
       ) : null}
+    </div>
+  );
+}
+
+const GAME_SHOW_REQUEST_KEY = "magic-mike-game-show-letter-request-v1";
+const GAME_SHOW_REQUEST_MAX_AGE_MS = 30 * 60 * 1000;
+
+// One id per letter. Pressing the button again for the same name and type (after an error, after a
+// refresh, or by mistake within half an hour) sends the same id, and the letter service then returns
+// the first letter instead of making a second.
+function gameShowRequestId(key: string) {
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(GAME_SHOW_REQUEST_KEY) || "null") as { key?: string; id?: string; at?: number } | null;
+    if (stored && stored.key === key && typeof stored.id === "string" && Date.now() - Number(stored.at) < GAME_SHOW_REQUEST_MAX_AGE_MS) return stored.id;
+  } catch {
+    // Fall through to a new id.
+  }
+  const random = Array.from(window.crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const id = `gs-${Date.now().toString(36)}-${random}`;
+  try {
+    window.sessionStorage.setItem(GAME_SHOW_REQUEST_KEY, JSON.stringify({ key, id, at: Date.now() }));
+  } catch {
+    // Without storage the id still protects retries made without a refresh, through the ref below.
+  }
+  return id;
+}
+
+const GAME_SHOW_SETTLED_CODES = ["invalid", "failed", "off", "signed_out", "not_allowed"];
+
+type GameShowDone = { documentUrl: string; pdfUrl: string; docTitle: string };
+
+function GameShowLetter({ busy, setBusy }: { busy: boolean; setBusy: (value: { title: string; detail: string } | null) => void }) {
+  const [name, setName] = useState("");
+  const [pkg, setPkg] = useState<GameShowPackage | "">("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState<GameShowDone | null>(null);
+  // After an answer that never arrived, the button stays off until the first request can no longer be running.
+  const [retryAt, setRetryAt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const request = useRef<{ key: string; id: string } | null>(null);
+
+  const waitSeconds = Math.max(0, Math.ceil((retryAt - now) / 1000));
+  useEffect(() => {
+    if (waitSeconds <= 0) return undefined;
+    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(timer);
+  }, [waitSeconds]);
+
+  async function create() {
+    if (busy || waitSeconds > 0) return;
+    const prospectName = tidyName(name);
+    if (prospectName.length < 2) {
+      setError("Type the prospect's full name.");
+      return;
+    }
+    if (!pkg) {
+      setError("Pick Standard or VIP.");
+      return;
+    }
+    const key = `${prospectName}|${pkg}`;
+    if (!request.current || request.current.key !== key) request.current = { key, id: gameShowRequestId(key) };
+    setError("");
+    setBusy({ title: "Creating your letter", detail: "Building the game show letter. This takes a few seconds." });
+    try {
+      const result = await api<{ document_url: string; pdf_url: string; doc_title: string }>("/api/green-light/game-show", {
+        method: "POST",
+        body: JSON.stringify({ prospect_name: prospectName, package: pkg, request_id: request.current.id }),
+      });
+      setDone({ documentUrl: result.document_url, pdfUrl: result.pdf_url, docTitle: result.doc_title });
+    } catch (caught) {
+      if (caught instanceof RequestError) {
+        setError(caught.message);
+        const waitFor = Number(caught.payload.retry_after_seconds);
+        // These answers mean no letter is in the making. Anything else (no answer, a lost connection, a
+        // server timeout) leaves that open, so the button waits until the first request cannot still be running.
+        if (!GAME_SHOW_SETTLED_CODES.includes(caught.code)) {
+          setNow(Date.now());
+          setRetryAt(Date.now() + (Number.isFinite(waitFor) && waitFor > 0 ? Math.min(waitFor, 240) : 190) * 1000);
+        }
+      } else {
+        setError("The letter could not be created. Try again.");
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function startAnother() {
+    setDone(null);
+    setName("");
+    setPkg("");
+    setError("");
+  }
+
+  if (done) {
+    return (
+      <div className="mt-6 rounded-[18px] border border-slate-200 bg-white p-5" aria-labelledby="green-light-game-show-done">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-emerald-600" aria-hidden="true" />
+          <div>
+            <p id="green-light-game-show-done" className="text-lg font-extrabold text-slate-950">{done.docTitle}</p>
+            <p className="mt-1 text-sm font-medium text-slate-500">Your letter is ready. Download the PDF and attach it to your email to the prospect.</p>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {done.pdfUrl ? (
+            <a href={done.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#DC2626] px-6 text-[15px] font-bold text-white transition-colors hover:bg-[#B91C1C]">
+              <Download className="size-4" aria-hidden="true" />
+              Download PDF
+            </a>
+          ) : null}
+          <a href={done.documentUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-[15px] font-bold text-slate-900 transition-colors hover:bg-slate-50">
+            <ExternalLink className="size-4" aria-hidden="true" />
+            Open Google Doc
+          </a>
+          <Button type="button" variant="outline" onClick={startAnother} className="h-11 rounded-full border-slate-200 bg-white px-5 text-[15px] font-bold">
+            <RotateCw className="size-4" aria-hidden="true" />
+            Start a new letter
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p className="mt-5 text-sm font-medium leading-6 text-slate-500">
+        The game show letter is a fixed template, so there is no call to add and nothing to review. Enter the name, pick the type, and the letter is ready in a few seconds.
+      </p>
+
+      <FieldLabel htmlFor="green-light-game-show-name">Prospect&apos;s full name</FieldLabel>
+      <Input
+        id="green-light-game-show-name"
+        value={name}
+        onChange={(event) => { setName(event.target.value); setError(""); }}
+        onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void create(); } }}
+        placeholder="Full name, exactly as it should appear on the letter"
+        maxLength={120}
+        autoComplete="off"
+        className="magic-input h-11"
+      />
+
+      <FieldLabel>Letter type</FieldLabel>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Letter type">
+        {GAME_SHOW_PACKAGES.map((item) => (
+          <Choice key={item.value} active={pkg === item.value} onClick={() => { setPkg(item.value); setError(""); }} role="radio">
+            {item.label}
+          </Choice>
+        ))}
+      </div>
+
+      {error ? <Notice tone="error" className="mt-5">{error}</Notice> : null}
+
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+        <Button type="button" onClick={() => void create()} disabled={busy || waitSeconds > 0} className="h-11 rounded-full bg-[#DC2626] px-6 text-[15px] font-bold text-white hover:bg-[#B91C1C]">
+          <FileText className="size-4" aria-hidden="true" />
+          {waitSeconds > 0 ? `Try again in ${waitSeconds} seconds` : "Create letter"}
+        </Button>
+      </div>
     </div>
   );
 }
